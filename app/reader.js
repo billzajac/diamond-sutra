@@ -4,6 +4,7 @@ import { basket, drawTicket } from './draw.js'
 import { parseMarkup, plainText } from './markup.js'
 import { openSheet, sheetOpen } from './sheet.js'
 import { yearText } from './time.js'
+import { drawMap, mapSpot, viewFor } from './map.js'
 import {
   STORAGE_WARNING,
   addDraw,
@@ -190,6 +191,9 @@ function contents(type) {
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
         : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
+      ...(type === 'history'
+        ? [el('p', 'more-ways', route('timeline', 'Timeline  →'), route('map', 'Maps  →'))]
+        : []),
     ),
     ...(short.length
       ? [heading('h2', 'Short practices'), list(short, type), heading('h2', 'Six bows')]
@@ -659,6 +663,7 @@ function drawerView(id) {
       nodes: [
         ...(forms.length ? [el('p', 'forms', ...forms)] : []),
         ...(g.dates ? [el('p', 'dates', g.dates)] : []),
+        ...(g.place ? [locator(id)] : []),
         ...text(g.body),
         ...(g.more ? [details('More', ...text(g.more))] : []),
         ...(places.length
@@ -679,6 +684,135 @@ function drawerView(id) {
       ],
     }
   }
+}
+// Places from the drawers, as the map draws them.
+const placeOfTerm = (id) => ({
+  id,
+  name: plainText(books.glossary[id].title),
+  ...books.glossary[id].place,
+})
+const allPlaces = () =>
+  Object.keys(books.glossary)
+    .filter((id) => books.glossary[id].place)
+    .map(placeOfTerm)
+// A small map in a place's drawer: where it is, at a glance. The words above it say the same.
+function locator(id) {
+  const box = el('div', 'locator')
+  const fill = () => {
+    const at = placeOfTerm(id)
+    box.append(drawMap(books.map, viewFor(books.map, [at]), { places: [at], small: true }))
+  }
+  if (books.map) fill()
+  else loadData('map').then(fill, () => box.remove())
+  return box
+}
+// Places that sit closer than this share one button: about 32 px on a 320 px wide map.
+const DOT_ROOM = 0.1
+function mapPage() {
+  const name = history.state?.view === 'world' ? 'world' : 'asia'
+  const view = books.map.views[name]
+  const [w0, e0, s0, n0] = view.window
+  const places = allPlaces().filter((p) => p.lon >= w0 && p.lon <= e0 && p.lat >= s0 && p.lat <= n0)
+  const at = (id) => placeOfTerm(id)
+  const lines = books.routes.map((r) => ({
+    id: r.id,
+    stages: r.stages
+      .filter((st) => st.from && st.to)
+      .map((st) => ({ from: at(st.from), to: at(st.to), certainty: st.certainty })),
+  }))
+  // Group places that would crowd each other on a phone.
+  const groups = []
+  for (const p of places) {
+    const [x, y] = mapSpot(books.map, name, p.lon, p.lat)
+    const near = groups.find(
+      (g) => Math.hypot((g.x - x) / 100, ((g.y - y) / 100) * (view.height / view.width)) < DOT_ROOM,
+    )
+    if (near) near.places.push(p)
+    else groups.push({ x, y, places: [p] })
+  }
+  const frame = el('div', 'map-frame', drawMap(books.map, name, { places, routes: lines }))
+  for (const g of groups) {
+    const names = g.places.map((p) => p.name).join(', ')
+    const dot = el('button', g.places.length > 1 ? 'dot' : 'term dot')
+    dot.type = 'button'
+    dot.setAttribute('aria-label', names)
+    dot.setAttribute('aria-haspopup', 'dialog')
+    dot.style.setProperty('--x', g.x + '%')
+    dot.style.setProperty('--y', g.y + '%')
+    if (g.places.length === 1) dot.dataset.term = g.places[0].id
+    else
+      dot.onclick = () => {
+        remember()
+        store()
+        openSheet(
+          () => ({
+            kind: 'Places',
+            title: names,
+            nodes: [el('div', 'appears', ...g.places.map((p) => termButton(p.id, p.name)))],
+          }),
+          dot,
+        )
+      }
+    frame.append(dot)
+  }
+  const choose = (value, text) => {
+    const b = button(text, () => {
+      keep({ ...history.state, view: value })
+      render()
+    })
+    b.setAttribute('aria-pressed', String(value === name))
+    return b
+  }
+  const stage = (st) => {
+    const ends = [st.from, st.to].map((id) => (id ? at(id).name : 'not known'))
+    return el(
+      'li',
+      '',
+      el('strong', '', ends.join(' → ')),
+      ' · ' + yearText(st.year[0], st.year[1], st.approx) + ' · ',
+      { known: 'known', likely: 'likely', unknown: 'not known' }[st.certainty],
+      el('br'),
+      st.text + ' ',
+      link(st.source.url, st.source.title + ' ↗', 'source inline-source'),
+    )
+  }
+  return [
+    el(
+      'article',
+      'page wide-page',
+      route('history', 'A history of the sutra  /  Maps', 'label'),
+      heading('h1', 'Where the sutra went'),
+      el('div', 'switch', choose('asia', 'Asia'), choose('world', 'Asia and Europe')),
+      frame,
+      el(
+        'p',
+        'legend',
+        'Tap a place for its drawer. Solid lines are journeys the sources tell; dashed lines are likely or not known.',
+      ),
+      ...books.routes.map((r) =>
+        el(
+          'section',
+          'route',
+          heading('h2', r.title),
+          ...(r.who ? [termButton(r.who, plainText(books.glossary[r.who].title))] : []),
+          el('ol', 'stages', ...r.stages.map(stage)),
+        ),
+      ),
+      el(
+        'div',
+        'appears',
+        label('Every place'),
+        ...allPlaces()
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((p) => termButton(p.id, p.name)),
+      ),
+      el(
+        'p',
+        'source',
+        'Map: Natural Earth (public domain). Coastlines and rivers of today; no borders.',
+      ),
+    ),
+  ]
 }
 function about() {
   return [
@@ -796,6 +930,7 @@ function render() {
     all: continuous,
     about,
     draw: () => (id === 'how' ? drawHow() : drawPage()),
+    map: mapPage,
   }
   const group = Object.hasOwn(types, type)
   let nodes

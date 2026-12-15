@@ -764,3 +764,144 @@ button.term.chip .zh {
     line-height: 1.15;
   }
 }
+/* Maps: drawn in the theme's colors. Place buttons sit over the drawing. */
+:root {
+  --sea: #dfe9e8;
+  --land: #f3ecdc;
+  --coast: #a8a089;
+  --river: #6f9ea2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sea: #0b1d20;
+    --land: #1d3a3c;
+    --coast: #4f6b68;
+    --river: #5f9da0;
+  }
+}
+.wide-page {
+  max-width: 900px;
+}
+.map-frame {
+  position: relative;
+  margin: 1rem 0 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+svg.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+svg.map .sea {
+  fill: var(--sea);
+}
+svg.map .land {
+  fill: var(--land);
+  stroke: var(--coast);
+  stroke-width: 0.6;
+}
+svg.map .lake {
+  fill: var(--sea);
+}
+svg.map .river {
+  fill: none;
+  stroke: var(--river);
+  stroke-width: 0.9;
+}
+svg.map .route {
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+svg.map .route.likely,
+svg.map .route.unknown {
+  stroke-dasharray: 5 5;
+}
+svg.map .place {
+  fill: var(--green);
+  stroke: var(--paper);
+  stroke-width: 1.2;
+}
+svg.map .place-name {
+  fill: var(--ink);
+  font: 600 11px var(--sans);
+  paint-order: stroke;
+  stroke: var(--land);
+  stroke-width: 3px;
+}
+svg.map.small {
+  max-height: 160px;
+}
+.map-frame button.dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  text-decoration: none;
+}
+.map-frame button.dot:focus-visible {
+  outline: 3px solid var(--focus);
+}
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1rem;
+}
+.switch button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 0.95rem var(--sans);
+  cursor: pointer;
+}
+.switch button[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--paper);
+}
+.legend {
+  color: var(--muted);
+  font: 0.9rem/1.45 var(--sans);
+}
+.route h2 {
+  margin-bottom: 0.2rem;
+}
+.stages {
+  padding-left: 1.2rem;
+}
+.stages li {
+  margin: 0.6rem 0;
+}
+.page a.inline-source {
+  display: inline;
+  padding: 0;
+}
+.locator {
+  margin: 0.4rem 0 0.8rem;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.more-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1rem;
+}
+.more-ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 1rem var(--sans);
+}

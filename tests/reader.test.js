@@ -532,3 +532,52 @@ test('Section 32 shows its words under the Chinese, longest first', async (t) =>
   assert.equal(d.querySelector('.chips .zh').lang, 'zh-Hant')
   assert.ok(!d.querySelector('.chinese button'), 'no buttons inside the Chinese')
 })
+
+test('the map page has a button for every place, groups close ones, and keeps its view through Back', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/history')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.ok(d.querySelector('a[href="#/map"]'))
+  goTo(w, '#/map')
+  const dots = [...d.querySelectorAll('.map-frame button.dot')]
+  assert.ok(dots.length >= 5)
+  for (const dot of dots) assert.ok(dot.getAttribute('aria-label'))
+  // Śrāvastī and Jeta’s Grove share a button.
+  assert.ok(
+    dots.some(
+      (dot) =>
+        /Śrāvastī/.test(dot.getAttribute('aria-label')) &&
+        /Jeta/.test(dot.getAttribute('aria-label')),
+    ),
+  )
+  assert.ok(d.querySelectorAll('.route').length >= 3)
+  assert.equal(d.querySelectorAll('svg.map line.route.unknown').length, 0) // the 868 stage has no known start
+  const wide = [...d.querySelectorAll('.switch button')].find((b) => /Europe/.test(b.textContent))
+  wide.click()
+  const pressed = () =>
+    [...d.querySelectorAll('.switch button')]
+      .find((b) => /Europe/.test(b.textContent))
+      .getAttribute('aria-pressed')
+  assert.equal(pressed(), 'true')
+  goTo(w, '#/about')
+  w.history.back()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(w.location.hash, '#/map')
+  assert.equal(
+    [...d.querySelectorAll('.switch button')]
+      .find((b) => /Europe/.test(b.textContent))
+      .getAttribute('aria-pressed'),
+    'true',
+  )
+})
+
+test('a place drawer shows a small map', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await new Promise((resolve) => setTimeout(resolve))
+  d.querySelector('main button.term[data-term="shravasti"]').click()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.ok(d.querySelector('.sheet .locator svg.map.small'))
+})
