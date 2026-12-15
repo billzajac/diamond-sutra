@@ -762,6 +762,168 @@ button.term.chip .zh {
   .sheet h2 {
     font-size: 1.6rem;
     line-height: 1.15;
+/* The journal and the Sync box. The core (js/core) names these classes; the look is Diamond's own. */
+.btn {
+  min-height: 44px;
+  padding: 10px 20px;
+}
+.btn:not(.primary, .quiet, .danger, .red) {
+  background: none;
+  color: var(--green);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.btn.quiet {
+  padding: 10px 8px;
+}
+.btn.danger,
+.btn.red {
+  background: var(--danger);
+  color: var(--paper);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0.6rem 0;
+}
+.muted {
+  color: var(--muted);
+}
+.small,
+.count,
+.backup,
+.sync-warn,
+.confirm span {
+  font: 0.95rem/1.45 var(--sans);
+}
+.count {
+  color: var(--muted);
+}
+.backup,
+.sync-warn {
+  border-left: 3px solid var(--gold);
+  padding-left: 0.8rem;
+}
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0.8rem 0;
+  padding: 1rem;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+}
+.confirm > span {
+  flex-basis: 100%;
+}
+.sync-box {
+  border-top: 1px solid var(--rule);
+  margin: 2rem 0;
+  padding-top: 1rem;
+}
+.sync-box h2 {
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+}
+.sync-card {
+  background: var(--card);
+  border-radius: 6px;
+  padding: 1.2rem;
+  margin: 1.5rem 0;
+}
+.sync-lead {
+  font-size: 1.3rem;
+  margin-bottom: 0.3em;
+}
+details.more .row {
+  margin-bottom: 1rem;
+}
+.entries {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+.entry-item {
+  border-top: 1px solid var(--rule);
+  padding: 0.8rem 0 0.2rem;
+}
+.entry-item .entry {
+  margin-bottom: 0.3rem;
+}
+.entry-item .row {
+  margin: 0;
+}
+.entry-item .when {
+  margin-right: auto;
+}
+.page a.entry-link {
+  display: block;
+  padding: 6px 0;
+  font: 500 0.96rem/1.45 var(--sans);
+}
+.reflection .save-row small {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.draw-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+}
+.draw-entry .when {
+  flex-basis: 100%;
+}
+.page .draw-entry a {
+  flex: 1;
+}
+.draw-entry .confirm {
+  flex-basis: 100%;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(92vw, 560px);
+  z-index: 10;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 0.95rem/1.45 var(--sans);
+  box-shadow: 0 4px 18px #0004;
+}
+#toast.warn {
+  background: var(--danger);
+}
+#toast button {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 10px 8px;
+  min-height: 44px;
+}
+:root {
+  --danger: #9b2c20;
+  --card: #eeeadd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --danger: #f2a18f;
+    --card: #193639;
+  }
+  .btn.danger,
+  .btn.red,
+  #toast.warn {
+    color: #102629;
   }
 }
 /* Maps: drawn in the theme's colors. Place buttons sit over the drawing. */

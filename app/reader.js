@@ -982,6 +982,10 @@ function about() {
         'I’ve kept the repetitions. Sometimes I need to hear a question several times. Sometimes it takes me that long to notice that the answer has changed.\n\nOpen “In the margin” for a personal reading. The reflections, questions and meditations are ours. The historical chapters link to their sources.',
       ),
       route('history/12', 'Thích Nhất Hạnh and this practice  →', 'source'),
+      ...text(
+        'Your journal lives in this browser. If you turn on sync on the Journal page, a copy is also kept on our server, so that your other devices can get it. That copy is not end-to-end encrypted. “Delete synced copy” removes it from the server, and database backups expire within 30 days. Without sync, nothing you write leaves this browser.',
+      ),
+      route('journal', 'My journal  →', 'source'),
       route('contents', 'Read the sutra  →', 'primary'),
     ),
   ]

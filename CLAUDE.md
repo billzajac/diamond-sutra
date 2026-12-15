@@ -4,17 +4,20 @@ The Diamond Sutra · Where do I end? A reader for the Diamond Sutra: 32 sections
 in a new English rendering beside Kumārajīva's Chinese, margin notes, a question
 and a private journal for each section, six Touching the Earth meditations, and
 twelve illustrated history chapters. A companion to `../tao-of-power`. Live at
-https://diamond.windupworkshop.com (Cloudflare Worker, static assets only).
+https://diamond.windupworkshop.com (Cloudflare Worker: static assets, and an optional passkey sync of the
+journal in D1 `diamond-sync`).
 The main reader uses a phone, in the Brave browser. Test at phone width.
 
 ## Commands
 
 ```sh
-npm test             # node --test tests/*.test.js (content, Library export, reader in jsdom)
-npm run serve        # wrangler dev on http://localhost:5183 (applies app/_headers: CSP, CORS)
+npm test             # node --test tests/*.test.js tests/core/*.test.js (Node 22.22+; content, upgrade, reader in jsdom, core)
+npm run serve        # local D1 schema, then wrangler dev on http://localhost:5183 (app/_headers: CSP, CORS);
+                     # needs .dev.vars (git-ignored): RP_ID=localhost, ORIGIN=http://localhost:5183
 npm run portable     # write "The Diamond Sutra.html", one self-contained offline copy (git-ignored)
 npm run library      # rebuild app/data/search/ for the Library (needs ../library with npm ci and npm run build)
 npm run deploy       # npm test, then wrangler deploy (needs a Cloudflare login)
+npx wrangler d1 execute diamond-sync --remote --file worker/sync-schema.sql   # only when the core schema changes
 ```
 
 Run `npm test` before you say a change is done. Run `npm run portable` after
@@ -26,10 +29,16 @@ any change to the reader. Run `npm run library` after any change to
 - `app/` is the whole site. No bundler, no framework, no service worker.
   - `index.html`, `book.css`, `reader.js` (hash router: `#/`, `#/contents`, `#/p/N`, `#/p/N/note`,
     `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`).
-  - `store.js`: localStorage with a memory fallback; reflections and the draw history (`diamond:draws`).
+  - `store.js`: one storage object for every core call (memory mode while storage cannot be read), the journal in
+    memory (`state`), the syncer and the Sync UI, and `startJournal()` (the start order).
+  - `identity.js`: the journal store (`makeJournal`, app `diamond`, units 1 to 32), shared with the Worker.
+  - `upgrade.js`: moves the old keys (`diamond:reflection:N`, `diamond:draws`) into the journal, with no loss.
+  - `journal-view.js`: the box under each question (draft, Save, Edit, Delete) and the Journal page.
+  - `js/core/`: byte copies of the book-of-changes core (journal, sync, Sync UI, drafts). See `docs/CORE.md`;
+    do not edit them here. `tests/core-copy.test.js` checks them.
   - `draw.js`: the salākā draw (1 to 32, chosen with `crypto` before the basket moves) and its basket.
   - `markup.js`: drawer links `[[shown text|id]]` in `en`, `note`, `question` and chapter bodies; `plainText()`
-    gives the words a reader sees (the journal download, previews and the Library export use it).
+    gives the words a reader sees (previews and the Library export use it).
   - `sheet.js`: the drawer sheet. The whole sheet is one history entry (`sheet: true`); Back closes it.
   - `map.js`: maps as SVG from `data/map.json` (built once by `scripts/build-map.py` from Natural Earth 1:50m:
     land, lakes, rivers, no borders). Place buttons sit over the drawing; close places share one button.
@@ -44,9 +53,12 @@ any change to the reader. Run `npm run library` after any change to
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.
-- `scripts/portable.mjs`: the offline copy. It joins every module into one script, so top-level names
-  must be unique across modules; `tests/modules.test.js` checks that, and that each module imports what it uses.
-  `tests/reader.test.js` runs the offline copy in jsdom.
+- `worker/pack.js`: the Wrangler entry (the core Worker with Diamond's values; 403 for any other origin).
+  `worker/index.js`, `sync.js`, `body.js`, `analytics.js`, `sync-schema.sql` are core copies.
+- `scripts/portable.mjs`: the offline copy. It links the modules from `reader.js`, each in its own scope, in
+  import order. Only `import { a, b as c } from './x.js'` and `export function|const` are allowed; only
+  `reader.js` may use top-level await. `tests/modules.test.js` checks that each of Diamond's own modules imports
+  what it uses. `tests/reader.test.js` runs the offline copy in jsdom. The offline copy offers no sync.
 
 ## Rules
 
@@ -54,9 +66,10 @@ any change to the reader. Run `npm run library` after any change to
 - **CSP** (`app/_headers`): same origin only. No inline scripts or styles, no external fonts or CDNs.
 - **Practices.** Each has a stable `id` (`#/practice/mirror`). The first six keep their old numbers
   (`#/practice/6`), so append new practices; `group: "short"` lists one under "Short practices".
-- **Journal.** Reflections live in `localStorage` (`diamond:reflection:N`) in the reader's browser only.
-  Draws live in `diamond:draws` (the last 1,000).
-  Without storage, the reader keeps them in memory and says so.
+- **Journal.** Reflections and draws live in this browser (`diamond.journal.v1`, drafts in `diamond.draft.N`),
+  and on the server only when the reader turns on sync with a passkey. Sync is offered only on https (or
+  http://localhost) while storage is readable; a browser with no sync record asks the server nothing.
+  Without storage, the reader keeps the journal in memory and says so.
 - **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place.
 - **Drawers.** Markup changes no word: `tests/glossary.test.js` holds a hash of the plain text. Link a term in a
