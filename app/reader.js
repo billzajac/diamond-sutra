@@ -190,6 +190,28 @@ function contents(type) {
     list(rest, type),
   ]
 }
+// "Words in this section": glossary characters and words whose Chinese occurs in this section's Chinese.
+// Longer words come first (次第 before 第). The Chinese itself carries no buttons: it stays the witness.
+function chips(s) {
+  const found = Object.entries(books.glossary || {})
+    .filter(([, g]) => ['character', 'word'].includes(g.kind) && g.zh && s.zh.includes(g.zh))
+    .sort((a, b) => b[1].zh.length - a[1].zh.length)
+  if (!found.length) return []
+  return [
+    el(
+      'div',
+      'chips',
+      label('Words in this section'),
+      ...found.map(([id, g]) => {
+        const chip = termButton(id, Object.assign(el('span', 'zh', g.zh), { lang: 'zh-Hant' }))
+        chip.className = 'term chip'
+        const gloss = g.title.split(' · ')[1]
+        if (gloss) chip.append(' ' + gloss)
+        return chip
+      }),
+    ),
+  ]
+}
 function reading(s, continuous = false) {
   const zh = el('div', 'chinese', ...text(s.zh))
   zh.lang = 'zh-Hant'
@@ -210,7 +232,7 @@ function reading(s, continuous = false) {
     : []
   return [
     ...text(s.en),
-    details('Read the Chinese', zh, route('about', 'About the source  →')),
+    details('Read the Chinese', zh, ...chips(s), route('about', 'About the source  →')),
     details(
       'In the margin',
       ...text(s.note),

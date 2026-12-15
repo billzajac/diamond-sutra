@@ -1,0 +1,62 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { parseMarkup, plainText } from '../app/markup.js'
+
+const read = (name) => JSON.parse(readFileSync('app/data/' + name + '.json', 'utf8'))
+const sections = read('sections')
+const history = read('history')
+const practice = read('practice')
+const glossary = read('glossary')
+const KINDS = ['person', 'place', 'idea', 'word', 'character', 'deity', 'story', 'text', 'event']
+const words = (s) => s.split(/\s+/).filter(Boolean).length
+const links = (s) => parseMarkup(s || '').filter((part) => typeof part !== 'string')
+
+test('markup changes no word the reader sees', () => {
+  // The plain text of the English, notes, questions and chapters before any drawer link was added.
+  // When the words themselves change on purpose, update this hash (and run npm run library).
+  const plain = [
+    ...sections.flatMap((s) => [s.en, s.note, s.question]),
+    ...history.map((h) => h.body),
+  ]
+    .map(plainText)
+    .join('\u0000')
+  assert.equal(
+    createHash('sha256').update(plain).digest('hex'),
+    'db6046cd924ff4ce3b112822a9938ef5a79e3b5465362c203760ab20b8b5e7aa',
+  )
+})
+
+test('every drawer link names an entry, and sections stay light', () => {
+  const fields = [
+    ...sections.flatMap((s) => [s.en, s.note, s.question]),
+    ...history.map((h) => h.body),
+    ...practice.flatMap((p) => [p.body, p.note, ...(p.steps || [])]),
+    ...Object.values(glossary).flatMap((g) => [g.body, g.more]),
+  ]
+  for (const field of fields)
+    for (const { id } of links(field)) assert.ok(glossary[id], 'unknown drawer id: ' + id)
+  for (const s of sections) {
+    const ids = links(s.en).map((l) => l.id)
+    assert.ok(ids.length <= 6, `section ${s.n} has ${ids.length} drawer links`)
+    assert.equal(new Set(ids).size, ids.length, `section ${s.n} links one id twice`)
+  }
+  for (const s of sections) assert.ok(!s.zh.includes('[['), 'the Chinese stays the witness')
+})
+
+test('every entry is complete and sourced', () => {
+  for (const [id, g] of Object.entries(glossary)) {
+    assert.match(id, /^[a-z0-9-]+$/)
+    assert.ok(g.title && KINDS.includes(g.kind), id)
+    assert.ok(g.body && words(plainText(g.body)) <= 90, `${id} body has ${words(g.body)} words`)
+    if (g.more) assert.ok(words(plainText(g.more)) <= 250, `${id} more is too long`)
+    assert.ok(g.sources?.length, id + ' has a source')
+    for (const s of g.sources) assert.ok(s.title && new URL(s.url).protocol === 'https:', id)
+    if (g.place) {
+      assert.equal(g.kind, 'place', id)
+      assert.ok(Math.abs(g.place.lat) <= 90 && Math.abs(g.place.lon) <= 180, id)
+    }
+    if (['character', 'word'].includes(g.kind)) assert.ok(g.zh, id + ' has its Chinese')
+  }
+})

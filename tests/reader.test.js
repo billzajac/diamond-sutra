@@ -491,3 +491,27 @@ test('a reload on a sheet entry shows the page with no sheet', async (t) => {
     !d.querySelector('[role="dialog"]') || d.querySelector('[role="dialog"]').closest('[hidden]'),
   )
 })
+
+test('Section 32 shows its words under the Chinese, longest first', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const entry = (zh, title) => ({
+    title,
+    kind: zh.length > 1 ? 'word' : 'character',
+    zh,
+    body: 'x',
+    sources: [{ title: 'S', url: 'https://example.org/' }],
+  })
+  w.diamondBook.glossary = {
+    lu: entry('露', '露 · dew'),
+    menghuan: entry('夢幻泡影', '夢幻泡影 · dream, illusion, bubble, shadow'),
+    cidi: entry('次第', '次第 · in order'),
+  }
+  goTo(w, '#/p/32')
+  const chips = [...d.querySelectorAll('.chips button.term')].map((b) => b.dataset.term)
+  assert.deepEqual(chips, ['menghuan', 'lu'])
+  assert.equal(d.querySelector('.chips .zh').lang, 'zh-Hant')
+  assert.ok(!d.querySelector('.chinese button'), 'no buttons inside the Chinese')
+})
