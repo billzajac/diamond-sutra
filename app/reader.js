@@ -1,5 +1,6 @@
 import { landscape } from './landscape.js'
 import { plate } from './plates.js'
+import { STORAGE_WARNING, reflectionKey, storageBlocked, storeRead, storeSave } from './store.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -30,52 +31,26 @@ const named = (node, name) => {
 }
 const details = (name, ...body) => el('details', '', el('summary', '', name), ...body)
 const button = (title, action) => Object.assign(el('button', '', title), { onclick: action })
-const key = (n) => 'diamond:reflection:' + n
-const fallback = new Map()
-// True once a read or a write of localStorage has failed: the reader is told before typing.
-let blocked = false
-function read(k) {
-  if (fallback.has(k)) return fallback.get(k)
-  try {
-    return localStorage.getItem(k) || ''
-  } catch {
-    blocked = true
-    return ''
-  }
-}
-function save(k, v) {
-  try {
-    if (v) localStorage.setItem(k, v)
-    else localStorage.removeItem(k)
-    fallback.delete(k)
-    blocked = false
-    return true
-  } catch {
-    blocked = true
-    fallback.set(k, v)
-    return false
-  }
-}
-const warning =
-  'Storage unavailable. Changes are temporary. Copy your words before closing this page.'
 function editor(s) {
   const note = el('textarea')
   note.rows = 5
-  note.dataset.key = key(s.n)
-  note.value = read(key(s.n))
+  note.dataset.key = reflectionKey(s.n)
+  note.value = storeRead(reflectionKey(s.n))
   note.placeholder = 'Write a reflection…'
   const status = el(
     'small',
     '',
-    blocked ? warning : 'Saved only in this browser. Clearing site data removes entries.',
+    storageBlocked()
+      ? STORAGE_WARNING
+      : 'Saved only in this browser. Clearing site data removes entries.',
   )
   status.role = 'status'
   const update = () => {
-    const message = save(key(s.n), note.value)
+    const message = storeSave(reflectionKey(s.n), note.value)
       ? note.value
         ? 'Saved in this browser. Find it in your journal.'
         : 'Entry cleared.'
-      : warning
+      : STORAGE_WARNING
     if (status.textContent !== message) status.textContent = message
   }
   note.oninput = update
@@ -105,7 +80,7 @@ const types = {
 const index = (type) => (type === 'p' ? 'contents' : type)
 const part = (type) => ({ p: 'Section', history: 'Chapter', practice: 'Meditation' })[type]
 function home() {
-  const last = Number(read('diamond:last'))
+  const last = Number(storeRead('diamond:last'))
   const resume = books.p[last - 1]
   const hero = el(
     'section',
@@ -199,7 +174,7 @@ function page(type, n) {
     heading('h1', s.title),
   )
   if (type === 'p') {
-    save('diamond:last', String(n))
+    storeSave('diamond:last', String(n))
     body.append(...reading(s))
   } else {
     body.append(plate(type, n), ...text(s.body))
@@ -253,8 +228,8 @@ function journal() {
       'These reflections stay in this browser. Anyone using this browser profile can read them. Download a copy before clearing site data.',
     ),
   )
-  if (blocked) body.append(el('p', '', warning))
-  const entries = books.p.filter((s) => read(key(s.n)))
+  if (storageBlocked()) body.append(el('p', '', STORAGE_WARNING))
+  const entries = books.p.filter((s) => storeRead(reflectionKey(s.n)))
   if (!entries.length)
     body.append(
       ...text('Write under a question at the end of any section. Your words will appear here.'),
@@ -264,7 +239,10 @@ function journal() {
     body.append(
       button('Download journal', () => {
         const words = entries
-          .map((s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + read(key(s.n)))
+          .map(
+            (s) =>
+              s.n + '. ' + s.title + '\n' + s.question + '\n\n' + storeRead(reflectionKey(s.n)),
+          )
           .join('\n\n')
         const blob = new Blob([words], { type: 'text/plain;charset=utf-8' })
         const a = link(URL.createObjectURL(blob), '')
@@ -282,7 +260,7 @@ function journal() {
           'section',
           'chapter',
           route('p/' + s.n, numbered(s.n) + ' · ' + s.title + '  →'),
-          el('p', 'entry', read(key(s.n))),
+          el('p', 'entry', storeRead(reflectionKey(s.n))),
         ),
       )
   }
@@ -441,7 +419,7 @@ try {
     const note = main.querySelector('textarea')
     if (!note || (event.key !== null && note.dataset.key !== event.key)) return
     // Each keystroke saves at once, so this editor holds no unsaved text: it takes the newer text even with focus.
-    const text = read(note.dataset.key)
+    const text = storeRead(note.dataset.key)
     if (note.value === text) return
     const [start, end] = [note.selectionStart, note.selectionEnd]
     note.value = text

@@ -1,5 +1,5 @@
 // One self-contained copy for reading without a web server.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 const file = (name) => readFileSync('app/' + name)
 const read = (name) => file(name).toString()
@@ -12,11 +12,14 @@ const book = {}
 for (const name of ['sections', 'history', 'practice']) {
   book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
 }
-const script = ['landscape', 'plates', 'reader']
+// Every module goes into one script: imports go (multi-line ones too), exports become plain declarations, so every
+// top-level name must be unique across modules.
+const script = ['store', 'landscape', 'plates', 'draw', 'reader']
+  .filter((name) => existsSync('app/' + name + '.js'))
   .map((name) =>
     read(name + '.js')
-      .replace(/^import .*$/gm, '')
-      .replace(/^export function/gm, 'function'),
+      .replace(/^import [^;]*?from '[^']+'\n?/gms, '')
+      .replace(/^export (function|const|let) /gm, '$1 '),
   )
   .join('\n')
 export const portable = () =>
