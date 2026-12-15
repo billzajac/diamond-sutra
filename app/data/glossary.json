@@ -20,7 +20,8 @@
         "title": "Wikipedia · Anathapindika",
         "url": "https://en.wikipedia.org/wiki/Anathapindika"
       }
-    ]
+    ],
+    "art": ["gift-of-anathapindada"]
   },
   "asura": {
     "title": "Asuras",
@@ -68,7 +69,8 @@
         "title": "International Dunhuang Project blog · The Diamond Sutra, Or.8210/P.2",
         "url": "https://idpuk.blogspot.com/2010/01/diamond-sutra.html"
       }
-    ]
+    ],
+    "art": ["wang-yuanlu"]
   },
   "banruo": {
     "title": "般若 · prajñā, wisdom",
@@ -193,7 +195,8 @@
         "title": "Linda Hall Library · The Diamond Sutra, May 11, 868",
         "url": "https://www.lindahall.org/about/news/scientist-of-the-day/the-diamond-sutra/"
       }
-    ]
+    ],
+    "art": ["pelliot-cave-17"]
   },
   "changan": {
     "title": "Chang’an",
@@ -282,7 +285,8 @@
         "title": "Wikipedia · Subhuti",
         "url": "https://en.wikipedia.org/wiki/Subhuti"
       }
-    ]
+    ],
+    "art": ["diamond-sutra-868"]
   },
   "dian": {
     "title": "電 · lightning",
@@ -322,7 +326,8 @@
         "title": "Wikipedia · Sumedha, his names in Pāli and Sanskrit",
         "url": "https://en.wikipedia.org/wiki/Sumedha"
       }
-    ]
+    ],
+    "art": ["sumedha-dipankara"]
   },
   "dipankara-story": {
     "title": "The meeting with Dīpaṃkara",
@@ -342,7 +347,8 @@
         "title": "The Met · Dipankara Jataka (The Story of the Ascetic Megha and the Buddha Dipankara)",
         "url": "https://www.metmuseum.org/art/collection/search/49809"
       }
-    ]
+    ],
+    "art": ["sumedha-dipankara"]
   },
   "dunhuang": {
     "title": "Dunhuang",
@@ -367,7 +373,8 @@
         "title": "Wikipedia · Platform Sutra, its versions",
         "url": "https://en.wikipedia.org/wiki/Platform_Sutra"
       }
-    ]
+    ],
+    "art": ["thousand-buddha-grotto"]
   },
   "emptiness": {
     "title": "Emptiness",
@@ -456,7 +463,8 @@
         "title": "The later Platform Sutra in Chinese · Chapter 1",
         "url": "https://zh.wikisource.org/zh-hant/%E5%A3%87%E7%B6%93/%E8%A1%8C%E7%94%B1%E5%93%81%E7%AC%AC%E4%B8%80"
       }
-    ]
+    ],
+    "art": ["huineng-carrying-pole"]
   },
   "four-fruits": {
     "title": "The four fruits",
@@ -548,7 +556,8 @@
         "title": "Wikipedia · Diamond Sutra",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
       }
-    ]
+    ],
+    "art": ["vajra-pestle"]
   },
   "ganges-sands": {
     "title": "The sands of the Ganges",
@@ -591,7 +600,8 @@
         "title": "The Zongbao Platform Sutra (1291) in Chinese · Taishō 2008",
         "url": "https://tripitaka.zensoul.org/T/T2008/1"
       }
-    ]
+    ],
+    "art": ["fifth-patriarch"]
   },
   "huangmei": {
     "title": "Huangmei",
@@ -665,7 +675,8 @@
         "title": "Wikipedia · Huineng",
         "url": "https://en.wikipedia.org/wiki/Huineng"
       }
-    ]
+    ],
+    "art": ["huineng-carrying-pole"]
   },
   "indra": {
     "title": "Indra · Śakra",
@@ -744,7 +755,8 @@
         "title": "Wikipedia · Jetavana",
         "url": "https://en.wikipedia.org/wiki/Jetavana"
       }
-    ]
+    ],
+    "art": ["bharhut-jetavana"]
   },
   "jin": {
     "title": "金 · gold, metal",
@@ -765,7 +777,8 @@
         "title": "Wikipedia · Diamond Sutra",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
       }
-    ]
+    ],
+    "art": ["vajra-pestle"]
   },
   "kalpa": {
     "title": "Kalpa · an age",
@@ -836,7 +849,8 @@
         "title": "Wikipedia · Paul Pelliot",
         "url": "https://en.wikipedia.org/wiki/Paul_Pelliot"
       }
-    ]
+    ],
+    "art": ["kizil-mahakashyapa"]
   },
   "kumarajiva": {
     "title": "Kumārajīva",
@@ -1015,7 +1029,8 @@
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
       }
-    ]
+    ],
+    "art": ["perfection-of-wisdom-1119"]
   },
   "patience-story": {
     "title": "The patient sage and the king",
@@ -1052,7 +1067,8 @@
         "title": "Wikipedia · Mogao Caves and the Library Cave",
         "url": "https://en.wikipedia.org/wiki/Mogao_Caves"
       }
-    ]
+    ],
+    "art": ["pelliot-cave-17"]
   },
   "platform-sutra": {
     "title": "The Platform Sutra",
@@ -1116,7 +1132,8 @@
         "title": "Wiktionary · 般若 (Chinese word)",
         "url": "https://en.wiktionary.org/wiki/%E8%88%AC%E8%8B%A5"
       }
-    ]
+    ],
+    "art": ["perfection-of-wisdom-1119"]
   },
   "raft": {
     "title": "The raft",
@@ -1192,7 +1209,8 @@
         "title": "Wikipedia · The Buddha, names and titles",
         "url": "https://en.wikipedia.org/wiki/The_Buddha"
       }
-    ]
+    ],
+    "art": ["gandhara-standing-buddha"]
   },
   "shenxiu": {
     "title": "Shenxiu",
@@ -1233,7 +1251,8 @@
         "title": "The Diamond Sutra in Chinese · Taishō 235",
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
-    ]
+    ],
+    "art": ["miracle-at-shravasti"]
   },
   "subhuti": {
     "title": "Subhūti",
@@ -1256,7 +1275,8 @@
         "title": "Xuanzang’s Diamond Sutra in Chinese · Taishō 220, fascicle 577",
         "url": "https://tripitaka.zensoul.org/T/T0220/577"
       }
-    ]
+    ],
+    "art": ["diamond-sutra-868"]
   },
   "suchness": {
     "title": "Suchness",
@@ -1302,7 +1322,8 @@
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
       }
-    ]
+    ],
+    "art": ["gandhara-standing-buddha"]
   },
   "thich-nhat-hanh": {
     "title": "Thích Nhất Hạnh",
@@ -1344,7 +1365,8 @@
         "title": "London Review of Books blog · The oldest printed book in the world",
         "url": "https://www.lrb.co.uk/blog/2018/october/the-oldest-printed-book-in-the-world"
       }
-    ]
+    ],
+    "art": ["diamond-sutra-868"]
   },
   "wang-yuanlu": {
     "title": "Wang Yuanlu",
@@ -1366,7 +1388,8 @@
         "title": "Wikipedia · Mogao Caves and the Library Cave",
         "url": "https://en.wikipedia.org/wiki/Mogao_Caves"
       }
-    ]
+    ],
+    "art": ["wang-yuanlu"]
   },
   "xiang": {
     "title": "相 · mark, appearance, notion",
@@ -1426,7 +1449,8 @@
         "title": "Wikipedia · Diamond Sutra, Chinese translations",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
       }
-    ]
+    ],
+    "art": ["xuanzang-traveling"]
   },
   "zhu": {
     "title": "住 · to dwell, to rest",

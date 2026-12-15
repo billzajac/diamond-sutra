@@ -12,7 +12,8 @@
         "url": "https://idp.bl.uk/discover/learning/dunhuang/collection-items/cave-17-the-library-cave/"
       }
     ],
-    "era": [836, 900]
+    "era": [836, 900],
+    "art": ["diamond-sutra-868"]
   },
   {
     "title": "Who gets to say the words?",
@@ -27,7 +28,8 @@
         "url": "https://assets.cambridge.org/97805213/64287/sample/9780521364287ws.pdf#page=6"
       }
     ],
-    "era": [-560, -400]
+    "era": [-560, -400],
+    "art": ["kizil-nanda-cowherd"]
   },
   {
     "title": "What if we forget?",
@@ -46,7 +48,8 @@
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
     ],
-    "era": [-110, 0]
+    "era": [-110, 0],
+    "art": ["zhang-jizhi-diamond-sutra", "perfection-of-wisdom-1119"]
   },
   {
     "title": "How long does a question live?",
@@ -61,7 +64,8 @@
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
     ],
-    "era": [0, 200]
+    "era": [0, 200],
+    "art": ["gift-of-anathapindada", "bharhut-jetavana"]
   },
   {
     "title": "A room full of translators",
@@ -76,7 +80,8 @@
         "url": "https://idp.bl.uk/wp-content/uploads/2023/08/IDPNews38.pdf#page=2"
       }
     ],
-    "era": [340, 420]
+    "era": [340, 420],
+    "art": ["xuanzang-traveling", "kizil-mahakashyapa"]
   },
   {
     "title": "Someone buying firewood",
@@ -95,7 +100,8 @@
         "url": "https://iep.utm.edu/huineng/"
       }
     ],
-    "era": [600, 720]
+    "era": [600, 720],
+    "art": ["huineng-carrying-pole", "huineng-cutting-bamboo"]
   },
   {
     "title": "By candlelight",
@@ -129,7 +135,8 @@
         "url": "https://zh.wikisource.org/zh-hant/%E5%A3%87%E7%B6%93/%E8%A1%8C%E7%94%B1%E5%93%81%E7%AC%AC%E4%B8%80"
       }
     ],
-    "era": [650, 860]
+    "era": [650, 860],
+    "art": ["fifth-patriarch"]
   },
   {
     "title": "Who inherits a teaching?",
@@ -152,7 +159,8 @@
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
     ],
-    "era": [700, 860]
+    "era": [700, 860],
+    "art": ["bodhidharma-facing-cliff"]
   },
   {
     "title": "A little word I brought with me",
@@ -190,7 +198,8 @@
         "url": "https://idp.bl.uk/discover/learning/buddhism-on-the-silk-roads/articles/buddhism-on-the-ground/buddhist-texts-the-diamond-sutra/"
       }
     ],
-    "era": [1900, 1910]
+    "era": [1900, 1910],
+    "art": ["wang-yuanlu", "pelliot-cave-17"]
   },
   {
     "title": "Who taught me to smile?",
