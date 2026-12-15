@@ -10,12 +10,20 @@ const exported = (f) =>
   [...source[f].matchAll(/^export (?:async function|function|const|let) ([A-Za-z_$][\w$]*)/gm)].map(
     (m) => m[1],
   )
-const topLevel = (f) =>
-  [
-    ...source[f].matchAll(
-      /^(?:export )?(?:async function|function|const|let) ([A-Za-z_$][\w$]*)/gm,
-    ),
-  ].map((m) => m[1])
+const topLevel = (f) => [
+  ...[...source[f].matchAll(/^(?:export )?(?:async function|function) ([A-Za-z_$][\w$]*)/gm)].map(
+    (m) => m[1],
+  ),
+  // `let a, b = 1, c` declares a, b and c. Nested commas (in calls or objects) are left out.
+  ...[...source[f].matchAll(/^(?:export )?(?:const|let) ([^\n]*)/gm)].flatMap((m) =>
+    m[1]
+      .replace(/\/\/.*$/, '')
+      .replace(/\([^)]*\)|\[[^\]]*\]|\{[^}]*\}|'[^']*'/g, '')
+      .split(',')
+      .map((part) => part.trim().match(/^([A-Za-z_$][\w$]*)/)?.[1])
+      .filter(Boolean),
+  ),
+]
 
 test('every module imports what it uses from the others', () => {
   for (const f of modules) {

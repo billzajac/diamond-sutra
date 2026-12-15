@@ -485,13 +485,16 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   assert.ok(!w.history.state?.sheet)
 })
 
-test('a reload on a sheet entry shows the page with no sheet', async (t) => {
+test('a reload on a sheet entry steps back onto the page entry, with no sheet', async (t) => {
   const dom = openBook('https://diamond.windupworkshop.com/#/p/1', (w) => {
-    w.history.replaceState({ sheet: true, visit: 'x' }, '')
+    w.history.replaceState({ visit: 'x' }, '')
+    w.history.pushState({ visit: 'x', sheet: true }, '')
   })
   t.after(() => dom.window.close())
   const d = dom.window.document
+  await new Promise((resolve) => dom.window.addEventListener('popstate', resolve, { once: true }))
   assert.equal(dom.window.history.state.sheet, undefined)
+  assert.equal(dom.window.history.state.visit, 'x')
   assert.ok(
     !d.querySelector('[role="dialog"]') || d.querySelector('[role="dialog"]').closest('[hidden]'),
   )

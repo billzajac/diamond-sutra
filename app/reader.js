@@ -44,6 +44,7 @@ const inline = (s) =>
     if (books.glossary && !Object.hasOwn(books.glossary, part.id)) return han(part.text)
     const term = el('button', 'term', ...han(part.text))
     term.type = 'button'
+    term.setAttribute('aria-haspopup', 'dialog')
     term.dataset.term = part.id
     return [term]
   })
@@ -81,6 +82,10 @@ function editor(s) {
   // The question names the box, and may hold drawer links, so it sits outside any <label>.
   const question = el('p', 'question', ...inline(s.question))
   question.id = 'question-' + s.n
+  // As a <label> did: a tap on the question's words goes to the box.
+  question.onclick = (event) => {
+    if (!event.target.closest('button')) note.focus()
+  }
   note.setAttribute('aria-labelledby', question.id)
   return el('section', 'reflection', label('A question to sit with'), question, note, status)
 }
@@ -195,6 +200,7 @@ function contents(type) {
 // Longer words come first (次第 before 第). The Chinese itself carries no buttons: it stays the witness.
 // The glossary loads on first use (a page with drawer links or Chinese), never with the cover.
 let glossaryLoad
+let termWanted = null // the drawer link tapped last, until its glossary arrives
 function loadGlossary() {
   if (books.glossary) return Promise.resolve(books.glossary)
   glossaryLoad ||= fetch('/data/glossary.json')
@@ -293,7 +299,9 @@ function breaths(steps) {
   // How many are shown is part of the reader's place: Back and reload return to it.
   const kept = Number(history.state?.breaths)
   let shown = Math.min(Math.max(Number.isInteger(kept) ? kept : 1, 1), steps.length)
-  const lines = steps.map((line, i) => Object.assign(el('li', '', line), { hidden: i >= shown }))
+  const lines = steps.map((line, i) =>
+    Object.assign(el('li', '', ...inline(line)), { hidden: i >= shown }),
+  )
   const list = el('ol', 'breaths', ...lines)
   list.setAttribute('aria-live', 'polite')
   // Each new breath is announced while focus stays on "Next breath". When the buttons go, focus moves to
@@ -604,6 +612,7 @@ function appearsIn(id) {
 function termButton(id, name) {
   const term = el('button', 'term', name)
   term.type = 'button'
+  term.setAttribute('aria-haspopup', 'dialog')
   term.dataset.term = id
   return term
 }
@@ -619,7 +628,9 @@ function drawerView(id) {
       forms.push(el('span', '', 'Sanskrit ', Object.assign(el('i', '', g.sa), { lang: 'sa-Latn' })))
     if (g.pi)
       forms.push(el('span', '', 'Pāli ', Object.assign(el('i', '', g.pi), { lang: 'pi-Latn' })))
-    const places = appearsIn(id)
+    // The page under the sheet is where the reader already is: it is left out.
+    const here = location.hash.slice(2).split('/').slice(0, 2).join('/')
+    const places = appearsIn(id).filter((place) => place.key !== here)
     return {
       kind: KINDS[g.kind] || 'Note',
       title: el('span', '', ...han(g.title)),
@@ -819,9 +830,18 @@ try {
       remember()
       store()
     }
+    // The last tap wins. A tap made while the glossary loads opens nothing if the reader has moved on.
+    termWanted = term
     loadGlossary().then(
-      () => knownTerm(term.dataset.term) && openSheet(drawerView(term.dataset.term), term),
-      () => {},
+      () => {
+        if (termWanted !== term || !term.isConnected) return
+        termWanted = null
+        settleTerms()
+        if (knownTerm(term.dataset.term)) openSheet(drawerView(term.dataset.term), term)
+      },
+      () => {
+        if (termWanted === term) termWanted = null
+      },
     )
   })
   // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a

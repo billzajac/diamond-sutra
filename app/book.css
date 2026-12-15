@@ -572,13 +572,16 @@ button.term {
   background: none;
   color: inherit;
   font: inherit;
+  text-align: start;
   text-decoration: underline dotted var(--gold);
   text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.3em;
   cursor: pointer;
 }
-button.term:hover {
-  color: var(--green);
+@media (hover: hover) {
+  button.term:hover {
+    color: var(--green);
+  }
 }
 /* The drawer sheet. */
 .sheet-root {
@@ -617,6 +620,10 @@ button.term:hover {
     transform: translateY(40%);
     opacity: 0;
   }
+}
+.grab,
+.sheet header {
+  flex-shrink: 0;
 }
 .grab {
   touch-action: none;
@@ -691,6 +698,8 @@ button.term:hover {
   align-items: center;
   min-height: 44px;
   font: 500 0.96rem/1.45 var(--sans);
+}
+.appears a {
   text-decoration: underline;
 }
 html.sheet-open {
@@ -728,5 +737,13 @@ button.term.chip {
   font: 500 0.95rem/1.3 var(--sans);
 }
 button.term.chip .zh {
-  font: 1.3rem/1 serif;
+  font: 1.3rem/1 'Songti TC', serif;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@media (max-width: 420px) {
+  .sheet h2 {
+    font-size: 1.6rem;
+    line-height: 1.15;
+  }
 }

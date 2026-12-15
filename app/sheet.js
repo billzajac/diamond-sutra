@@ -5,6 +5,7 @@
 let sheetViews = [] // functions that each give { kind, title, nodes }
 let sheetRoot, sheetPanel, sheetKind, sheetTitle, sheetBody, sheetBackButton, sheetOpener
 let sheetLeaveTo = '' // a page to open once the sheet's history entry is gone
+let sheetClosing = false // a close waits for its popstate; a second close in that time does nothing
 
 const sheetEl = (tag, cls, ...children) => {
   const node = document.createElement(tag)
@@ -88,6 +89,7 @@ export function openSheet(view, opener = document.activeElement) {
   if (sheetOpen()) return pushSheet(view)
   sheetViews = [view]
   sheetOpener = opener
+  sheetClosing = false
   // Without a history entry (a browser that refuses one), × and Escape still close the sheet.
   try {
     history.pushState({ ...history.state, sheet: true }, '')
@@ -105,21 +107,25 @@ export function pushSheet(view) {
 
 /** Closes the whole sheet through history, so the sheet's entry is gone and Back finds the page. */
 export function closeSheet() {
-  if (!sheetOpen()) return
-  if (history.state?.sheet) history.back()
-  else hideSheet()
+  if (!sheetOpen() || sheetClosing) return
+  if (history.state?.sheet) {
+    sheetClosing = true
+    history.back()
+  } else hideSheet()
 }
 
 function hideSheet() {
   sheetViews = []
+  sheetClosing = false
   sheetRoot.hidden = true
   setPageInert(false)
   document.documentElement.classList.remove('sheet-open')
   sheetPanel.style.transform = ''
-  if (sheetLeaveTo) {
-    location.hash = sheetLeaveTo
-    sheetLeaveTo = ''
-  } else if (sheetOpener?.isConnected) sheetOpener.focus({ preventScroll: true })
+  const leaveTo = sheetLeaveTo
+  sheetLeaveTo = ''
+  // A link to the page already open needs no navigation: focus goes back as on a plain close.
+  if (leaveTo && leaveTo !== location.hash) location.hash = leaveTo
+  else if (sheetOpener?.isConnected) sheetOpener.focus({ preventScroll: true })
   else document.querySelector('main')?.focus({ preventScroll: true })
 }
 
@@ -133,15 +139,20 @@ function leaveFromSheet(event) {
 }
 
 function keepFocusIn(event) {
+  // Only what can take focus now: links inside a closed <details> cannot.
   const stops = [...sheetPanel.querySelectorAll('button, a[href], summary')].filter(
-    (node) => !node.hidden && !node.closest('[hidden]'),
+    (node) =>
+      !node.hidden &&
+      !node.closest('[hidden]') &&
+      (node.tagName === 'SUMMARY' || !node.closest('details:not([open])')),
   )
   if (!stops.length) return
   const [first, last] = [stops[0], stops.at(-1)]
-  if (
-    event.shiftKey &&
-    (document.activeElement === first || document.activeElement === sheetTitle)
-  ) {
+  // From the title, Shift+Tab reaches "←" on its own when it shows; otherwise it wraps to the end.
+  const atStart =
+    document.activeElement === first ||
+    (document.activeElement === sheetTitle && sheetBackButton.hidden)
+  if (event.shiftKey && atStart) {
     event.preventDefault()
     last.focus()
   } else if (!event.shiftKey && document.activeElement === last) {
@@ -190,11 +201,9 @@ function pullToClose() {
 }
 
 if (typeof window !== 'undefined') {
-  // A reload keeps history.state: an entry marked for a sheet that is no longer on screen loses the mark.
-  if (history.state?.sheet) {
-    const { sheet, ...rest } = history.state
-    history.replaceState(rest, '')
-  }
+  // A reload (or a return from a source link) lands on the sheet's entry with no sheet on screen. Step back
+  // onto the page's own entry, so the next Back leaves the page and does not stop on a twin of it.
+  if (history.state?.sheet) history.back()
   window.addEventListener('popstate', () => {
     if (sheetOpen() && !history.state?.sheet) hideSheet()
     // Forward onto an old sheet entry: there is no sheet to show, so step back over it.
