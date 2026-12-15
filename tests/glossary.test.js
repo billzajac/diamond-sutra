@@ -74,3 +74,23 @@ test('every entry is complete and sourced', () => {
     if (['character', 'word'].includes(g.kind)) assert.ok(g.zh, id + ' has its Chinese')
   }
 })
+
+test('every drawer can be reached from the book or from another drawer', () => {
+  const ids = new Set()
+  const scan = (text) => {
+    for (const part of parseMarkup(text || '')) if (part.id) ids.add(part.id)
+  }
+  for (const s of sections) for (const f of ['en', 'note', 'question']) scan(s[f])
+  for (const c of history) scan(c.body)
+  for (const p of practice) for (const f of [p.body, p.note, ...(p.steps || [])]) scan(f)
+  for (const e of Object.values(glossary)) {
+    scan(e.body)
+    scan(e.more)
+  }
+  // Characters and words also open from the chips under a section's Chinese.
+  const chips = Object.keys(glossary).filter((id) =>
+    sections.some((s) => glossary[id].zh && s.zh.includes(glossary[id].zh)),
+  )
+  const lost = Object.keys(glossary).filter((id) => !ids.has(id) && !chips.includes(id))
+  assert.deepEqual(lost, [])
+})
