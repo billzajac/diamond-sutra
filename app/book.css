@@ -764,3 +764,288 @@ button.term.chip .zh {
     line-height: 1.15;
   }
 }
+/* Maps: drawn in the theme's colors. Place buttons sit over the drawing. */
+:root {
+  --sea: #dfe9e8;
+  --land: #f3ecdc;
+  --coast: #a8a089;
+  --river: #6f9ea2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sea: #0b1d20;
+    --land: #1d3a3c;
+    --coast: #4f6b68;
+    --river: #5f9da0;
+  }
+}
+.wide-page {
+  max-width: 900px;
+}
+.map-frame {
+  position: relative;
+  margin: 1rem 0 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+svg.map {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  stroke: none;
+}
+svg.map .sea {
+  fill: var(--sea);
+}
+svg.map .land {
+  fill: var(--land);
+  stroke: var(--coast);
+  stroke-width: 0.6;
+}
+svg.map .lake {
+  fill: var(--sea);
+}
+svg.map .river {
+  fill: none;
+  stroke: var(--river);
+  stroke-width: 0.9;
+}
+svg.map .route {
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+svg.map .route.likely,
+svg.map .route.unknown {
+  stroke-dasharray: 5 5;
+}
+svg.map .place {
+  fill: var(--green);
+  stroke: var(--paper);
+  stroke-width: 1.2;
+}
+svg.map .place-name {
+  fill: var(--ink);
+  font: 600 11px var(--sans);
+  paint-order: stroke;
+  stroke: var(--land);
+  stroke-width: 3px;
+}
+svg.map.small {
+  height: 160px;
+}
+.map-frame button.dot {
+  position: absolute;
+  overflow: visible;
+  left: var(--x);
+  top: var(--y);
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  text-decoration: none;
+}
+.map-frame button.dot:focus-visible {
+  outline: 3px solid var(--focus);
+}
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1rem;
+}
+.switch button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 0.95rem var(--sans);
+  cursor: pointer;
+}
+.switch button[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--paper);
+}
+.legend {
+  color: var(--muted);
+  font: 0.9rem/1.45 var(--sans);
+}
+.route h2 {
+  margin-bottom: 0.2rem;
+}
+.stages {
+  padding-left: 1.2rem;
+}
+.stages li {
+  margin: 0.6rem 0;
+}
+.page a.inline-source {
+  display: inline;
+  padding: 0;
+}
+.locator {
+  margin: 0.4rem 0 0.8rem;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.more-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 1rem;
+}
+.more-ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 1rem var(--sans);
+}
+.map-frame .dot-name {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--land) 85%, transparent);
+  color: var(--ink);
+  font: 600 12px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.map-frame button.dot.left .dot-name {
+  left: auto;
+  right: 18px;
+}
+.map-frame button.dot.above .dot-name,
+.map-frame button.dot.below .dot-name {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.map-frame button.dot.above .dot-name {
+  top: auto;
+  bottom: 18px;
+}
+.map-frame button.dot.below .dot-name {
+  top: 18px;
+}
+.map-frame button.dot.hide .dot-name {
+  display: none;
+}
+.lane .label {
+  margin-top: 1rem;
+}
+.events {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.event {
+  margin: 0 0 0.7rem;
+  line-height: 1.45;
+}
+.event .when {
+  display: block;
+  color: var(--gold);
+  font: 600 0.85rem var(--sans);
+}
+.century {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+.pins a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 1rem;
+  font: 500 0.95rem var(--sans);
+}
+.lane.empty {
+  display: none;
+}
+@media (min-width: 900px) {
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .lane.empty {
+    display: block;
+  }
+}
+figure.art {
+  margin: 1.5rem 0;
+}
+figure.art img,
+.sheet-body img {
+  display: block;
+  /* Full width with the height its width and height attributes give, so the box is the same before and after
+     the image loads; a tall scroll stays within the screen and sits centred in its box. */
+  width: 100%;
+  max-height: 70vh;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+figure.art figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font: 0.9rem/1.45 var(--sans);
+}
+figure.art .art-title {
+  color: var(--ink);
+  font-style: italic;
+}
+button.about-art {
+  min-height: 44px;
+  padding: 0;
+}
+.event-more {
+  display: block;
+  color: var(--muted);
+  font: 0.9rem var(--sans);
+}
+/* A page waiting for its data dims a little, after a moment, so a slow tap shows it was heard. */
+main[aria-busy="true"] {
+  opacity: 0.55;
+  transition: opacity 0.2s 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  main[aria-busy="true"] {
+    transition: none;
+  }
+}
+/* Links and drawer buttons on a line of their own get a full-size target. */
+.event-more button.term,
+.event a.inline-source,
+.stages a.inline-source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.sheet-body img {
+  max-height: 40vh;
+}
+.more-ways {
+  justify-content: center;
+}
+.lane.empty .events::before {
+  content: "—";
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .timeline.wide-page {
+    max-width: 1100px;
+  }
+  .lanes .event {
+    font-size: 1rem;
+  }
+}

@@ -197,6 +197,10 @@ function openBook(url, setup = () => {}) {
     },
   })
 }
+// Waits for a condition (Back and its render are asynchronous), up to two seconds.
+const until = async (check) => {
+  for (let i = 0; i < 200 && !check(); i++) await new Promise((resolve) => setTimeout(resolve, 10))
+}
 const goTo = (w, hash) => {
   w.history.pushState(null, '', hash)
   w.dispatchEvent(new w.Event('hashchange'))
@@ -531,4 +535,76 @@ test('Section 32 shows its words under the Chinese, longest first', async (t) =>
   assert.deepEqual(chips, ['menghuan', 'lu'])
   assert.equal(d.querySelector('.chips .zh').lang, 'zh-Hant')
   assert.ok(!d.querySelector('.chinese button'), 'no buttons inside the Chinese')
+})
+
+test('the map page has a button for every place, groups close ones, and keeps its view through Back', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/history')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.ok(d.querySelector('a[href="#/map"]'))
+  goTo(w, '#/map')
+  const dots = [...d.querySelectorAll('.map-frame button.dot')]
+  assert.ok(dots.length >= 5)
+  for (const dot of dots) assert.ok(dot.getAttribute('aria-label'))
+  // Śrāvastī and Jeta’s Grove share a button.
+  assert.ok(
+    dots.some(
+      (dot) =>
+        /Śrāvastī/.test(dot.getAttribute('aria-label')) &&
+        /Jeta/.test(dot.getAttribute('aria-label')),
+    ),
+  )
+  assert.ok(d.querySelectorAll('.route').length >= 3)
+  assert.equal(d.querySelectorAll('svg.map line.route.unknown').length, 0) // the 868 stage has no known start
+  const wide = [...d.querySelectorAll('.switch button')].find((b) => /Europe/.test(b.textContent))
+  wide.click()
+  const pressed = () =>
+    [...d.querySelectorAll('.switch button')]
+      .find((b) => /Europe/.test(b.textContent))
+      .getAttribute('aria-pressed')
+  assert.equal(pressed(), 'true')
+  goTo(w, '#/about')
+  w.history.back()
+  await until(() => w.location.hash !== '#/about' && d.querySelector('.switch'))
+  assert.equal(w.location.hash, '#/map')
+  assert.equal(
+    [...d.querySelectorAll('.switch button')]
+      .find((b) => /Europe/.test(b.textContent))
+      .getAttribute('aria-pressed'),
+    'true',
+  )
+})
+
+test('a place drawer shows a small map', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await new Promise((resolve) => setTimeout(resolve))
+  d.querySelector('main button.term[data-term="shravasti"]').click()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.ok(d.querySelector('.sheet .locator svg.map.small'))
+})
+
+test('a chapter shows what else was happening, and the timeline keeps its filter through Back', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/history/5')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const block = [...d.querySelectorAll('details summary')].find((s) =>
+    /Elsewhere/.test(s.textContent),
+  )
+  assert.ok(block)
+  assert.equal(block.parentElement.querySelectorAll('.lane').length, 4)
+  goTo(w, '#/timeline')
+  assert.ok(d.querySelectorAll('.century').length >= 8)
+  assert.ok(d.querySelector('.pins a[href="#/history/5"]'))
+  ;[...d.querySelectorAll('.switch button')].find((b) => b.textContent === 'China').click()
+  assert.ok(d.querySelectorAll('.lane').length > 0)
+  assert.ok([...d.querySelectorAll('.lane .label')].every((l) => l.textContent === 'China'))
+  goTo(w, '#/about')
+  w.history.back()
+  await until(() => w.location.hash !== '#/about' && d.querySelector('.switch'))
+  const china = [...d.querySelectorAll('.switch button')].find((b) => b.textContent === 'China')
+  assert.equal(china.getAttribute('aria-pressed'), 'true')
 })

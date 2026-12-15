@@ -20,7 +20,8 @@
         "title": "Wikipedia · Anathapindika",
         "url": "https://en.wikipedia.org/wiki/Anathapindika"
       }
-    ]
+    ],
+    "art": ["gift-of-anathapindada"]
   },
   "asura": {
     "title": "Asuras",
@@ -68,6 +69,27 @@
         "title": "International Dunhuang Project blog · The Diamond Sutra, Or.8210/P.2",
         "url": "https://idpuk.blogspot.com/2010/01/diamond-sutra.html"
       }
+    ],
+    "art": ["wang-yuanlu"]
+  },
+  "bamiyan": {
+    "title": "Bamiyan",
+    "kind": "place",
+    "place": {
+      "lat": 34.83,
+      "lon": 67.83
+    },
+    "body": "Bamiyan is a valley in the mountains of central Afghanistan. It was a Buddhist center on the routes between India and Central Asia. People carved about a thousand caves into its cliffs. Two giant standing Buddhas, 53 and 35 metres tall, stood here until the Taliban destroyed them in 2001. Birch-bark fragments of the Diamond Sutra in Sanskrit come from a monastery here.",
+    "more": "[[Xuanzang|xuanzang]] came through around 630. The king welcomed him. Xuanzang visited a monastery of the Mahāsāṃghika school here. From his account, people assume that someone lived in at least half of the caves.\n\nJars here held more than ten thousand fragments of Buddhist manuscripts. Much of that find, with the Diamond Sutra fragments, is now in the Schøyen Collection. The same Diamond Sutra manuscript also holds the Medicine Buddha Sūtra.\n\nAt least 900 caves surround the two empty niches. Many of them hold murals and stucco work.",
+    "sources": [
+      {
+        "title": "Wikipedia · Bamyan",
+        "url": "https://en.wikipedia.org/wiki/Bamyan"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra, Sanskrit manuscripts",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
     ]
   },
   "banruo": {
@@ -90,6 +112,46 @@
       {
         "title": "Wiktionary · 若 (character)",
         "url": "https://en.wiktionary.org/wiki/%E8%8B%A5"
+      }
+    ]
+  },
+  "bimbisara": {
+    "title": "Bimbisāra",
+    "kind": "person",
+    "sa": "Bimbisāra",
+    "dates": "ruled c. 543–492 or c. 457–405 BCE (chronologies differ)",
+    "body": "Bimbisāra was king of [[Magadha|magadha]] in the Buddha’s time, with his capital at Rājagṛha. Buddhist tradition remembers him as a great friend and protector of the Buddha. Jain tradition remembers him as Śreṇika. Historians give two sets of dates for his reign. They follow two different chronologies of the Buddha’s time.",
+    "more": "Buddhist art shows him riding out of Rājagṛha with his court to visit the Buddha. Another image shows him visiting the Bamboo Grove (Veḷuvana).\n\nHe enlarged his kingdom and took Aṅga, to the east. Historians see that growth as a foundation for the later Maurya Empire. His son Ajātasattu followed him on the throne.\n\n[[Xuanzang|xuanzang]] wrote that Bimbisāra built the city of Rājagṛha.",
+    "sources": [
+      {
+        "title": "Wikipedia · Bimbisara",
+        "url": "https://en.wikipedia.org/wiki/Bimbisara"
+      },
+      {
+        "title": "Wikipedia · Magadha",
+        "url": "https://en.wikipedia.org/wiki/Magadha"
+      }
+    ]
+  },
+  "bodhidharma": {
+    "title": "Bodhidharma",
+    "kind": "person",
+    "zh": "菩提達摩",
+    "dates": "5th or 6th century",
+    "body": "Bodhidharma is the legendary founder of Chan in China. Historians call him semi-legendary: a monk of the fifth or sixth century, with many later stories around him. The earliest text that names him, from 547, calls him a Persian Central Asian. Another early account says he came from South India. Chan made him the first of its six ancestors in China.",
+    "more": "He was active mostly in the north, under the Northern Wei dynasty. An early account names Huike as his student.\n\nLegend gives him nine years of meditation facing a wall, in a cave near Shaolin Monastery. One of his old nicknames is “the wall-gazing Brahmin.” The idea that he founded Shaolin kung fu is much later. It became popular in the twentieth century.\n\nThe painting with the history chapter “Who inherits a teaching?” shows him meditating before a cliff on Mount Song. Behind him is his student Huike.\n\n[[Shenhui|shenhui]] claimed that Bodhidharma’s robe had passed to [[Huineng|huineng]]. Scholars think the robe as a sign of the true heir probably grew out of Shenhui’s campaign.",
+    "sources": [
+      {
+        "title": "Wikipedia · Bodhidharma",
+        "url": "https://en.wikipedia.org/wiki/Bodhidharma"
+      },
+      {
+        "title": "Cleveland Museum of Art · Bodhidharma Meditating Facing a Cliff",
+        "url": "https://www.clevelandart.org/art/1972.41"
+      },
+      {
+        "title": "Wikipedia · Heze Shenhui",
+        "url": "https://en.wikipedia.org/wiki/Heze_Shenhui"
       }
     ]
   },
@@ -135,6 +197,24 @@
       {
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
+      }
+    ]
+  },
+  "buddha-nature": {
+    "title": "Buddha-nature",
+    "kind": "idea",
+    "zh": "佛性",
+    "sa": "buddhadhātu, tathāgatagarbha",
+    "body": "Buddha-nature is the Mahāyāna teaching that every living being can become a buddha. Some texts go further: each of us already holds a pure buddha-essence, covered over by our troubles. The Chinese word is 佛性. In the Dunhuang copy of the [[Platform Sutra|platform-sutra]], Huineng’s first [[mirror verse|mirror-verses]] says that buddha-nature stays clear and pure.",
+    "more": "The English word covers several Sanskrit terms. Tathāgatagarbha can mean the “womb” or “embryo” of a [[Tathāgata|tathagata]]. It can also mean “holding a tathāgata.” Buddhadhātu can mean the buddha-element.\n\nThe idea is central in East Asian Buddhism. Its meanings vary from text to text, and some of them conflict.\n\nIn the Platform Sutra, [[Hongren|hongren]] calls the young [[Huineng|huineng]] a southern “barbarian.” How could he become a buddha? Huineng grants that their bodies are not the same. He asks whether buddha-nature can differ.\n\nThe word 佛性 does not appear in Kumārajīva’s Diamond Sutra. The Platform Sutra speaks again and again of “your own nature.” In its teaching, a person who wakes up to their own nature is a buddha.",
+    "sources": [
+      {
+        "title": "Wikipedia · Buddha-nature",
+        "url": "https://en.wikipedia.org/wiki/Buddha-nature"
+      },
+      {
+        "title": "Internet Encyclopedia of Philosophy · Huineng",
+        "url": "https://iep.utm.edu/huineng/"
       }
     ]
   },
@@ -192,6 +272,33 @@
       {
         "title": "Linda Hall Library · The Diamond Sutra, May 11, 868",
         "url": "https://www.lindahall.org/about/news/scientist-of-the-day/the-diamond-sutra/"
+      }
+    ],
+    "art": ["pelliot-cave-17"]
+  },
+  "chan": {
+    "title": "Chan · Zen",
+    "kind": "idea",
+    "zh": "禪",
+    "sa": "dhyāna",
+    "body": "Chan is a Chinese Mahāyāna tradition. Its name comes from the Sanskrit dhyāna, meditation. From China it spread to Vietnam as Thiền, to Korea as Seon, and to Japan as Zen. Chan tells its history as a line of ancestors. In the [[Platform Sutra|platform-sutra]], [[Huineng|huineng]] is the sixth. The Diamond Sutra holds a special place in this tradition.",
+    "more": "Chan traces its line back to [[Bodhidharma|bodhidharma]], a teacher of the late fifth century. One historian calls the time from Bodhidharma to about 765 the “legendary period.” The stories of six ancestors, and of a split between a Northern and a Southern school, belong to it.\n\n[[Shenhui|shenhui]] argued hard for the Southern line in the 730s. By the ninth century his side’s account was the accepted one.\n\nChan also shaped painting. [[Liang Kai|liang-kai]] left the Song court to practice Chan, and he painted Huineng at work.\n\nThe [[Plum Village|plum-village]] tradition of [[Thích Nhất Hạnh|thich-nhat-hanh]] is one modern branch of this family.",
+    "sources": [
+      {
+        "title": "Wikipedia · Chan Buddhism",
+        "url": "https://en.wikipedia.org/wiki/Chan_Buddhism"
+      },
+      {
+        "title": "Internet Encyclopedia of Philosophy · Huineng",
+        "url": "https://iep.utm.edu/huineng/"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      },
+      {
+        "title": "Wikipedia · Liang Kai",
+        "url": "https://en.wikipedia.org/wiki/Liang_Kai"
       }
     ]
   },
@@ -282,7 +389,8 @@
         "title": "Wikipedia · Subhuti",
         "url": "https://en.wikipedia.org/wiki/Subhuti"
       }
-    ]
+    ],
+    "art": ["diamond-sutra-868"]
   },
   "dian": {
     "title": "電 · lightning",
@@ -322,7 +430,8 @@
         "title": "Wikipedia · Sumedha, his names in Pāli and Sanskrit",
         "url": "https://en.wikipedia.org/wiki/Sumedha"
       }
-    ]
+    ],
+    "art": ["sumedha-dipankara"]
   },
   "dipankara-story": {
     "title": "The meeting with Dīpaṃkara",
@@ -342,7 +451,8 @@
         "title": "The Met · Dipankara Jataka (The Story of the Ascetic Megha and the Buddha Dipankara)",
         "url": "https://www.metmuseum.org/art/collection/search/49809"
       }
-    ]
+    ],
+    "art": ["sumedha-dipankara"]
   },
   "dunhuang": {
     "title": "Dunhuang",
@@ -367,7 +477,8 @@
         "title": "Wikipedia · Platform Sutra, its versions",
         "url": "https://en.wikipedia.org/wiki/Platform_Sutra"
       }
-    ]
+    ],
+    "art": ["thousand-buddha-grotto"]
   },
   "emptiness": {
     "title": "Emptiness",
@@ -393,6 +504,20 @@
       {
         "title": "Wikipedia · Diamond Sutra",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ]
+  },
+  "ennin": {
+    "title": "Ennin",
+    "kind": "person",
+    "zh": "圓仁",
+    "dates": "793 or 794–864",
+    "body": "Ennin was a Japanese monk of the Tendai school. He traveled in [[Tang China|tang-dynasty]] from 838 to 847 and kept a diary of the journey. He lived through the [[persecution of the 840s|great-persecution]], and the government sent him away because of it. Back in Japan he became head of the Tendai order.",
+    "more": "His diary is known in English as Ennin’s Diary, or the Record of a Pilgrimage to China in Search of the Law.\n\nHe brought back to Japan training in esoteric practice and in Pure Land teaching. In Japan people know him better by his later title, Jikaku Daishi.",
+    "sources": [
+      {
+        "title": "Wikipedia · Ennin",
+        "url": "https://en.wikipedia.org/wiki/Ennin"
       }
     ]
   },
@@ -438,6 +563,24 @@
       }
     ]
   },
+  "faxian": {
+    "title": "Faxian",
+    "kind": "person",
+    "zh": "法顯",
+    "dates": "337–c. 422",
+    "body": "Faxian was a Chinese monk who walked to India to find the full monastic rules. He set out from [[Chang’an|changan]] in 399, at about sixty, with four companions. He spent about ten years in India and came home by sea, through Sri Lanka, in 412. He is one of the earliest known pilgrims from China to India, and his travel record is an independent witness to Buddhism there. [[Kumārajīva|kumarajiva]] reached Chang’an two years after Faxian left.",
+    "more": "At [[Śrāvastī|shravasti]] he found only about two hundred families. He and a companion came to [[Jeta’s Grove|jetavana]] and thought of the Buddha who had lived there. Sadness came over them. The monks there asked where they came from. “From the land of Han,” they said. The monks were amazed. In all their generations, they said, no pilgrims from China had come.\n\nYears later, in Sri Lanka, he saw a merchant offer a white silk fan to a jade image of the Buddha. He had been away for years, and his companions were gone. Tears came to his eyes.\n\nOn the way out he stopped at [[Khotan|khotan]]. In India he traveled in the reign of the [[Gupta|gupta-empire]] king Chandragupta II. Back in China he translated the texts he had brought. [[Samuel Beal|samuel-beal]] put his record into English in 1869.",
+    "sources": [
+      {
+        "title": "Wikipedia · Faxian",
+        "url": "https://en.wikipedia.org/wiki/Faxian"
+      },
+      {
+        "title": "Project Gutenberg · Faxian, A Record of Buddhistic Kingdoms (tr. James Legge)",
+        "url": "https://www.gutenberg.org/cache/epub/2124/pg2124-images.html"
+      }
+    ]
+  },
   "firewood": {
     "title": "Huineng and the firewood",
     "kind": "story",
@@ -456,7 +599,8 @@
         "title": "The later Platform Sutra in Chinese · Chapter 1",
         "url": "https://zh.wikisource.org/zh-hant/%E5%A3%87%E7%B6%93/%E8%A1%8C%E7%94%B1%E5%93%81%E7%AC%AC%E4%B8%80"
       }
-    ]
+    ],
+    "art": ["huineng-carrying-pole"]
   },
   "four-fruits": {
     "title": "The four fruits",
@@ -500,6 +644,39 @@
       {
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
+      }
+    ]
+  },
+  "gandhara": {
+    "title": "Gandhāra",
+    "kind": "place",
+    "sa": "Gandhāra",
+    "place": {
+      "lat": 34.01,
+      "lon": 71.57
+    },
+    "body": "Gandhāra was an ancient region in what is now northwest Pakistan and northeast Afghanistan. Its heart was the Peshawar valley, and its influence reached to Taxila, the Swat valley and [[Bamiyan|bamiyan]]. It was a center of Greek-influenced Buddhist art. It was also the main starting point for Buddhism’s journey to Central Asia and China. Some of the oldest Buddhist manuscripts known come from here.",
+    "more": "Gandhāran sculptors carved many scenes from the Buddha’s past lives. [[The meeting with Dīpaṃkara|dipankara-story]] was a favorite.\n\nOne damaged manuscript from Gandhāra holds part of the Perfection of Wisdom in 8,000 Lines. Radiocarbon dates it to about 75 CE. It is written in Kharoṣṭhī script, in the Gāndhārī language.\n\nUnder the [[Kushan|kushan-empire]] kings, a road led from Gandhāra to China. [[Faxian|faxian]] passed through Gandhāra on his way into India. [[Kumārajīva|kumarajiva]]’s father may have come from Gandhāra or from [[Kashmir|kashmir]].",
+    "sources": [
+      {
+        "title": "Wikipedia · Gandhara",
+        "url": "https://en.wikipedia.org/wiki/Gandhara"
+      },
+      {
+        "title": "Wikipedia · Gandhāran Buddhist texts",
+        "url": "https://en.wikipedia.org/wiki/Gandh%C4%81ran_Buddhist_texts"
+      },
+      {
+        "title": "Wikipedia · Peshawar",
+        "url": "https://en.wikipedia.org/wiki/Peshawar"
+      },
+      {
+        "title": "Wikipedia · Faxian",
+        "url": "https://en.wikipedia.org/wiki/Faxian"
+      },
+      {
+        "title": "Project Gutenberg · Faxian, A Record of Buddhistic Kingdoms, chapter 10",
+        "url": "https://www.gutenberg.org/cache/epub/2124/pg2124-images.html"
       }
     ]
   },
@@ -548,7 +725,8 @@
         "title": "Wikipedia · Diamond Sutra",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
       }
-    ]
+    ],
+    "art": ["vajra-pestle"]
   },
   "ganges-sands": {
     "title": "The sands of the Ganges",
@@ -564,6 +742,69 @@
       {
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
+      }
+    ]
+  },
+  "gilgit": {
+    "title": "Gilgit",
+    "kind": "place",
+    "place": {
+      "lat": 35.92,
+      "lon": 74.31
+    },
+    "body": "Gilgit is a town in the mountains of northern Pakistan. In 1931 people found a hoard of Buddhist manuscripts there. They are written on birch bark in Buddhist Sanskrit, in the Śāradā script. Many date from the fifth and sixth centuries. A Sanskrit copy of the Diamond Sutra is among them.",
+    "more": "The Gilgit manuscripts hold many kinds of texts: sutras, folk tales, medicine and more. The Lotus Sutra is the most famous. UNESCO lists them in its Memory of the World register.\n\nThe collection is now divided. Many manuscripts are in the National Archives of India. Others went to a museum in Srinagar, in [[Kashmir|kashmir]]; one report says floods in 2014 destroyed them. Two that [[Aurel Stein|aurel-stein]] collected are in the British Library.\n\nThis Sanskrit copy is probably younger than [[Kumārajīva|kumarajiva]]’s Chinese of 401 or 402. Each witness shows a different moment in the life of the text.",
+    "sources": [
+      {
+        "title": "Wikipedia · Gilgit manuscripts",
+        "url": "https://en.wikipedia.org/wiki/Gilgit_manuscripts"
+      },
+      {
+        "title": "Wikipedia · Gilgit",
+        "url": "https://en.wikipedia.org/wiki/Gilgit"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra, Sanskrit manuscripts",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ]
+  },
+  "great-persecution": {
+    "title": "The persecution of the 840s",
+    "kind": "event",
+    "zh": "會昌毀佛",
+    "dates": "842–846",
+    "body": "In the 840s the [[Tang|tang-dynasty]] emperor Wuzong turned the state against Buddhism. A report of the time counted 4,600 monasteries, 40,000 hermitages and about 260,000 monks and nuns. His edicts closed the monasteries, took their property, and sent the monks and nuns back to lay life. The edict of 845 closed almost all of them. In Chinese it takes its name from the Huichang era.",
+    "more": "Money was one reason. The monasteries held great wealth, and the state needed it. Images of bronze, silver and gold went to the government. Other foreign faiths, such as Nestorian Christianity, suffered too.\n\nThe Japanese monk [[Ennin|ennin]] lived through it and wrote about it in his diary. [[Shenhui|shenhui]]’s line probably died out around this time. Wuzong died in 846, and his successor ended the persecution with a general amnesty.\n\n[[Wang Jie|wang-jie]]’s scroll was printed about twenty years later, in 868. Someone still paid for carved woodblocks, paper and printing for a Buddhist sutra.",
+    "sources": [
+      {
+        "title": "Wikipedia · Great Anti-Buddhist Persecution",
+        "url": "https://en.wikipedia.org/wiki/Great_Anti-Buddhist_Persecution"
+      },
+      {
+        "title": "Wikipedia · Ennin",
+        "url": "https://en.wikipedia.org/wiki/Ennin"
+      },
+      {
+        "title": "Wikipedia · Heze Shenhui",
+        "url": "https://en.wikipedia.org/wiki/Heze_Shenhui"
+      }
+    ]
+  },
+  "gupta-empire": {
+    "title": "The Gupta empire",
+    "kind": "event",
+    "dates": "mid-3rd to mid-6th century CE",
+    "body": "The Gupta empire ruled much of northern India from about the mid-third to the mid-sixth century CE. Many writers call it India’s golden age, and others dispute that label. The poet Kālidāsa and the mathematician Āryabhaṭa worked in this period. [[Faxian|faxian]] traveled in India in the reign of Chandragupta II. He found the government mild and the country prosperous.",
+    "more": "The Gupta kings mostly favored the worship of Vishnu. Some of them also gave to Buddhists. Kumāragupta I may have built monasteries at [[Nālandā|nalanda]].\n\nPāṭaliputra, in [[Magadha|magadha]], was probably the capital, though not every scholar agrees. When [[Kumārajīva|kumarajiva]]’s team made the Chinese Diamond Sutra in 401 or 402, Chandragupta II ruled here.\n\nThe empire weakened in the late fifth century. Its own governors broke away, and Huna armies invaded.",
+    "sources": [
+      {
+        "title": "Wikipedia · Gupta Empire",
+        "url": "https://en.wikipedia.org/wiki/Gupta_Empire"
+      },
+      {
+        "title": "Wikipedia · Faxian",
+        "url": "https://en.wikipedia.org/wiki/Faxian"
       }
     ]
   },
@@ -591,7 +832,8 @@
         "title": "The Zongbao Platform Sutra (1291) in Chinese · Taishō 2008",
         "url": "https://tripitaka.zensoul.org/T/T2008/1"
       }
-    ]
+    ],
+    "art": ["fifth-patriarch"]
   },
   "huangmei": {
     "title": "Huangmei",
@@ -622,6 +864,29 @@
       }
     ]
   },
+  "hue": {
+    "title": "Huế",
+    "kind": "place",
+    "place": {
+      "lat": 16.46,
+      "lon": 107.59
+    },
+    "body": "Huế is a city in central Vietnam. [[Thích Nhất Hạnh|thich-nhat-hanh]] became a novice monk at Từ Hiếu temple there in 1942, at sixteen. In 1966 he left Vietnam to speak for peace, and he could not return for almost forty years. In 2018 he came back to Từ Hiếu to live his last years. He died there in January 2022.",
+    "sources": [
+      {
+        "title": "Wikipedia · Thích Nhất Hạnh",
+        "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+      },
+      {
+        "title": "Plum Village · Thich Nhat Hanh, Extended Biography",
+        "url": "https://plumvillage.org/about/thich-nhat-hanh/thich-nhat-hanh-full-biography/"
+      },
+      {
+        "title": "Plum Village · Thich Nhat Hanh",
+        "url": "https://plumvillage.org/about/thich-nhat-hanh"
+      }
+    ]
+  },
   "huineng": {
     "title": "Huineng",
     "kind": "person",
@@ -641,6 +906,20 @@
       {
         "title": "Wikipedia · Huineng",
         "url": "https://en.wikipedia.org/wiki/Huineng"
+      }
+    ],
+    "art": ["huineng-carrying-pole"]
+  },
+  "idp": {
+    "title": "The International Dunhuang Programme",
+    "kind": "event",
+    "dates": "1994 to today",
+    "body": "The International Dunhuang Programme puts manuscripts and objects from [[Dunhuang|dunhuang]] and the Silk Road online, free for everyone. The British Library started it in 1994, as the International Dunhuang Project. It now includes more than forty institutions in fifteen countries and territories. It is one way I can look at a book in [[London|london]] from my home.",
+    "more": "The papers from [[Cave 17|cave-17]] went to many places. Its seven founding partners include the British Library, France’s national library, the National Library of China and the Dunhuang Research Academy. The programme works on digitization, preservation and study, so readers can see the scattered pages together.\n\nThe programme does not answer the question in the history chapter “A door in the wall”: who decides where a book belongs? It does let a reader in Dunhuang see an image of the paper.",
+    "sources": [
+      {
+        "title": "Wikipedia · International Dunhuang Programme",
+        "url": "https://en.wikipedia.org/wiki/International_Dunhuang_Programme"
       }
     ]
   },
@@ -721,7 +1000,8 @@
         "title": "Wikipedia · Jetavana",
         "url": "https://en.wikipedia.org/wiki/Jetavana"
       }
-    ]
+    ],
+    "art": ["bharhut-jetavana"]
   },
   "jin": {
     "title": "金 · gold, metal",
@@ -742,7 +1022,8 @@
         "title": "Wikipedia · Diamond Sutra",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
       }
-    ]
+    ],
+    "art": ["vajra-pestle"]
   },
   "kalpa": {
     "title": "Kalpa · an age",
@@ -764,6 +1045,104 @@
       {
         "title": "The Diamond Sutra in Chinese · Taishō 235",
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
+      }
+    ]
+  },
+  "kanishka": {
+    "title": "Kanishka",
+    "kind": "person",
+    "sa": "Kaniṣka",
+    "dates": "ruled c. 127–150 CE (dates debated)",
+    "body": "Kanishka was the most famous king of the [[Kushan empire|kushan-empire]]. Under him, in the second century CE, the empire reached its height. It stretched from Central Asia and [[Gandhāra|gandhara]] to Pāṭaliputra on the Ganges. His main capital was Puruṣapura, today’s Peshawar. Buddhist tradition remembers him as a great patron. It says he called a Buddhist council in [[Kashmir|kashmir]].",
+    "more": "He supported both the Gandhāra and the Mathura schools of Buddhist art. Some of his gold coins show the Buddha standing, with the name “Boddo” in Greek letters.\n\nAround 127 he made Bactrian, not Greek, the language of government.\n\nThe sources differ on whether he became a Buddhist himself. His conquests and his gifts helped carry Mahāyāna Buddhism from Gandhāra across the mountains to China.",
+    "sources": [
+      {
+        "title": "Wikipedia · Kanishka",
+        "url": "https://en.wikipedia.org/wiki/Kanishka"
+      },
+      {
+        "title": "Wikipedia · Kashmir",
+        "url": "https://en.wikipedia.org/wiki/Kashmir"
+      }
+    ]
+  },
+  "kashmir": {
+    "title": "Kashmir",
+    "kind": "place",
+    "sa": "Kaśmīra",
+    "place": {
+      "lat": 34.09,
+      "lon": 74.79
+    },
+    "body": "Kashmir is a region of mountain valleys in the far north of the Indian subcontinent. Its old heart is the Kashmir Valley, around today’s city of Srinagar. In the first millennium it was an important center of Buddhism. [[Kumārajīva|kumarajiva]]’s mother took him there as a boy to study Buddhist philosophy. Today India, Pakistan and China each administer part of the wider region, and the borders are disputed.",
+    "more": "In Kashmir the boy studied the philosophy of the Sarvāstivāda school. Later, in Kashgar, he turned to Mahāyāna teaching. The sources name different teachers for that turn. His father may also have come from Kashmir or from [[Gandhāra|gandhara]].\n\nTradition says the [[Kushan|kushan-empire]] king [[Kanishka|kanishka]] called a Buddhist council in Kashmir.\n\nMany of the [[Gilgit|gilgit]] manuscripts went to a museum in Srinagar. One report says floods in 2014 destroyed that part of the collection.",
+    "sources": [
+      {
+        "title": "Wikipedia · Kashmir",
+        "url": "https://en.wikipedia.org/wiki/Kashmir"
+      },
+      {
+        "title": "Encyclopedia of Buddhism · Kumārajīva",
+        "url": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kumarajiva"
+      },
+      {
+        "title": "Wikipedia · Kumārajīva",
+        "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+      },
+      {
+        "title": "Wikipedia · Srinagar",
+        "url": "https://en.wikipedia.org/wiki/Srinagar"
+      },
+      {
+        "title": "Wikipedia · Gilgit manuscripts",
+        "url": "https://en.wikipedia.org/wiki/Gilgit_manuscripts"
+      }
+    ]
+  },
+  "khotan": {
+    "title": "Khotan",
+    "kind": "place",
+    "zh": "于闐",
+    "place": {
+      "lat": 37.12,
+      "lon": 79.92
+    },
+    "body": "Khotan is an oasis on the southern edge of the Taklamakan Desert, in Xinjiang, China. Today the town is called Hotan. For about a thousand years it was a Buddhist kingdom on the southern Silk Road. Its jade traded into China long before the city was founded. It was a kingdom of the Saka, an Iranian people. Their language was Khotanese.",
+    "more": "[[Faxian|faxian]] stopped here on his way to India, around 400. He wrote that the city had fourteen large monasteries and many small ones. Monks from Khotan helped carry Buddhism to China. Its mulberry groves made it a maker of silk and carpets too.\n\nThe history chapter “A room full of translators” says Sanskrit copies of the Diamond Sutra turned up near Khotan. Buddhist translations are common in Khotanese documents of every period.\n\nBy one account, the monk who turned [[Kumārajīva|kumarajiva]] to Mahāyāna teaching was a former prince of Yarkand, in the Khotan area.\n\nThe Buddhist kingdom ended in 1006, when Muslim rulers of the Kara-Khanid state took the city.",
+    "sources": [
+      {
+        "title": "Wikipedia · Kingdom of Khotan",
+        "url": "https://en.wikipedia.org/wiki/Kingdom_of_Khotan"
+      },
+      {
+        "title": "Wikipedia · Hotan",
+        "url": "https://en.wikipedia.org/wiki/Hotan"
+      },
+      {
+        "title": "Encyclopedia of Buddhism · Kumārajīva",
+        "url": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kumarajiva"
+      },
+      {
+        "title": "Wikipedia · Khotanese language",
+        "url": "https://en.wikipedia.org/wiki/Khotanese_language"
+      }
+    ]
+  },
+  "kosala": {
+    "title": "Kosala",
+    "kind": "place",
+    "sa": "Kośala",
+    "pi": "Kosala",
+    "body": "Kosala was one of the great kingdoms of northern India in the Buddha’s time. Its capital then was [[Śrāvastī|shravasti]], where this sutra is set. About 500 BCE, under King Prasenajit (Pāli: Pasenadi), it was one of the four great powers of the north. In the fifth century BCE, after a series of wars, it became part of [[Magadha|magadha]].",
+    "more": "Kosala lay roughly where the Awadh region of India is today. Its three major cities were Ayodhya, Sāketa and Śrāvastī. In the Majjhima Nikāya, King Prasenajit speaks of the Buddha as a Kosalan.\n\nTradition gives the king a sad end. His son Viḍūḍabha took the throne, and the old king fled. He died at the gates of Rājagṛha, the capital of Magadha.\n\n[[Faxian|faxian]] came to Kosala around 400 CE. He heard a story about Prasenajit. While the Buddha was away, the king had an image of him carved in sandalwood. Faxian was told it was the very first image of the Buddha, the pattern for all later ones.",
+    "sources": [
+      {
+        "title": "Wikipedia · Kosala",
+        "url": "https://en.wikipedia.org/wiki/Kosala"
+      },
+      {
+        "title": "Project Gutenberg · Faxian, A Record of Buddhistic Kingdoms, chapter 20",
+        "url": "https://www.gutenberg.org/cache/epub/2124/pg2124-images.html"
       }
     ]
   },
@@ -813,7 +1192,8 @@
         "title": "Wikipedia · Paul Pelliot",
         "url": "https://en.wikipedia.org/wiki/Paul_Pelliot"
       }
-    ]
+    ],
+    "art": ["kizil-mahakashyapa"]
   },
   "kumarajiva": {
     "title": "Kumārajīva",
@@ -838,6 +1218,134 @@
       }
     ]
   },
+  "kushan-empire": {
+    "title": "The Kushan empire",
+    "kind": "event",
+    "dates": "c. 30–c. 375 CE",
+    "body": "The Kushan empire grew from the Yuezhi, a nomad people who moved west from what is now northwest China. In the first centuries CE it ruled from Central Asia into northern India, including [[Gandhāra|gandhara]]. Its roads joined India and China, and Buddhism traveled along them. Its best-known king is [[Kanishka|kanishka]].",
+    "more": "For more than a century the Kushans held a direct road from Gandhāra toward China, across the Karakoram mountains. Historians link that road to the spread of Mahāyāna Buddhism into China.\n\nThe empire had contact with Rome, Persia, Aksum in Africa, and Han China. Its religions included Buddhism, Zoroastrianism and Hindu traditions.\n\n[[Lokakṣema|lokakshema]], one of the first translators of Mahāyāna texts into Chinese, is traditionally called a Kushan.",
+    "sources": [
+      {
+        "title": "Wikipedia · Kushan Empire",
+        "url": "https://en.wikipedia.org/wiki/Kushan_Empire"
+      },
+      {
+        "title": "Wikipedia · Lokakṣema",
+        "url": "https://en.wikipedia.org/wiki/Lokaksema_(Buddhist_monk)"
+      }
+    ]
+  },
+  "later-qin": {
+    "title": "The Later Qin",
+    "kind": "event",
+    "zh": "後秦",
+    "dates": "384–417",
+    "body": "The Later Qin was a state in northern China from 384 to 417, with its capital at [[Chang’an|changan]]. Its rulers, the Yao family, were Qiang people. Under the second ruler, [[Yao Xing|yao-xing]], the state sponsored [[Kumārajīva|kumarajiva]] and his large team of translators. The Chinese Diamond Sutra in this reader was made under the Later Qin.",
+    "more": "China was divided in these years. Historians call the time the Sixteen Kingdoms. The word “Later” keeps this Qin apart from the Former Qin. A Former Qin general, Lü Guang, carried Kumārajīva away from [[Kucha|kucha]].\n\nIn 401 the Later Qin conquered the Later Liang, Lü Guang’s state at [[Liangzhou|liangzhou]], and had Kumārajīva set free. The Later Qin built a temple in Chang’an for his work. Caotang Temple in today’s Xi’an traces its start to it.\n\nThe state did not last long after Yao Xing. In 417 armies of the Jin dynasty reached Chang’an, and the Later Qin ended.",
+    "sources": [
+      {
+        "title": "Wikipedia · Later Qin",
+        "url": "https://en.wikipedia.org/wiki/Later_Qin"
+      },
+      {
+        "title": "Wikipedia · Kumārajīva",
+        "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+      }
+    ]
+  },
+  "liang-kai": {
+    "title": "Liang Kai",
+    "kind": "person",
+    "zh": "梁楷",
+    "dates": "c. 1140–c. 1210",
+    "body": "Liang Kai was a Chinese painter of the Southern Song dynasty. He served at court as a Painter-in-Attendance and received the Golden Belt. The story goes that he left the belt behind when he left his post at court. He is famous for a loose, sketch-like ink style. His painting of [[Huineng|huineng]] cutting bamboo goes with the history chapter “Someone buying firewood.”",
+    "more": "People called him Madman Liang, because his pictures were so informal. He was born in Shandong and worked in Lin’an, later called Hangzhou.\n\nHis loose style is called xieyi, sometimes translated as “sketch style.” It calls up a subject with as little detail as possible. Writers link it with the Chan ideas of sudden awakening and spontaneity.\n\nThe bamboo painting is a hanging scroll of the early thirteenth century, now in the Tokyo National Museum. Huineng crouches and chops a tall bamboo. An ordinary task becomes a moment of practice.",
+    "sources": [
+      {
+        "title": "Wikipedia · Liang Kai",
+        "url": "https://en.wikipedia.org/wiki/Liang_Kai"
+      },
+      {
+        "title": "Wikimedia Commons · The Sixth Patriarch Cutting the Bamboo",
+        "url": "https://commons.wikimedia.org/wiki/File:Huineng_Cut_Bamboo.jpg"
+      }
+    ]
+  },
+  "liangzhou": {
+    "title": "Liangzhou",
+    "kind": "place",
+    "zh": "涼州",
+    "place": {
+      "lat": 37.93,
+      "lon": 102.64
+    },
+    "body": "Liangzhou is an old name of Wuwei, a city in the Gansu corridor, the narrow way between the mountains and the desert that joins China to the Silk Road. [[Kumārajīva|kumarajiva]] lived here for about seventeen years as a captive of the general Lü Guang, who founded a small state here. He likely learned Chinese here.",
+    "more": "In 401 the Later Qin state took Liangzhou. Its ruler brought Kumārajīva east to [[Chang’an|changan]], where his team made the Chinese text in this reader.",
+    "sources": [
+      {
+        "title": "Wikipedia · Wuwei, Gansu",
+        "url": "https://en.wikipedia.org/wiki/Wuwei,_Gansu"
+      },
+      {
+        "title": "Wikipedia · Kumārajīva",
+        "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+      },
+      {
+        "title": "Wikipedia · Later Liang (Sixteen Kingdoms)",
+        "url": "https://en.wikipedia.org/wiki/Later_Liang_(Sixteen_Kingdoms)"
+      },
+      {
+        "title": "Encyclopedia.com · Kumārajīva",
+        "url": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kumarajiva"
+      }
+    ]
+  },
+  "lokakshema": {
+    "title": "Lokakṣema",
+    "kind": "person",
+    "zh": "支婁迦讖",
+    "sa": "Lokakṣema",
+    "dates": "translating in Luoyang 178–189",
+    "body": "Lokakṣema was a Buddhist monk, traditionally called a Kushan, who came to the Han capital [[Luoyang|luoyang]] in the second century. He is one of the first known translators of Mahāyāna texts into any language. His works include a Chinese Perfection of Wisdom in 8,000 Lines, from the same family as the Diamond Sutra.",
+    "more": "The Zhi at the start of his Chinese name suggests that he was of Yuezhi descent. The Kushans of the [[Kushan empire|kushan-empire]] were most probably one branch of the Yuezhi. He very likely knew Gāndhārī, a language of the Gandhāra region in the northwest of the Indian subcontinent.\n\nHe kept many Indian words as sound-copies, and he kept long Indian sentences. He put Indian verse into Chinese prose. Scholars sort the texts credited to him partly by how closely they match his style, and partly by old Chinese catalogues.\n\nSome scholars dispute the Sanskrit form of his name and propose other forms, such as Lokakṣama.",
+    "sources": [
+      {
+        "title": "Wikipedia · Lokakṣema",
+        "url": "https://en.wikipedia.org/wiki/Lokaksema_(Buddhist_monk)"
+      },
+      {
+        "title": "Wikipedia · Kushan Empire",
+        "url": "https://en.wikipedia.org/wiki/Kushan_Empire"
+      }
+    ]
+  },
+  "london": {
+    "title": "London",
+    "kind": "place",
+    "place": {
+      "lat": 51.53,
+      "lon": -0.13
+    },
+    "body": "The [[Diamond Sutra of 868|diamond-sutra-868]] lives in London, at the British Library. [[Aurel Stein|aurel-stein]] brought it there from [[Cave 17|cave-17]] with thousands of other papers. The British Library began in 1973, and the British Museum’s library gave it most of its collections. Readers can see the whole scroll online.",
+    "sources": [
+      {
+        "title": "Getty Research Institute · CONA record, The Diamond Sutra (Or.8210/P.2)",
+        "url": "https://www.getty.edu/cona/CONAFullSubject.aspx?subid=700009008"
+      },
+      {
+        "title": "Linda Hall Library · The Diamond Sutra",
+        "url": "https://www.lindahall.org/about/news/scientist-of-the-day/the-diamond-sutra/"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      },
+      {
+        "title": "Wikipedia · British Library",
+        "url": "https://en.wikipedia.org/wiki/British_Library"
+      }
+    ]
+  },
   "lu": {
     "title": "露 · dew",
     "kind": "character",
@@ -856,6 +1364,108 @@
       {
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
+      }
+    ]
+  },
+  "luoyang": {
+    "title": "Luoyang",
+    "kind": "place",
+    "zh": "洛陽",
+    "place": {
+      "lat": 34.62,
+      "lon": 112.45
+    },
+    "body": "Luoyang is a city in Henan province, in central China. It is the earliest of China’s Four Great Ancient Capitals. Tradition says China’s first Buddhist temple, the White Horse Temple, was founded here in 68 CE. In the second century [[Lokakṣema|lokakshema]] translated Mahāyāna texts in the city.",
+    "more": "The temple legend says Emperor Ming of Han dreamed of a golden figure and sent envoys west to find his teaching. They came back with two Indian monks, and white horses carried the scriptures. The temple took its name from the horses.\n\nFrom 493 the Northern Wei dynasty ruled from Luoyang and began the Longmen caves near it. Under the Tang, Luoyang was the eastern capital. In 700 Empress Wu invited [[Shenxiu|shenxiu]] to teach there. A generation later, [[Shenhui|shenhui]] spoke against Shenxiu’s school in the same city. Shenhui’s burial stupa is at Longmen.",
+    "sources": [
+      {
+        "title": "Wikipedia · Luoyang",
+        "url": "https://en.wikipedia.org/wiki/Luoyang"
+      },
+      {
+        "title": "Wikipedia · White Horse Temple",
+        "url": "https://en.wikipedia.org/wiki/White_Horse_Temple"
+      },
+      {
+        "title": "Wikipedia · Heze Shenhui",
+        "url": "https://en.wikipedia.org/wiki/Heze_Shenhui"
+      },
+      {
+        "title": "Wikipedia · Yuquan Shenxiu",
+        "url": "https://en.wikipedia.org/wiki/Yuquan_Shenxiu"
+      }
+    ]
+  },
+  "magadha": {
+    "title": "Magadha",
+    "kind": "place",
+    "sa": "Magadha",
+    "place": {
+      "lat": 25.03,
+      "lon": 85.42
+    },
+    "body": "Magadha was a kingdom in the east of the Ganges plain, in today’s Bihar, India. Its first capital was Rājagṛha, today’s Rajgir. Its later capital was Pāṭaliputra, today’s Patna. The Buddha lived much of his life in Magadha. Bodh Gaya, where tradition says he awoke, lies here. Later empires, among them the Maurya and the [[Gupta|gupta-empire]], grew from Magadha.",
+    "more": "Buddhist tradition remembers King [[Bimbisāra|bimbisara]] of Magadha as a friend and protector of the Buddha. His son Ajātasattu followed him on the throne. In the fifth century BCE, Magadha absorbed [[Kosala|kosala]], the kingdom of [[Śrāvastī|shravasti]].\n\nOne scholar describes a “Greater Magadha.” It reaches from Śrāvastī in the northwest to Rājagṛha in the southeast. That is roughly the land where the Buddha walked and taught.\n\nThe great monastery of [[Nālandā|nalanda]] also stood in Magadha. Around 400 CE, [[Faxian|faxian]] described Magadha as a prosperous country with rich towns.",
+    "sources": [
+      {
+        "title": "Wikipedia · Magadha",
+        "url": "https://en.wikipedia.org/wiki/Magadha"
+      },
+      {
+        "title": "Wikipedia · Rajgir",
+        "url": "https://en.wikipedia.org/wiki/Rajgir"
+      },
+      {
+        "title": "Wikipedia · Gupta Empire",
+        "url": "https://en.wikipedia.org/wiki/Gupta_Empire"
+      },
+      {
+        "title": "Wikipedia · Kosala",
+        "url": "https://en.wikipedia.org/wiki/Kosala"
+      },
+      {
+        "title": "Wikipedia · Nalanda mahavihara",
+        "url": "https://en.wikipedia.org/wiki/Nalanda_mahavihara"
+      }
+    ]
+  },
+  "mahavamsa": {
+    "title": "The Mahāvaṃsa",
+    "kind": "text",
+    "pi": "Mahāvaṃsa",
+    "dates": "5th or 6th century CE",
+    "body": "The Mahāvaṃsa, the “Great Chronicle,” is an epic poem in Pāli about the history of Sri Lanka. It is credited to a monk named Mahānāma, in the fifth or sixth century CE. It tells of kings, wars, stupas and the island’s Buddhist community. It also tells how monks first wrote down the [[Pāli canon|pali-canon]].",
+    "more": "The chronicle starts with legends: the Buddha’s visits to the island, then Prince Vijaya’s arrival from India. It ends with King Mahāsena of Anurādhapura. Later writers carried the story forward. The chronicle drew on older commentaries written in Sinhala.\n\nThe history chapter “What if we forget?” starts from this book. The monks see fewer people keeping the teachings. So they gather and write down the teachings and their explanations, so both can continue. The chronicle places this in the reign of King Vaṭṭagāmaṇi, in the first century BCE, and it tells the story centuries later.\n\nI like that a book about writing remembers a worry about memory.",
+    "sources": [
+      {
+        "title": "Wikipedia · Mahavamsa",
+        "url": "https://en.wikipedia.org/wiki/Mahavamsa"
+      },
+      {
+        "title": "Internet Archive · The Mahāvaṃsa, tr. Wilhelm Geiger (1912), chapter 33",
+        "url": "https://archive.org/details/mahavamsagreatch00geigrich"
+      },
+      {
+        "title": "Wikipedia · Pali Canon",
+        "url": "https://en.wikipedia.org/wiki/Pali_Canon"
+      }
+    ]
+  },
+  "mahayana": {
+    "title": "Mahāyāna",
+    "kind": "idea",
+    "zh": "大乘",
+    "sa": "Mahāyāna",
+    "body": "Mahāyāna means “Great Vehicle.” It is a broad family of Buddhist traditions and texts that grew in India from about the first century BCE. Its sutras put the [[bodhisattva|bodhisattva]] at the center: a person who vows to become a buddha for the sake of all beings. The Diamond Sutra is a Mahāyāna sutra, from the Perfection of Wisdom family.",
+    "more": "Mahāyāna accepts the older scriptures and adds many of its own, such as the Lotus Sutra and the Diamond Sutra. Today it is the main form of Buddhism in China, Korea, Japan, Vietnam and Taiwan. The tantric traditions of Tibet and Mongolia belong to it too.\n\nIt began as a small movement in India and grew strong there over time, at great centers like [[Nālandā|nalanda]]. Its sutras also teach new ideas, such as the Perfection of Wisdom and [[buddha-nature|buddha-nature]]. Some of its oldest surviving texts come from [[Gandhāra|gandhara]]. Among the first Chinese translations of its sutras are those of [[Lokakṣema|lokakshema]], in the second century.\n\nIn section 15 the Tathāgata says he speaks this sutra for people who set out in the great vehicle. The Chinese there is 大乘.",
+    "sources": [
+      {
+        "title": "Wikipedia · Mahayana",
+        "url": "https://en.wikipedia.org/wiki/Mahayana"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
       }
     ]
   },
@@ -923,6 +1533,44 @@
       }
     ]
   },
+  "nalanda": {
+    "title": "Nālandā",
+    "kind": "place",
+    "sa": "Nālandā",
+    "place": {
+      "lat": 25.14,
+      "lon": 85.44
+    },
+    "body": "Nālandā was a great Buddhist monastery in [[Magadha|magadha]], in today’s Bihar, India. It was active for almost a thousand years, from about 427 CE. Monks came from across Asia to study there. Its famous library was a key source of the Sanskrit texts that pilgrims carried to East Asia. [[Xuanzang|xuanzang]] studied at Nālandā in the seventh century.",
+    "more": "People often call it an ancient university. Some scholars question that modern word for it.\n\nThe [[Gupta|gupta-empire]] king Kumāragupta I may have built its first monasteries. Later the Pāla kings of Bengal supported it. Asaṅga, Vasubandhu and Dharmakīrti are among the teachers linked with it.\n\nAround 1200 an army under Muhammad Bakhtiyar Khalji likely attacked it and burned it. The ruins are now a UNESCO World Heritage Site. In 2010 India decided to revive it, and a new Nālandā University stands at Rajgir.",
+    "sources": [
+      {
+        "title": "Wikipedia · Nalanda mahavihara",
+        "url": "https://en.wikipedia.org/wiki/Nalanda_mahavihara"
+      },
+      {
+        "title": "Wikipedia · Gupta Empire",
+        "url": "https://en.wikipedia.org/wiki/Gupta_Empire"
+      }
+    ]
+  },
+  "pali-canon": {
+    "title": "The Pāli canon",
+    "kind": "text",
+    "pi": "Tipiṭaka",
+    "body": "The Pāli canon is the standard collection of scriptures in Theravāda Buddhism. It has three “baskets”: the monastic rules (Vinaya), the discourses (Sutta) and the further teaching (Abhidhamma). For a long time people passed it on by recitation. Tradition says monks in Sri Lanka first wrote it on palm leaves in the first century BCE. The Diamond Sutra is not part of it.",
+    "more": "The [[Mahāvaṃsa|mahavamsa]] tells how that first writing happened. The history chapter “What if we forget?” tells the story too.\n\nTradition also says that the monks recited the teachings at a first council, soon after the Buddha’s death. Ānanda recited the discourses, and Upāli recited the rules.\n\nRecitation did not stop when writing began. The two went on side by side for a long time.\n\nOther early schools had their own collections. Parts of them survive, mostly in Chinese.",
+    "sources": [
+      {
+        "title": "Wikipedia · Pali Canon",
+        "url": "https://en.wikipedia.org/wiki/Pali_Canon"
+      },
+      {
+        "title": "Wikipedia · Mahayana",
+        "url": "https://en.wikipedia.org/wiki/Mahayana"
+      }
+    ]
+  },
   "paramita": {
     "title": "Pāramitā · perfection",
     "kind": "idea",
@@ -944,7 +1592,8 @@
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
       }
-    ]
+    ],
+    "art": ["perfection-of-wisdom-1119"]
   },
   "patience-story": {
     "title": "The patient sage and the king",
@@ -981,7 +1630,8 @@
         "title": "Wikipedia · Mogao Caves and the Library Cave",
         "url": "https://en.wikipedia.org/wiki/Mogao_Caves"
       }
-    ]
+    ],
+    "art": ["pelliot-cave-17"]
   },
   "platform-sutra": {
     "title": "The Platform Sutra",
@@ -1045,7 +1695,8 @@
         "title": "Wiktionary · 般若 (Chinese word)",
         "url": "https://en.wiktionary.org/wiki/%E8%88%AC%E8%8B%A5"
       }
-    ]
+    ],
+    "art": ["perfection-of-wisdom-1119"]
   },
   "raft": {
     "title": "The raft",
@@ -1086,6 +1737,47 @@
       }
     ]
   },
+  "samarra": {
+    "title": "Samarra",
+    "kind": "place",
+    "place": {
+      "lat": 34.2,
+      "lon": 43.87
+    },
+    "body": "Samarra is a city on the Tigris River in Iraq, about 125 kilometres north of Baghdad. In 836 the Abbasid caliph al-Muʿtaṣim built a new capital here. The caliphs ruled from Samarra until 892. So in 868, when [[Wang Jie|wang-jie]] had the [[Diamond Sutra printed|diamond-sutra-868]], the Abbasid caliphs governed a great empire from this city.",
+    "more": "Caliph al-Mutawakkil built the Great Mosque of Samarra, with its famous spiral minaret, in 847. The ruins still keep much of the old city’s plan. In 2007 UNESCO named the archaeological city a World Heritage Site.\n\nThe years from 861 to 870 are sometimes called the “Anarchy at Samarra.” Four caliphs came and went. Wang Jie’s year, 868, falls in the middle of it.\n\nI like to hold the two places side by side. In the same decades, people climbed a spiral minaret on the Tigris, and someone in China carved the woodblocks for a sutra.",
+    "sources": [
+      {
+        "title": "Wikipedia · Samarra",
+        "url": "https://en.wikipedia.org/wiki/Samarra"
+      },
+      {
+        "title": "Wikipedia · Abbasid Caliphate",
+        "url": "https://en.wikipedia.org/wiki/Abbasid_Caliphate"
+      }
+    ]
+  },
+  "samuel-beal": {
+    "title": "Samuel Beal",
+    "kind": "person",
+    "dates": "1825–1889",
+    "body": "Samuel Beal was an English clergyman and scholar of Chinese Buddhism. In December 1863 he presented an English Diamond Sutra, translated from [[Kumārajīva|kumarajiva]]’s Chinese, to the Royal Asiatic Society. In section 2 he put 心 as “this sinful heart.” Then he added a footnote: “That is, the natural heart.”",
+    "more": "He served as a navy chaplain in the Second Opium War, Britain’s war with China. Later he became Professor of Chinese at University College, London.\n\nHe translated the travel records of [[Faxian|faxian]] (1869) and [[Xuanzang|xuanzang]] (1884) into English. He asked a Japanese envoy for a copy of the Chinese Buddhist canon. It reached the India Office Library in London in 1875. It was the first time the canon was available in the West.\n\nIn 1912 [[William Gemmell|william-gemmell]] named Beal’s version as one of the two English versions before his own.\n\nHis introduction mentions a translation from Mongolian that he had not been able to compare.\n\nI am grateful for that footnote. It lets me see a word he brought with him.",
+    "sources": [
+      {
+        "title": "Wikipedia · Samuel Beal",
+        "url": "https://en.wikipedia.org/wiki/Samuel_Beal"
+      },
+      {
+        "title": "Project Gutenberg · Samuel Beal, The Vajra-chhedika",
+        "url": "https://www.gutenberg.org/files/64622/64622-h/64622-h.htm"
+      },
+      {
+        "title": "Project Gutenberg · William Gemmell, The Diamond Sutra",
+        "url": "https://www.gutenberg.org/files/64623/64623-h/64623-h.htm"
+      }
+    ]
+  },
   "seven-treasures": {
     "title": "The seven treasures",
     "kind": "idea",
@@ -1120,6 +1812,25 @@
       {
         "title": "Wikipedia · The Buddha, names and titles",
         "url": "https://en.wikipedia.org/wiki/The_Buddha"
+      }
+    ],
+    "art": ["gandhara-standing-buddha"]
+  },
+  "shenhui": {
+    "title": "Shenhui",
+    "kind": "person",
+    "zh": "神會",
+    "dates": "684–758",
+    "body": "Shenhui was a [[Chan|chan]] monk who said he had studied with [[Huineng|huineng]]. In the 730s he attacked the followers of [[Shenxiu|shenxiu]], and he gave them the name “Northern School.” He said they taught a gradual path, and that Huineng, the true sixth ancestor, taught sudden awakening. His campaign succeeded. By the ninth century the “Southern” line was the accepted one.",
+    "more": "In 734, at a temple in Huatai, he gave a public talk against the Northern School. He set it up as a debate with a monk who took Shenxiu’s side. He also told stories against his rivals, among them a plot to steal Bodhidharma’s robe.\n\nMany scholars now think he exaggerated or invented much of this. One of Shenxiu’s own writings says that awakening comes in an instant. Some scholars suggest that one of Shenhui’s students wrote the [[Platform Sutra|platform-sutra]]. One scholar called Shenhui’s claim that the Diamond Sutra was [[Bodhidharma|bodhidharma]]’s main sutra “pure fabrication.”\n\nDuring the An Lushan rebellion he raised money for the government by lecturing and selling certificates to the public. His own line probably died out around the time of the [[persecution of 845|great-persecution]].\n\nThe story of Huineng reaches us partly through a person with a cause. I find that helps me read it with care.",
+    "sources": [
+      {
+        "title": "Internet Encyclopedia of Philosophy · Huineng",
+        "url": "https://iep.utm.edu/huineng/"
+      },
+      {
+        "title": "Wikipedia · Heze Shenhui",
+        "url": "https://en.wikipedia.org/wiki/Heze_Shenhui"
       }
     ]
   },
@@ -1162,7 +1873,8 @@
         "title": "The Diamond Sutra in Chinese · Taishō 235",
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
-    ]
+    ],
+    "art": ["miracle-at-shravasti"]
   },
   "subhuti": {
     "title": "Subhūti",
@@ -1185,7 +1897,8 @@
         "title": "Xuanzang’s Diamond Sutra in Chinese · Taishō 220, fascicle 577",
         "url": "https://tripitaka.zensoul.org/T/T0220/577"
       }
-    ]
+    ],
+    "art": ["diamond-sutra-868"]
   },
   "suchness": {
     "title": "Suchness",
@@ -1210,6 +1923,24 @@
       }
     ]
   },
+  "tang-dynasty": {
+    "title": "The Tang dynasty",
+    "kind": "event",
+    "zh": "唐",
+    "dates": "618–907",
+    "body": "The Tang dynasty ruled China from 618 to 907, with a short break from 690 to 705. Its capital, [[Chang’an|changan]], was the most populous city in the world for much of that time. Buddhism became a major part of Chinese life. Woodblock printing developed under the Tang. The [[868 Diamond Sutra|diamond-sutra-868]] was printed in the dynasty’s later years.",
+    "more": "Five of the twelve history chapters take place under the Tang. [[Xuanzang|xuanzang]] went to India and came back. [[Hongren|hongren]], [[Shenxiu|shenxiu]] and [[Huineng|huineng]] taught. [[Shenhui|shenhui]] argued about who inherited the teaching.\n\nThe An Lushan rebellion of 755–763 broke the dynasty’s power. In the 840s Emperor Wuzong turned against Buddhism, in the [[great persecution|great-persecution]]. Wang Jie’s scroll was printed about twenty years later. The Huang Chao rebellion of 874–884 sacked Chang’an and [[Luoyang|luoyang]]. The dynasty ended in 907.\n\nOne of the oldest printed documents that survive is a small Buddhist dhāraṇī text found at Xi’an. It dates from about 650 to 670.",
+    "sources": [
+      {
+        "title": "Wikipedia · Tang dynasty",
+        "url": "https://en.wikipedia.org/wiki/Tang_dynasty"
+      },
+      {
+        "title": "Wikipedia · Great Anti-Buddhist Persecution",
+        "url": "https://en.wikipedia.org/wiki/Great_Anti-Buddhist_Persecution"
+      }
+    ]
+  },
   "tathagata": {
     "title": "Tathāgata",
     "kind": "idea",
@@ -1231,7 +1962,8 @@
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā, the Sanskrit text (Vaidya’s edition)",
         "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
       }
-    ]
+    ],
+    "art": ["gandhara-standing-buddha"]
   },
   "thich-nhat-hanh": {
     "title": "Thích Nhất Hạnh",
@@ -1273,7 +2005,8 @@
         "title": "London Review of Books blog · The oldest printed book in the world",
         "url": "https://www.lrb.co.uk/blog/2018/october/the-oldest-printed-book-in-the-world"
       }
-    ]
+    ],
+    "art": ["diamond-sutra-868"]
   },
   "wang-yuanlu": {
     "title": "Wang Yuanlu",
@@ -1294,6 +2027,19 @@
       {
         "title": "Wikipedia · Mogao Caves and the Library Cave",
         "url": "https://en.wikipedia.org/wiki/Mogao_Caves"
+      }
+    ],
+    "art": ["wang-yuanlu"]
+  },
+  "william-gemmell": {
+    "title": "William Gemmell",
+    "kind": "person",
+    "body": "William Gemmell published an English Diamond Sutra in London in 1912. He translated it from [[Kumārajīva|kumarajiva]]’s Chinese and added many notes. His preface says the work began in conversations with a friend. He signed it at Pollokshields, Glasgow, on September 6, 1912.",
+    "more": "He thanked the learned monks of central China who taught him. He named two of them: Chang-Ming, the chief monk of Chen-Chou prefecture in Hunan, and “the aged and affectionate Chioh-Hsien.”\n\nHe dedicated the book to his friend William Niven. He did not want to compete with the earlier English versions, by Max Müller from Sanskrit and by [[Samuel Beal|samuel-beal]] from Chinese. He hoped to make the sutra easier for the general reader.\n\nHe kept his teachers’ names in the book. So we can still thank them too.",
+    "sources": [
+      {
+        "title": "Project Gutenberg · William Gemmell, The Diamond Sutra",
+        "url": "https://www.gutenberg.org/files/64623/64623-h/64623-h.htm"
       }
     ]
   },
@@ -1354,6 +2100,25 @@
       {
         "title": "Wikipedia · Diamond Sutra, Chinese translations",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ],
+    "art": ["xuanzang-traveling"]
+  },
+  "yao-xing": {
+    "title": "Yao Xing",
+    "kind": "person",
+    "zh": "姚興",
+    "dates": "366–416",
+    "body": "Yao Xing ruled the [[Later Qin|later-qin]] from 394 to 416. For most of his reign he used the title Heavenly King, not emperor. He was a devoted Buddhist. In 401 his armies made the state at [[Liangzhou|liangzhou]] submit, and he brought [[Kumārajīva|kumarajiva]] to [[Chang’an|changan]]. There he put him at the head of a large translation team.",
+    "more": "In 405 he gave Kumārajīva an honorary title. He often led his officials to hear Kumārajīva’s sermons.\n\nLate in his reign he lost battles to the rebel general Helian Bobo. His sons and nephews fought over the throne. The state fell soon after his death.\n\nHis name is not in the Chinese text of this reader. And his support gave the translators their room to work.",
+    "sources": [
+      {
+        "title": "Wikipedia · Yao Xing",
+        "url": "https://en.wikipedia.org/wiki/Yao_Xing"
+      },
+      {
+        "title": "Wikipedia · Later Qin",
+        "url": "https://en.wikipedia.org/wiki/Later_Qin"
       }
     ]
   },

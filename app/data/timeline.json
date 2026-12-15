@@ -1,0 +1,893 @@
+[
+  {
+    "from": -551,
+    "to": -479,
+    "approx": true,
+    "region": "china",
+    "text": "Confucius, born near the state of Lu as Zhou royal power declines, lives by tradition from 551 to 479 BCE.",
+    "sources": [
+      {
+        "title": "Stanford Encyclopedia of Philosophy · Confucius",
+        "url": "https://plato.stanford.edu/entries/confucius/"
+      }
+    ]
+  },
+  {
+    "from": -550,
+    "to": -330,
+    "region": "asia",
+    "text": "Cyrus the Great founds the Achaemenid Persian Empire, which later reaches from the Balkans to the Indus Valley.",
+    "sources": [
+      {
+        "title": "Wikipedia · Achaemenid Empire",
+        "url": "https://en.wikipedia.org/wiki/Achaemenid_Empire"
+      }
+    ]
+  },
+  {
+    "from": -543,
+    "to": -405,
+    "approx": true,
+    "region": "india",
+    "text": "King Bimbisāra rules Magadha and, Buddhist tradition says, protects the Buddha; one chronology gives c. 543–492 BCE, another c. 457–405.",
+    "sources": [
+      {
+        "title": "Wikipedia · Bimbisara",
+        "url": "https://en.wikipedia.org/wiki/Bimbisara"
+      }
+    ],
+    "id": "bimbisara"
+  },
+  {
+    "from": -500,
+    "to": -401,
+    "approx": true,
+    "region": "india",
+    "text": "Kosala, with its capital at Śrāvastī, falls to Magadha’s king Ajātasattu in the 5th century BCE.",
+    "sources": [
+      {
+        "title": "Wikipedia · Kosala",
+        "url": "https://en.wikipedia.org/wiki/Kosala"
+      }
+    ],
+    "id": "kosala"
+  },
+  {
+    "from": -480,
+    "to": -400,
+    "approx": true,
+    "region": "india",
+    "text": "The Buddha lives and teaches; his dates are debated, and many scholars now place his death around 405 BCE.",
+    "id": "shakyamuni",
+    "sources": [
+      {
+        "title": "Stanford Encyclopedia of Philosophy · The Buddha",
+        "url": "https://plato.stanford.edu/entries/buddha/"
+      }
+    ]
+  },
+  {
+    "from": -469,
+    "to": -399,
+    "region": "world",
+    "text": "Socrates lives and questions in Athens; a court sentences him to death in 399 BCE.",
+    "sources": [
+      {
+        "title": "Stanford Encyclopedia of Philosophy · Socrates",
+        "url": "https://plato.stanford.edu/entries/socrates/"
+      }
+    ]
+  },
+  {
+    "from": -110,
+    "to": -86,
+    "approx": true,
+    "region": "china",
+    "text": "The Han historian Sima Qian writes the Records of the Grand Historian and completes it before 86 BCE.",
+    "sources": [
+      {
+        "title": "Wikipedia · Records of the Grand Historian",
+        "url": "https://en.wikipedia.org/wiki/Records_of_the_Grand_Historian"
+      }
+    ]
+  },
+  {
+    "from": -100,
+    "to": -1,
+    "approx": true,
+    "region": "india",
+    "text": "Carvers make the four elaborate stone gateways of the Great Stupa at Sanchi.",
+    "sources": [
+      {
+        "title": "Wikipedia · Sanchi",
+        "url": "https://en.wikipedia.org/wiki/Sanchi"
+      }
+    ]
+  },
+  {
+    "from": -100,
+    "to": -1,
+    "approx": true,
+    "region": "asia",
+    "text": "Tradition says monks in Sri Lanka write the Pāli Canon on palm leaves in the 1st century BCE.",
+    "chapter": 3,
+    "sources": [
+      {
+        "title": "Wikipedia · Aluvihare Rock Temple",
+        "url": "https://en.wikipedia.org/wiki/Aluvihare_Rock_Temple"
+      }
+    ]
+  },
+  {
+    "from": -27,
+    "to": 14,
+    "region": "world",
+    "text": "The Roman Senate gives Octavian the title Augustus; he rules as the first Roman emperor until 14 CE.",
+    "sources": [
+      {
+        "title": "Wikipedia · Augustus",
+        "url": "https://en.wikipedia.org/wiki/Augustus"
+      }
+    ]
+  },
+  {
+    "from": 47,
+    "to": 147,
+    "approx": true,
+    "region": "india",
+    "text": "Someone in Gandhāra copies the Perfection of Wisdom in 8,000 Lines; this Kharoṣṭhī manuscript carbon-dates to about 75 CE.",
+    "sources": [
+      {
+        "title": "Wikipedia · Gandhāran Buddhist texts",
+        "url": "https://en.wikipedia.org/wiki/Gandh%C4%81ran_Buddhist_texts"
+      },
+      {
+        "title": "Wikipedia · Prajñāpāramitā",
+        "url": "https://en.wikipedia.org/wiki/Prajnaparamita"
+      }
+    ],
+    "id": "gandhara"
+  },
+  {
+    "from": 68,
+    "region": "china",
+    "text": "Tradition says the White Horse Temple at Luoyang, founded under Emperor Ming of Han, is China’s first Buddhist temple.",
+    "sources": [
+      {
+        "title": "Wikipedia · White Horse Temple",
+        "url": "https://en.wikipedia.org/wiki/White_Horse_Temple"
+      }
+    ],
+    "id": "luoyang"
+  },
+  {
+    "from": 98,
+    "to": 117,
+    "region": "world",
+    "text": "Trajan rules Rome; at his death the Roman Empire reaches its greatest size.",
+    "sources": [
+      {
+        "title": "Wikipedia · Trajan",
+        "url": "https://en.wikipedia.org/wiki/Trajan"
+      }
+    ]
+  },
+  {
+    "from": 127,
+    "to": 150,
+    "approx": true,
+    "region": "asia",
+    "text": "Kanishka rules the Kushan Empire from Central Asia to the Ganges and supports Gandhāran Buddhist art.",
+    "sources": [
+      {
+        "title": "Wikipedia · Kanishka",
+        "url": "https://en.wikipedia.org/wiki/Kanishka"
+      }
+    ],
+    "id": "kanishka"
+  },
+  {
+    "from": 178,
+    "to": 189,
+    "region": "china",
+    "text": "In Luoyang, Lokakṣema, traditionally called a Kushan, puts Mahāyāna texts into Chinese, among them a Perfection of Wisdom sutra.",
+    "sources": [
+      {
+        "title": "Wikipedia · Lokaksema (Buddhist monk)",
+        "url": "https://en.wikipedia.org/wiki/Lokaksema_(Buddhist_monk)"
+      }
+    ],
+    "id": "lokakshema"
+  },
+  {
+    "from": 366,
+    "region": "china",
+    "text": "Monks dig the first Mogao caves near Dunhuang as places of meditation and worship.",
+    "id": "dunhuang",
+    "sources": [
+      {
+        "title": "Wikipedia · Mogao Caves",
+        "url": "https://en.wikipedia.org/wiki/Mogao_Caves"
+      }
+    ]
+  },
+  {
+    "from": 375,
+    "to": 415,
+    "approx": true,
+    "region": "india",
+    "text": "Chandragupta II rules the Gupta Empire at its height, from the Oxus to Bengal.",
+    "sources": [
+      {
+        "title": "Wikipedia · Chandragupta II",
+        "url": "https://en.wikipedia.org/wiki/Chandragupta_II"
+      }
+    ],
+    "id": "gupta-empire"
+  },
+  {
+    "from": 384,
+    "to": 385,
+    "approx": true,
+    "region": "asia",
+    "text": "A Former Qin army under Lü Guang takes Kucha and carries Kumārajīva east to Liangzhou as a captive.",
+    "id": "kucha",
+    "chapter": 5,
+    "sources": [
+      {
+        "title": "Wikipedia · Lü Guang",
+        "url": "https://en.wikipedia.org/wiki/L%C3%BC_Guang"
+      },
+      {
+        "title": "Wikipedia · Kumārajīva",
+        "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+      }
+    ]
+  },
+  {
+    "from": 399,
+    "to": 412,
+    "region": "india",
+    "text": "The Chinese monk Faxian travels in India, visits Śrāvastī, and returns by sea through Sri Lanka.",
+    "sources": [
+      {
+        "title": "Wikipedia · Faxian",
+        "url": "https://en.wikipedia.org/wiki/Faxian"
+      }
+    ],
+    "id": "faxian"
+  },
+  {
+    "from": 401,
+    "region": "china",
+    "text": "Kumārajīva reaches Chang’an, where the Later Qin ruler Yao Xing puts him at the head of a large translation team.",
+    "id": "kumarajiva",
+    "chapter": 5,
+    "sources": [
+      {
+        "title": "Encyclopedia.com · Kumārajīva",
+        "url": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kumarajiva"
+      },
+      {
+        "title": "Wikipedia · Later Qin",
+        "url": "https://en.wikipedia.org/wiki/Later_Qin"
+      }
+    ]
+  },
+  {
+    "from": 401,
+    "approx": true,
+    "region": "china",
+    "text": "Around 401 or 402, Kumārajīva’s team makes the Chinese Diamond Sutra that this reader follows.",
+    "id": "kumarajiva",
+    "chapter": 5,
+    "sources": [
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ],
+    "to": 402
+  },
+  {
+    "from": 410,
+    "region": "world",
+    "text": "Visigoths under Alaric sack Rome, the first foreign capture of the city in almost 800 years.",
+    "sources": [
+      {
+        "title": "Wikipedia · Sack of Rome (410)",
+        "url": "https://en.wikipedia.org/wiki/Sack_of_Rome_(410)"
+      }
+    ]
+  },
+  {
+    "from": 601,
+    "to": 674,
+    "region": "china",
+    "text": "Hongren lives c. 601–674 and teaches at Huangmei; a later record says most practitioners in the country studied with him.",
+    "id": "hongren",
+    "sources": [
+      {
+        "title": "Wikipedia · Daman Hongren",
+        "url": "https://en.wikipedia.org/wiki/Daman_Hongren"
+      },
+      {
+        "title": "Internet Encyclopedia of Philosophy · Huineng",
+        "url": "https://iep.utm.edu/huineng/"
+      }
+    ],
+    "approx": true
+  },
+  {
+    "from": 606,
+    "to": 647,
+    "region": "india",
+    "text": "Harsha rules north India from Kannauj and receives the Chinese pilgrim Xuanzang at his court.",
+    "sources": [
+      {
+        "title": "Wikipedia · Harsha",
+        "url": "https://en.wikipedia.org/wiki/Harsha"
+      }
+    ]
+  },
+  {
+    "from": 618,
+    "to": 907,
+    "region": "china",
+    "text": "The Tang dynasty rules China from Chang’an, the most populous city in the world for much of that time.",
+    "sources": [
+      {
+        "title": "Wikipedia · Tang dynasty",
+        "url": "https://en.wikipedia.org/wiki/Tang_dynasty"
+      }
+    ],
+    "id": "tang-dynasty"
+  },
+  {
+    "from": 627,
+    "to": 645,
+    "region": "india",
+    "text": "Xuanzang leaves China for India, studies at Nālandā, and returns to Chang’an in 645.",
+    "id": "xuanzang",
+    "sources": [
+      {
+        "title": "Encyclopedia.com · Xuanzang",
+        "url": "https://www.encyclopedia.com/people/philosophy-and-religion/buddhism-biographies/xuanzang"
+      }
+    ],
+    "approx": true
+  },
+  {
+    "from": 638,
+    "to": 713,
+    "region": "china",
+    "text": "Huineng lives, by the traditional dates; the Platform Sutra tells that he sold firewood before he met Hongren.",
+    "id": "huineng",
+    "chapter": 6,
+    "sources": [
+      {
+        "title": "Encyclopedia.com · Huineng",
+        "url": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/huineng"
+      },
+      {
+        "title": "Internet Encyclopedia of Philosophy · Huineng",
+        "url": "https://iep.utm.edu/huineng/"
+      }
+    ]
+  },
+  {
+    "from": 648,
+    "region": "china",
+    "text": "Xuanzang makes a new Chinese translation of the Diamond Sutra; he translates it again in 660–663.",
+    "id": "xuanzang",
+    "sources": [
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ]
+  },
+  {
+    "from": 661,
+    "to": 750,
+    "region": "world",
+    "text": "The Umayyad caliphs rule from Damascus; in 711 their armies reach Sindh and cross into Iberia.",
+    "sources": [
+      {
+        "title": "Wikipedia · Umayyad Caliphate",
+        "url": "https://en.wikipedia.org/wiki/Umayyad_Caliphate"
+      }
+    ]
+  },
+  {
+    "from": 710,
+    "to": 794,
+    "region": "asia",
+    "text": "Japan’s Nara period begins, with a new capital modeled on the Tang capital Chang’an.",
+    "sources": [
+      {
+        "title": "Wikipedia · Nara period",
+        "url": "https://en.wikipedia.org/wiki/Nara_period"
+      }
+    ]
+  },
+  {
+    "from": 734,
+    "approx": true,
+    "region": "china",
+    "text": "At Huatai, Shenhui attacks the Northern school and claims Huineng as the true sixth ancestor of Chan.",
+    "chapter": 9,
+    "sources": [
+      {
+        "title": "Wikipedia · Heze Shenhui",
+        "url": "https://en.wikipedia.org/wiki/Heze_Shenhui"
+      },
+      {
+        "title": "Internet Encyclopedia of Philosophy · Huineng",
+        "url": "https://iep.utm.edu/huineng/"
+      }
+    ],
+    "id": "shenhui"
+  },
+  {
+    "from": 750,
+    "approx": true,
+    "region": "india",
+    "text": "Local chiefs in Bengal elect Gopāla king; his Pāla dynasty supports Mahāyāna Buddhism and Nālandā until 1161.",
+    "sources": [
+      {
+        "title": "Wikipedia · Pala Empire",
+        "url": "https://en.wikipedia.org/wiki/Pala_Empire"
+      }
+    ],
+    "id": "mahayana"
+  },
+  {
+    "from": 750,
+    "region": "world",
+    "text": "The Abbasid revolution overthrows the Umayyads; in 762 the caliph al-Mansur founds Baghdad as the new capital.",
+    "sources": [
+      {
+        "title": "Wikipedia · Abbasid Caliphate",
+        "url": "https://en.wikipedia.org/wiki/Abbasid_Caliphate"
+      }
+    ]
+  },
+  {
+    "from": 794,
+    "region": "asia",
+    "text": "Japan moves its capital to Heian-kyō, and the Heian period begins.",
+    "sources": [
+      {
+        "title": "Wikipedia · Nara period",
+        "url": "https://en.wikipedia.org/wiki/Nara_period"
+      }
+    ]
+  },
+  {
+    "from": 836,
+    "to": 892,
+    "region": "world",
+    "text": "Abbasid caliphs rule from their new city of Samarra in Iraq, then return to Baghdad in 892.",
+    "sources": [
+      {
+        "title": "Wikipedia · Samarra",
+        "url": "https://en.wikipedia.org/wiki/Samarra"
+      },
+      {
+        "title": "Wikipedia · Abbasid Caliphate",
+        "url": "https://en.wikipedia.org/wiki/Abbasid_Caliphate"
+      }
+    ],
+    "id": "samarra"
+  },
+  {
+    "from": 838,
+    "to": 847,
+    "region": "asia",
+    "text": "The Japanese monk Ennin travels in Tang China, keeps a diary, and lives through a persecution of Buddhism.",
+    "sources": [
+      {
+        "title": "Wikipedia · Ennin",
+        "url": "https://en.wikipedia.org/wiki/Ennin"
+      }
+    ],
+    "id": "ennin"
+  },
+  {
+    "from": 842,
+    "to": 846,
+    "region": "china",
+    "text": "Emperor Wuzong’s edicts close more than 4,600 monasteries and send about 260,000 monks and nuns back to lay life.",
+    "sources": [
+      {
+        "title": "Wikipedia · Great Anti-Buddhist Persecution",
+        "url": "https://en.wikipedia.org/wiki/Great_Anti-Buddhist_Persecution"
+      }
+    ],
+    "id": "great-persecution"
+  },
+  {
+    "from": 848,
+    "approx": true,
+    "region": "india",
+    "text": "Vijayalaya restores Chola rule in south India, as the Pāla kings rule in Bengal.",
+    "sources": [
+      {
+        "title": "Wikipedia · Chola dynasty",
+        "url": "https://en.wikipedia.org/wiki/Chola_dynasty"
+      },
+      {
+        "title": "Wikipedia · Pala Empire",
+        "url": "https://en.wikipedia.org/wiki/Pala_Empire"
+      }
+    ]
+  },
+  {
+    "from": 850,
+    "approx": true,
+    "region": "china",
+    "text": "Someone copies the Platform Sutra; this copy, found at Dunhuang, is the oldest that survives.",
+    "id": "platform-sutra",
+    "chapter": 9,
+    "sources": [
+      {
+        "title": "Internet Encyclopedia of Philosophy · Huineng",
+        "url": "https://iep.utm.edu/huineng/"
+      }
+    ]
+  },
+  {
+    "from": 863,
+    "region": "world",
+    "text": "Cyril and Methodius start to translate the Gospels into Slavonic and make the Glagolitic alphabet.",
+    "sources": [
+      {
+        "title": "Wikipedia · Saints Cyril and Methodius",
+        "url": "https://en.wikipedia.org/wiki/Saints_Cyril_and_Methodius"
+      }
+    ]
+  },
+  {
+    "from": 868,
+    "region": "china",
+    "text": "On May 11, Wang Jie has the Diamond Sutra printed for free distribution, on behalf of both parents.",
+    "id": "diamond-sutra-868",
+    "chapter": 1,
+    "sources": [
+      {
+        "title": "Linda Hall Library · The Diamond Sutra",
+        "url": "https://www.lindahall.org/about/news/scientist-of-the-day/the-diamond-sutra/"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ]
+  },
+  {
+    "from": 894,
+    "region": "asia",
+    "text": "Japan cancels a planned mission to Tang China; Sugawara no Michizane is one of its named envoys.",
+    "sources": [
+      {
+        "title": "Wikipedia · Japanese missions to Tang China",
+        "url": "https://en.wikipedia.org/wiki/Japanese_missions_to_Tang_China"
+      }
+    ]
+  },
+  {
+    "from": 1002,
+    "approx": true,
+    "region": "china",
+    "text": "Someone walls up the Library Cave at Mogao soon after 1002, the date of its latest document; the reason is debated.",
+    "id": "cave-17",
+    "sources": [
+      {
+        "title": "Wikipedia · Library Cave",
+        "url": "https://en.wikipedia.org/wiki/Library_Cave"
+      }
+    ]
+  },
+  {
+    "from": 1003,
+    "to": 1010,
+    "region": "india",
+    "text": "The Chola king Rajaraja I builds the great Brihadisvara temple at Thanjavur.",
+    "sources": [
+      {
+        "title": "Wikipedia · Brihadisvara Temple, Thanjavur",
+        "url": "https://en.wikipedia.org/wiki/Brihadisvara_Temple,_Thanjavur"
+      }
+    ]
+  },
+  {
+    "from": 1008,
+    "to": 1021,
+    "approx": true,
+    "region": "asia",
+    "text": "Tradition credits The Tale of Genji to Murasaki Shikibu at the Heian court; her diary mentions it in 1008.",
+    "sources": [
+      {
+        "title": "Wikipedia · The Tale of Genji",
+        "url": "https://en.wikipedia.org/wiki/The_Tale_of_Genji"
+      }
+    ]
+  },
+  {
+    "from": 1021,
+    "region": "world",
+    "text": "Norse people cut wood at L’Anse aux Meadows in Newfoundland, a date that tree rings give exactly.",
+    "sources": [
+      {
+        "title": "Wikipedia · L’Anse aux Meadows",
+        "url": "https://en.wikipedia.org/wiki/L%27Anse_aux_Meadows"
+      }
+    ]
+  },
+  {
+    "from": 1858,
+    "to": 1947,
+    "region": "india",
+    "text": "After the 1857 rebellion, the British Crown takes over rule of India from the East India Company.",
+    "sources": [
+      {
+        "title": "Wikipedia · British Raj",
+        "url": "https://en.wikipedia.org/wiki/British_Raj"
+      }
+    ]
+  },
+  {
+    "from": 1863,
+    "region": "world",
+    "text": "Samuel Beal presents an English translation of the Diamond Sutra from Chinese to the Royal Asiatic Society.",
+    "chapter": 10,
+    "sources": [
+      {
+        "title": "Project Gutenberg · Samuel Beal, The Vajra-chhedika",
+        "url": "https://www.gutenberg.org/files/64622/64622-h/64622-h.htm"
+      }
+    ],
+    "id": "samuel-beal"
+  },
+  {
+    "from": 1868,
+    "region": "asia",
+    "text": "The Meiji Restoration returns executive power in Japan to the emperor.",
+    "sources": [
+      {
+        "title": "Wikipedia · Meiji Restoration",
+        "url": "https://en.wikipedia.org/wiki/Meiji_Restoration"
+      }
+    ]
+  },
+  {
+    "from": 1891,
+    "region": "asia",
+    "text": "Anagarika Dharmapala founds the Maha Bodhi Society in Colombo, to return the Bodh Gaya temple to Buddhist care.",
+    "sources": [
+      {
+        "title": "Wikipedia · Anagarika Dharmapala",
+        "url": "https://en.wikipedia.org/wiki/Anagarika_Dharmapala"
+      }
+    ]
+  },
+  {
+    "from": 1900,
+    "region": "china",
+    "text": "On June 25, Wang Yuanlu finds the hidden Library Cave at Mogao, full of manuscripts.",
+    "id": "wang-yuanlu",
+    "chapter": 11,
+    "sources": [
+      {
+        "title": "Wikipedia · Mogao Caves",
+        "url": "https://en.wikipedia.org/wiki/Mogao_Caves"
+      },
+      {
+        "title": "Wikipedia · Wang Yuanlu",
+        "url": "https://en.wikipedia.org/wiki/Wang_Yuanlu"
+      }
+    ]
+  },
+  {
+    "from": 1902,
+    "region": "world",
+    "text": "Georges Méliès makes A Trip to the Moon, a classic film of early cinema.",
+    "sources": [
+      {
+        "title": "Wikipedia · A Trip to the Moon",
+        "url": "https://en.wikipedia.org/wiki/A_Trip_to_the_Moon"
+      }
+    ]
+  },
+  {
+    "from": 1904,
+    "to": 1905,
+    "region": "asia",
+    "text": "Japan wins the Russo-Japanese War.",
+    "sources": [
+      {
+        "title": "Wikipedia · Russo-Japanese War",
+        "url": "https://en.wikipedia.org/wiki/Russo-Japanese_War"
+      }
+    ]
+  },
+  {
+    "from": 1905,
+    "to": 1911,
+    "region": "india",
+    "text": "Lord Curzon divides Bengal; protests and the Swadeshi movement follow, and Britain reverses the division in 1911.",
+    "sources": [
+      {
+        "title": "Wikipedia · British Raj",
+        "url": "https://en.wikipedia.org/wiki/British_Raj"
+      }
+    ]
+  },
+  {
+    "from": 1905,
+    "region": "china",
+    "text": "The Qing court orders an end to the imperial examinations.",
+    "sources": [
+      {
+        "title": "Wikipedia · Imperial examination",
+        "url": "https://en.wikipedia.org/wiki/Imperial_examination"
+      }
+    ]
+  },
+  {
+    "from": 1907,
+    "region": "china",
+    "text": "Aurel Stein takes 24 cases of manuscripts from the cave, the 868 Diamond Sutra among them.",
+    "id": "aurel-stein",
+    "chapter": 11,
+    "sources": [
+      {
+        "title": "Wikipedia · Aurel Stein",
+        "url": "https://en.wikipedia.org/wiki/Aurel_Stein"
+      },
+      {
+        "title": "Linda Hall Library · The Diamond Sutra",
+        "url": "https://www.lindahall.org/about/news/scientist-of-the-day/the-diamond-sutra/"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ]
+  },
+  {
+    "from": 1908,
+    "region": "china",
+    "text": "Paul Pelliot, who reads Chinese, spends three weeks in the cave and buys manuscripts for 500 taels.",
+    "id": "paul-pelliot",
+    "sources": [
+      {
+        "title": "Wikipedia · Paul Pelliot",
+        "url": "https://en.wikipedia.org/wiki/Paul_Pelliot"
+      },
+      {
+        "title": "Wikipedia · Mogao Caves",
+        "url": "https://en.wikipedia.org/wiki/Mogao_Caves"
+      }
+    ]
+  },
+  {
+    "from": 1912,
+    "region": "world",
+    "text": "William Gemmell dates the preface of his English Diamond Sutra and thanks the monks in central China who taught him.",
+    "chapter": 10,
+    "sources": [
+      {
+        "title": "Project Gutenberg · William Gemmell, The Diamond Sutra",
+        "url": "https://www.gutenberg.org/files/64623/64623-h/64623-h.htm"
+      }
+    ],
+    "id": "william-gemmell"
+  },
+  {
+    "from": 1926,
+    "region": "asia",
+    "text": "Thích Nhất Hạnh is born on October 11 in Huế, Vietnam.",
+    "id": "thich-nhat-hanh",
+    "sources": [
+      {
+        "title": "Wikipedia · Thích Nhất Hạnh",
+        "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+      },
+      {
+        "title": "Plum Village · Thich Nhat Hanh",
+        "url": "https://plumvillage.org/thich-nhat-hanh"
+      }
+    ]
+  },
+  {
+    "from": 1947,
+    "region": "india",
+    "text": "British rule in India ends, and the subcontinent divides into two states, India and Pakistan.",
+    "sources": [
+      {
+        "title": "Wikipedia · British Raj",
+        "url": "https://en.wikipedia.org/wiki/British_Raj"
+      }
+    ]
+  },
+  {
+    "from": 1949,
+    "region": "china",
+    "text": "Mao Zedong proclaims the People’s Republic of China.",
+    "sources": [
+      {
+        "title": "Wikipedia · People’s Republic of China",
+        "url": "https://en.wikipedia.org/wiki/People%27s_Republic_of_China"
+      }
+    ]
+  },
+  {
+    "from": 1956,
+    "region": "india",
+    "text": "In Nagpur, B. R. Ambedkar becomes a Buddhist and receives about 500,000 of his supporters into Buddhism.",
+    "sources": [
+      {
+        "title": "Wikipedia · B. R. Ambedkar",
+        "url": "https://en.wikipedia.org/wiki/B._R._Ambedkar"
+      }
+    ]
+  },
+  {
+    "from": 1966,
+    "region": "asia",
+    "text": "South Vietnam exiles Thích Nhất Hạnh after he speaks against the war and refuses to take sides.",
+    "id": "thich-nhat-hanh",
+    "sources": [
+      {
+        "title": "Wikipedia · Thích Nhất Hạnh",
+        "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+      }
+    ]
+  },
+  {
+    "from": 1982,
+    "region": "world",
+    "text": "Thích Nhất Hạnh and Chân Không start Plum Village on a small farm in southwest France.",
+    "id": "plum-village",
+    "sources": [
+      {
+        "title": "Plum Village · About Plum Village",
+        "url": "https://plumvillage.org/about/plum-village"
+      },
+      {
+        "title": "Wikipedia · Thích Nhất Hạnh",
+        "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+      }
+    ]
+  },
+  {
+    "from": 1994,
+    "region": "world",
+    "text": "The British Library starts the International Dunhuang Project to put the cave’s manuscripts online, free to all.",
+    "sources": [
+      {
+        "title": "Wikipedia · International Dunhuang Programme",
+        "url": "https://en.wikipedia.org/wiki/International_Dunhuang_Programme"
+      }
+    ],
+    "id": "idp"
+  },
+  {
+    "from": 2022,
+    "region": "asia",
+    "text": "Thích Nhất Hạnh dies on January 22 at Từ Hiếu Temple in Huế, aged 95.",
+    "id": "thich-nhat-hanh",
+    "sources": [
+      {
+        "title": "Wikipedia · Thích Nhất Hạnh",
+        "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+      },
+      {
+        "title": "Plum Village · Thich Nhat Hanh",
+        "url": "https://plumvillage.org/thich-nhat-hanh"
+      }
+    ]
+  }
+]

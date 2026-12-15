@@ -3,6 +3,8 @@ import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
 import { parseMarkup, plainText } from './markup.js'
 import { openSheet, sheetOpen } from './sheet.js'
+import { centuryOf, centuryText, yearText } from './time.js'
+import { drawMap, mapSpot, viewFor } from './map.js'
 import {
   STORAGE_WARNING,
   addDraw,
@@ -189,6 +191,9 @@ function contents(type) {
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
         : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
+      ...(type === 'history'
+        ? [el('p', 'more-ways', route('timeline', 'Timeline  →'), route('map', 'Map  →'))]
+        : []),
     ),
     ...(short.length
       ? [heading('h2', 'Short practices'), list(short, type), heading('h2', 'Six bows')]
@@ -199,22 +204,31 @@ function contents(type) {
 // "Words in this section": glossary characters and words whose Chinese occurs in this section's Chinese.
 // Longer words come first (次第 before 第). The Chinese itself carries no buttons: it stays the witness.
 // The glossary loads on first use (a page with drawer links or Chinese), never with the cover.
-let glossaryLoad
-let termWanted = null // the drawer link tapped last, until its glossary arrives
-function loadGlossary() {
-  if (books.glossary) return Promise.resolve(books.glossary)
-  glossaryLoad ||= fetch('/data/glossary.json')
+// The data files after the first three load on first use, never with the cover: one fetch each, and a failed
+// fetch is tried again at the next call.
+const dataLoads = {}
+function loadData(name) {
+  if (books[name]) return Promise.resolve(books[name])
+  // The offline copy carries every file it has: there is nothing to fetch.
+  if (books.offline) return Promise.reject(Error('offline: no ' + name))
+  dataLoads[name] ||= fetch('/data/' + name + '.json')
     .then((res) => {
       if (!res.ok) throw Error(res.status)
       return res.json()
     })
-    .then((glossary) => (books.glossary = glossary))
+    .then((data) => {
+      backlinks = undefined // "Appears in" is built again with the new file
+      failedExtras.delete(name)
+      return (books[name] = data)
+    })
     .catch((error) => {
-      glossaryLoad = undefined
+      delete dataLoads[name]
       throw error
     })
-  return glossaryLoad
+  return dataLoads[name]
 }
+let termWanted = null // the drawer link tapped last, until its glossary arrives
+const loadGlossary = () => loadData('glossary')
 const knownTerm = (id) => Boolean(books.glossary && Object.hasOwn(books.glossary, id))
 // Once the glossary is here: links to unknown ids become plain words, and each section gets its chips.
 function settleTerms() {
@@ -345,7 +359,11 @@ function page(type, n) {
     storeSave('diamond:last', String(n))
     body.append(...reading(s))
   } else {
-    body.append(plate(type, n, s.plate), ...(s.body ? text(s.body) : []))
+    body.append(
+      plate(type, n, s.plate),
+      ...(type === 'history' ? (s.art || []).flatMap(figure) : []),
+      ...(s.body ? text(s.body) : []),
+    )
     if (s.steps) body.append(...breaths(s.steps))
     if (s.note) body.append(...text(s.note))
     if (type === 'practice' && s.sources)
@@ -354,6 +372,8 @@ function page(type, n) {
       body.append(
         details('Sources', ...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
       )
+      // After Sources: a block that may arrive later never shifts which <details> a return opens.
+      if (books.timeline && s.era) body.append(elsewhere(s.era, n))
       if (n === 8)
         body.append(route('practice/mirror', 'Practice · Cleaning the mirror  →', 'source'))
     } else
@@ -595,7 +615,7 @@ function appearsIn(id) {
       for (const part of parseMarkup(field || '')) {
         if (typeof part === 'string') continue
         const list = backlinks.get(part.id) || []
-        if (!list.some((x) => x.key === place.key)) list.push(place)
+        if (!list.some((x) => x.key === place.key && x.name === place.name)) list.push(place)
         backlinks.set(part.id, list)
       }
     }
@@ -611,6 +631,14 @@ function appearsIn(id) {
     })
     for (const [term, g] of Object.entries(books.glossary || {}))
       for (const field of [g.body, g.more]) add(field, { key: 'term:' + term, name: g.title, term })
+    // Timeline events and map routes name their drawers by id, not with markup.
+    const point = (id, place) => add('[[x|' + id + ']]', place)
+    for (const e of books.timeline || [])
+      if (e.id)
+        point(e.id, { key: 'timeline', name: 'Timeline · ' + yearText(e.from, e.to, e.approx) })
+    for (const r of books.routes || [])
+      for (const id of [r.who, ...r.stages.flatMap((st) => [st.from, st.to])])
+        if (id) point(id, { key: 'map', name: 'Map · ' + r.title })
   }
   return (backlinks.get(id) || []).filter((place) => place.term !== id)
 }
@@ -643,6 +671,8 @@ function drawerView(id) {
         ...(forms.length ? [el('p', 'forms', ...forms)] : []),
         ...(g.dates ? [el('p', 'dates', g.dates)] : []),
         ...text(g.body),
+        ...(g.art?.length ? figure(g.art[0]) : []),
+        ...(g.place ? [locator(id)] : []),
         ...(g.more ? [details('More', ...text(g.more))] : []),
         ...(places.length
           ? [
@@ -662,6 +692,392 @@ function drawerView(id) {
       ],
     }
   }
+}
+// A work of art: the image takes its space before it loads (width and height), so the page keeps its place.
+// The offline copy has no images: the caption and the link to the image stay.
+function artImage(a, lazy) {
+  const img = el('img')
+  img.src = a.file
+  img.alt = a.alt
+  img.width = a.w
+  img.height = a.h
+  img.decoding = 'async'
+  if (lazy) img.loading = 'lazy'
+  return img
+}
+const artCredit = (a) => [a.creator, a.date].filter(Boolean).join(', ')
+function artView(id) {
+  return () => {
+    const a = books.art[id]
+    return {
+      kind: 'Art',
+      title: a.title,
+      nodes: [
+        // The words below describe the image, so the image itself is not read twice.
+        ...(books.offline ? [] : [Object.assign(artImage(a, false), { alt: '' })]),
+        el('p', '', a.alt),
+        el('p', 'dates', artCredit(a) + (a.collection ? ' · ' + a.collection : '')),
+        el('p', 'dates', a.license),
+        link(a.source, 'The image and its record  ↗', 'source'),
+      ],
+    }
+  }
+}
+function figure(id) {
+  const a = books.art?.[id]
+  if (!a) return []
+  const more = button('About this image', () => {
+    remember()
+    store()
+    openSheet(artView(id), more)
+  })
+  more.className = 'quiet about-art'
+  more.setAttribute('aria-haspopup', 'dialog')
+  const caption = el('figcaption', '', el('span', 'art-title', a.title), ' · ' + artCredit(a))
+  return [
+    el(
+      'figure',
+      'art',
+      ...(books.offline ? [] : [artImage(a, true)]),
+      // The figcaption comes last, so the button or link goes inside it.
+      el(
+        'figcaption',
+        '',
+        ...caption.childNodes,
+        el('br'),
+        books.offline ? link(a.source, 'See the image  ↗', 'source') : more,
+      ),
+    ),
+  ]
+}
+const LANES = [
+  ['india', 'India'],
+  ['china', 'China'],
+  ['asia', 'Asia'],
+  ['world', 'The wider world'],
+]
+// One event: its years, its sentence, and its drawer or chapter when it has one.
+function eventItem(e, here = 0) {
+  return el(
+    'li',
+    'event',
+    el('span', 'when', yearText(e.from, e.to, e.approx)),
+    ' ' + e.text,
+    ...(e.id && knownTerm(e.id)
+      ? [
+          el(
+            'span',
+            'event-more',
+            'More: ',
+            termButton(e.id, el('span', '', ...han(plainText(books.glossary[e.id].title)))),
+          ),
+        ]
+      : []),
+    ...(e.chapter && e.chapter !== here
+      ? [' ', route('history/' + e.chapter, 'Chapter ' + e.chapter + '  →', 'inline-source')]
+      : []),
+  )
+}
+const during = ([from, to]) =>
+  books.timeline.filter((e) => e.from <= to && (e.to ?? e.from) >= from)
+// What else was happening in the chapter's years, lane by lane.
+function elsewhere(era, chapter) {
+  const events = during(era)
+  return details(
+    'Elsewhere at this time · ' + yearText(era[0], era[1]),
+    ...LANES.flatMap(([lane, name]) => {
+      const here = events.filter((e) => e.region === lane)
+      return here.length
+        ? [
+            el(
+              'div',
+              'lane',
+              label(name),
+              el('ul', 'events', ...here.map((e) => eventItem(e, chapter))),
+            ),
+          ]
+        : []
+    }),
+    route('timeline', 'The whole timeline  →', 'source'),
+  )
+}
+function timelinePage() {
+  const lane = LANES.some(([l]) => l === history.state?.lane) ? history.state.lane : 'all'
+  const choose = (value, text) => {
+    const b = button(text, () => {
+      keep({ ...history.state, lane: value })
+      render()
+      main.querySelector('.switch [aria-pressed="true"]')?.focus()
+    })
+    b.setAttribute('aria-pressed', String(value === lane))
+    return b
+  }
+  const shown = books.timeline.filter((e) => lane === 'all' || e.region === lane)
+  const centuries = [...new Set(shown.map((e) => centuryOf(e.from)))]
+  const chapters = books.history.map((h, i) => ({ n: i + 1, h })).filter((c) => c.h.era)
+  return [
+    el(
+      'article',
+      'page wide-page timeline',
+      route('history', 'A history of the sutra  /  Timeline', 'label'),
+      heading('h1', 'Timeline'),
+      el(
+        'p',
+        '',
+        'What was happening in India, China, the rest of Asia and the wider world while the sutra was heard, copied, printed and found. Dates before the modern era are often debated; “c.” marks a range scholars give.',
+      ),
+      switchGroup('Show', choose('all', 'All'), ...LANES.map(([l, name]) => choose(l, name))),
+      ...centuries.map((c) => {
+        const here = shown.filter((e) => centuryOf(e.from) === c)
+        // A chapter pins to the first century on the page that its years reach.
+        const pins = chapters.filter(
+          (ch) =>
+            centuries.find((k) => k >= centuryOf(ch.h.era[0]) && k <= centuryOf(ch.h.era[1])) === c,
+        )
+        return el(
+          'section',
+          'century',
+          heading('h2', centuryText(c)),
+          ...(pins.length
+            ? [
+                el(
+                  'p',
+                  'pins',
+                  ...pins.map((ch) =>
+                    route('history/' + ch.n, 'Chapter ' + ch.n + ' · ' + ch.h.title + '  →'),
+                  ),
+                ),
+              ]
+            : []),
+          el(
+            'div',
+            'lanes',
+            ...LANES.filter(([l]) => lane === 'all' || l === lane).map(([l, name]) => {
+              const items = here.filter((e) => e.region === l)
+              return el(
+                'div',
+                'lane' + (items.length ? '' : ' empty'),
+                label(name),
+                el('ul', 'events', ...items.map(eventItem)),
+              )
+            }),
+          ),
+        )
+      }),
+    ),
+  ]
+}
+// Places from the drawers, as the map draws them.
+const placeOfTerm = (id) =>
+  books.glossary[id]?.place && {
+    id,
+    name: plainText(books.glossary[id].title),
+    ...books.glossary[id].place,
+  }
+const allPlaces = () =>
+  Object.keys(books.glossary)
+    .filter((id) => books.glossary[id].place)
+    .map(placeOfTerm)
+// A small map in a place's drawer: where it is, at a glance. The words above it say the same.
+function locator(id) {
+  const box = el('div', 'locator')
+  const fill = () => {
+    const at = placeOfTerm(id)
+    box.append(drawMap(books.map, viewFor(books.map, [at]), { places: [at], small: true }))
+  }
+  if (books.map) fill()
+  else loadData('map').then(fill, () => box.remove())
+  return box
+}
+// A row of toggle buttons with a name for screen readers.
+function switchGroup(name, ...buttons) {
+  const group = el('div', 'switch', ...buttons)
+  group.setAttribute('role', 'group')
+  group.setAttribute('aria-label', name)
+  return group
+}
+// A map label: the name before any comma or bracket ("Cave 17", "Jeta’s Grove").
+const shortName = (name) => name.split(/[,(]/)[0].trim()
+// Labels go right of their dot, or left, above or below: the first side that is clear of the labels before it.
+function untangle(frame) {
+  const placed = []
+  const clear = (r) =>
+    placed.every(
+      (p) =>
+        r.right + 3 < p.left ||
+        r.left > p.right + 3 ||
+        r.bottom + 2 < p.top ||
+        r.top > p.bottom + 2,
+    )
+  const box = frame.getBoundingClientRect()
+  for (const tag of frame.querySelectorAll('.dot-name')) {
+    const dot = tag.parentElement
+    // With no clear side the label stays hidden: the button keeps its name, and the list below names every place.
+    let side
+    for (side of ['', 'left', 'above', 'below', 'hide']) {
+      dot.classList.remove('left', 'above', 'below', 'hide')
+      if (side) dot.classList.add(side)
+      if (side === 'hide') break
+      const r = tag.getBoundingClientRect()
+      if (
+        clear(r) &&
+        r.left >= box.left &&
+        r.right <= box.right &&
+        r.top >= box.top &&
+        r.bottom <= box.bottom
+      )
+        break
+    }
+    if (side !== 'hide') placed.push(tag.getBoundingClientRect())
+  }
+}
+let untangleOnResize = false
+function mapPage() {
+  const name = history.state?.view === 'world' ? 'world' : 'asia'
+  const view = books.map.views[name]
+  const [w0, e0, s0, n0] = view.window
+  const inView = (p) => !!p && p.lon >= w0 && p.lon <= e0 && p.lat >= s0 && p.lat <= n0
+  const places = allPlaces().filter(inView)
+  const at = (id) => placeOfTerm(id)
+  const lines = books.routes.map((r) => ({
+    id: r.id,
+    stages: r.stages
+      .filter((st) => st.from && st.to && inView(at(st.from)) && inView(at(st.to)))
+      .map((st) => ({ from: at(st.from), to: at(st.to), certainty: st.certainty })),
+  }))
+  // Places closer than 24 px at the map's width share one button. Route stops come first, so each journey
+  // keeps its own dots; then plain names before numbered ones ("Dunhuang", not "Cave 17"), then shorter.
+  const stops = new Set(books.routes.flatMap((r) => r.stages.flatMap((st) => [st.from, st.to])))
+  // Places the sutra itself names (Śrāvastī, Jeta’s Grove) rank with the route stops.
+  for (const s of books.p) for (const part of parseMarkup(s.en)) if (part.id) stops.add(part.id)
+  const rank = (p) => [stops.has(p.id) ? 0 : 1, /\d/.test(p.name) ? 1 : 0, p.name.length]
+  const before = (a, b) => {
+    const [x, y] = [rank(a), rank(b)]
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
+  }
+  const room = 24 / Math.max(main.clientWidth || 0, 280)
+  const groups = []
+  for (const p of [...places].sort(before)) {
+    const [x, y] = mapSpot(books.map, name, p.lon, p.lat)
+    const near = groups.find(
+      (g) => Math.hypot((g.x - x) / 100, ((g.y - y) / 100) * (view.height / view.width)) < room,
+    )
+    if (near) near.places.push(p)
+    else groups.push({ x, y, places: [p] })
+  }
+  // One dot per button, drawn where the button is: the place its label names.
+  const frame = el(
+    'div',
+    'map-frame',
+    drawMap(books.map, name, {
+      places: groups.map((g) => g.places[0]),
+      routes: lines,
+      labels: false,
+    }),
+  )
+  for (const g of groups) {
+    const names = g.places.map((p) => p.name).join(', ')
+    const more = g.places.length > 1 ? ' +' + (g.places.length - 1) : ''
+    const tag = el('span', 'dot-name', shortName(g.places[0].name) + more)
+    tag.setAttribute('aria-hidden', 'true')
+    const dot = el('button', g.places.length > 1 ? 'dot' : 'term dot', tag)
+    dot.type = 'button'
+    // The spoken name starts with the label a sighted reader sees, so voice control can use it.
+    dot.setAttribute(
+      'aria-label',
+      names.startsWith(tag.textContent) ? names : tag.textContent + ': ' + names,
+    )
+    dot.setAttribute('aria-haspopup', 'dialog')
+    dot.style.setProperty('--x', g.x + '%')
+    dot.style.setProperty('--y', g.y + '%')
+    if (g.places.length === 1) dot.dataset.term = g.places[0].id
+    else
+      dot.onclick = () => {
+        remember()
+        store()
+        openSheet(
+          () => ({
+            kind: 'Places',
+            title: names,
+            nodes: [el('div', 'appears', ...g.places.map((p) => termButton(p.id, p.name)))],
+          }),
+          dot,
+        )
+      }
+    frame.append(dot)
+  }
+  ;(globalThis.requestAnimationFrame || setTimeout)(() => frame.isConnected && untangle(frame))
+  if (!untangleOnResize) {
+    untangleOnResize = true
+    // A new width can join or split groups: the map page draws itself again (its place is kept).
+    let lastWidth = main.clientWidth
+    addEventListener('resize', () => {
+      if (main.clientWidth === lastWidth) return
+      lastWidth = main.clientWidth
+      if (main.querySelector('.map-frame')) render()
+    })
+  }
+  const choose = (value, text) => {
+    const b = button(text, () => {
+      keep({ ...history.state, view: value })
+      render()
+      main.querySelector('.switch [aria-pressed="true"]')?.focus()
+    })
+    b.setAttribute('aria-pressed', String(value === name))
+    return b
+  }
+  const stage = (st) => {
+    const ends = [st.from, st.to].map((id) => (id ? at(id).name : 'not known'))
+    return el(
+      'li',
+      '',
+      el('strong', '', ends.join(' → ')),
+      ' · ' + yearText(st.year[0], st.year[1], st.approx) + ' · ',
+      { known: 'known', likely: 'likely', unknown: 'not known' }[st.certainty],
+      el('br'),
+      st.text + ' ',
+      link(st.source.url, st.source.title + ' ↗', 'source inline-source'),
+    )
+  }
+  return [
+    el(
+      'article',
+      'page wide-page',
+      route('history', 'A history of the sutra  /  Map', 'label'),
+      heading('h1', 'Where the sutra went'),
+      switchGroup('Map view', choose('asia', 'Asia'), choose('world', 'Asia and Europe')),
+      frame,
+      el(
+        'p',
+        'legend',
+        lines.some((l) => l.stages.some((st) => st.certainty !== 'known'))
+          ? 'Tap a place for its drawer. Solid lines are journeys the sources tell; dashed lines are likely or not known.'
+          : 'Tap a place for its drawer. The lines are journeys the sources tell.',
+      ),
+      ...books.routes.map((r) =>
+        el(
+          'section',
+          'route',
+          heading('h2', r.title),
+          ...(r.who ? [termButton(r.who, plainText(books.glossary[r.who].title))] : []),
+          el('ol', 'stages', ...r.stages.map(stage)),
+        ),
+      ),
+      el(
+        'div',
+        'appears',
+        label('Every place'),
+        ...allPlaces()
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((p) => termButton(p.id, p.name)),
+      ),
+      el(
+        'p',
+        'source',
+        'Map: Natural Earth (public domain). Coastlines and rivers of today; no borders.',
+      ),
+    ),
+  ]
 }
 function about() {
   return [
@@ -736,9 +1152,60 @@ document.addEventListener('click', (event) => {
   }
 })
 window.addEventListener('pagehide', store)
+// Back means the reader moved on: a drawer still loading does not open after it.
+window.addEventListener('popstate', () => {
+  termWanted = null
+})
+// The files a page needs before it can show and restore its place in one go. `required` files are the page's own
+// content; the others are extras (lanes, art), and the page shows without them when they do not load.
+function needs(type, id) {
+  if (type === 'history' && id) return { extras: ['timeline', 'art', 'glossary'] }
+  if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
+  if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
+  return {}
+}
+let waitedFor = '' // the hash whose data was waited for once, so a failed load does not wait again
+const failedExtras = new Set() // extras that did not load: a filter tap does not wait for them again
 function render() {
   const [type, id, target] = location.hash.slice(2).split('/')
   const n = Number(id)
+  const { required = [], extras = [] } = needs(type, id)
+  const missing = [...required, ...extras.filter((name) => !failedExtras.has(name))].filter(
+    (name) => !books[name],
+  )
+  if (missing.length && !books.offline && waitedFor !== location.hash) {
+    const hash = (waitedFor = location.hash)
+    // The page on screen waits too: nothing on it can be tapped until the next one is ready.
+    main.inert = true
+    main.setAttribute('aria-busy', 'true')
+    Promise.allSettled(missing.map(loadData)).then(() => {
+      for (const name of extras) if (!books[name]) failedExtras.add(name)
+      // Only the newest wait for this page renders it.
+      if (location.hash === hash && waitedFor === hash) render()
+    })
+    return
+  }
+  waitedFor = ''
+  main.inert = false
+  main.removeAttribute('aria-busy')
+  if (required.some((name) => !books[name])) {
+    // The page before keeps its place: it is saved now, and nothing on this short page writes over it.
+    remember()
+    store()
+    visit = undefined
+    main.replaceChildren(
+      el(
+        'div',
+        'opening',
+        heading('h1', 'This page did not load'),
+        el('p', '', 'Check the connection and try again.'),
+        button('Try again', () => render()),
+        route('history', 'Return to the history'),
+      ),
+    )
+    main.focus({ preventScroll: true })
+    return
+  }
   const pages = {
     '': home,
     contents: () => contents('p'),
@@ -746,6 +1213,8 @@ function render() {
     all: continuous,
     about,
     draw: () => (id === 'how' ? drawHow() : drawPage()),
+    map: mapPage,
+    timeline: timelinePage,
   }
   const group = Object.hasOwn(types, type)
   let nodes
@@ -781,7 +1250,13 @@ function render() {
     ' · ' +
     (h1 === 'The Diamond Sutra' ? 'Where do I end?' : 'The Diamond Sutra')
   for (const a of document.querySelectorAll('header nav a')) {
-    const part = '#/' + (['p', 'all', ''].includes(type) ? 'contents' : type)
+    const part =
+      '#/' +
+      (['p', 'all', ''].includes(type)
+        ? 'contents'
+        : ['map', 'timeline'].includes(type)
+          ? 'history'
+          : type)
     if (a.hash !== part) a.removeAttribute('aria-current')
     else a.setAttribute('aria-current', location.hash === part ? 'page' : 'true')
   }
@@ -847,9 +1322,13 @@ try {
     }
     // The last tap wins. A tap made while the glossary loads opens nothing if the reader has moved on.
     termWanted = term
-    loadGlossary().then(
+    // Timeline and routes come too, for "Appears in"; the drawer opens without them if they fail.
+    Promise.all([
+      loadGlossary(),
+      Promise.allSettled(['timeline', 'routes', 'art'].map(loadData)),
+    ]).then(
       () => {
-        if (termWanted !== term || !term.isConnected) return
+        if (termWanted !== term || !term.isConnected || term.closest('[hidden]')) return
         termWanted = null
         settleTerms()
         if (knownTerm(term.dataset.term)) openSheet(drawerView(term.dataset.term), term)
