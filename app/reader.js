@@ -358,7 +358,11 @@ function page(type, n) {
     storeSave('diamond:last', String(n))
     body.append(...reading(s))
   } else {
-    body.append(plate(type, n, s.plate), ...(s.body ? text(s.body) : []))
+    body.append(
+      plate(type, n, s.plate),
+      ...(type === 'history' ? (s.art || []).flatMap(figure) : []),
+      ...(s.body ? text(s.body) : []),
+    )
     if (s.steps) body.append(...breaths(s.steps))
     if (s.note) body.append(...text(s.note))
     if (type === 'practice' && s.sources)
@@ -665,6 +669,7 @@ function drawerView(id) {
         ...(forms.length ? [el('p', 'forms', ...forms)] : []),
         ...(g.dates ? [el('p', 'dates', g.dates)] : []),
         ...text(g.body),
+        ...(g.art?.length ? figure(g.art[0]) : []),
         ...(g.place ? [locator(id)] : []),
         ...(g.more ? [details('More', ...text(g.more))] : []),
         ...(places.length
@@ -685,6 +690,56 @@ function drawerView(id) {
       ],
     }
   }
+}
+// A work of art: the image takes its space before it loads (width and height), so the page keeps its place.
+// The offline copy has no images: the caption and the link to the image stay.
+function artImage(a, lazy) {
+  const img = el('img')
+  img.src = a.file
+  img.alt = a.alt
+  img.width = a.w
+  img.height = a.h
+  img.decoding = 'async'
+  if (lazy) img.loading = 'lazy'
+  return img
+}
+const artCredit = (a) => [a.creator, a.date].filter(Boolean).join(', ')
+function artView(id) {
+  return () => {
+    const a = books.art[id]
+    return {
+      kind: 'Art',
+      title: a.title,
+      nodes: [
+        ...(books.offline ? [] : [artImage(a, false)]),
+        el('p', '', a.alt),
+        el('p', 'dates', artCredit(a) + (a.collection ? ' · ' + a.collection : '')),
+        el('p', 'dates', a.license),
+        link(a.source, 'The image and its record  ↗', 'source'),
+      ],
+    }
+  }
+}
+function figure(id) {
+  const a = books.art?.[id]
+  if (!a) return []
+  const more = button('About this image', () => {
+    remember()
+    store()
+    openSheet(artView(id), more)
+  })
+  more.className = 'quiet about-art'
+  more.setAttribute('aria-haspopup', 'dialog')
+  const caption = el('figcaption', '', el('span', 'art-title', a.title), ' · ' + artCredit(a))
+  return [
+    el(
+      'figure',
+      'art',
+      ...(books.offline ? [] : [artImage(a, true)]),
+      caption,
+      books.offline ? link(a.source, 'See the image  ↗', 'source') : more,
+    ),
+  ]
 }
 const LANES = [
   ['india', 'India'],
@@ -1185,7 +1240,7 @@ try {
     // Timeline and routes come too, for "Appears in"; the drawer opens without them if they fail.
     Promise.all([
       loadGlossary(),
-      Promise.allSettled([loadData('timeline'), loadData('routes')]),
+      Promise.allSettled(['timeline', 'routes', 'art'].map(loadData)),
     ]).then(
       () => {
         if (termWanted !== term || !term.isConnected) return

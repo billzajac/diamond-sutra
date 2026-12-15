@@ -982,3 +982,27 @@ svg.map.small {
     display: block;
   }
 }
+figure.art {
+  margin: 1.5rem 0;
+}
+figure.art img,
+.sheet-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: var(--rule);
+}
+figure.art figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font: 0.9rem/1.45 var(--sans);
+}
+figure.art .art-title {
+  color: var(--ink);
+  font-style: italic;
+}
+button.about-art {
+  min-height: 44px;
+  padding: 0;
+}
