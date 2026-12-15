@@ -16,7 +16,8 @@ reader drew.
    visualizer as good as tao's stick draw. The cover offers it **beside** "Begin reading" (Billy chose (b): the
    book keeps reading in order as its main path).
 2. **A journal history of draws.**
-3. **Two short practices:** the Five Remembrances (Billy's seven lines) and a one-minute Touching the Earth.
+3. **Three short practices:** the Five Remembrances (Billy's seven lines), a one-minute Touching the Earth, and
+   "Looking into my phone" (interbeing, after Thích Nhất Hạnh's cloud in a sheet of paper; added by Billy during R1).
 4. **Drawers:** tap a marked word to open a short note about a person, place, idea, word, Chinese character, god,
    story, text or work of art. Drawers link to other drawers, sections and history chapters.
 5. **Time and place:** "Elsewhere at this time" timelines on the history chapters and a timeline page; beautiful
@@ -25,7 +26,7 @@ reader drew.
 
 ## Releases (decided after the panel)
 
-- **R1:** the draw, the journal history of draws, the two short practices, stable practice ids.
+- **R1:** the draw, the journal history of draws, the three short practices, stable practice ids.
 - **R2:** the drawer sheet, the markup and its shared parser, about 35 glossary entries, Chinese term chips.
 - **R3:** timeline, maps, art; the glossary grows toward about 100 entries.
 
@@ -91,7 +92,7 @@ that checks each claim against its listed source.
   `randInt` with rejection; 2³² is a multiple of 32, so no value is rejected) plus 1. Each section has exactly
   1/32. Tickets go back after each draw; repeats are welcome. The animation only shows the result.
 - **What the reader sees:** a shallow woven basket from slightly above with 32 thin bamboo tickets, each with a
-  small ink number. Tap "Draw": the tickets shift, one rises and turns, its number shows, the others fade, and the
+  small ink mark; the drawn ticket shows its number. Tap "Draw": the tickets shift, one rises and turns, its number shows, the others fade, and the
   section title and its first line appear with "Read section N →". About 3 seconds. With reduced motion: the
   ticket appears at once. A finger can stir the tickets for fun; that never changes the result.
 - The cover shows "Begin reading →" and "Draw a section" side by side (stacked when narrow) (plus "Continue · NN" when there is a place
@@ -107,7 +108,7 @@ that checks each claim against its listed source.
 - Another tab's draw updates an open Journal page (the storage listener also watches `diamond:draws`).
 - The cover shows the last 3 draws under the buttons (as tao's "Recent draws").
 
-### 3. Two short practices
+### 3. Short practices
 
 Both are new entries **appended** to `app/data/practice.json`, so `#/practice/1`–`6` keep their meaning. Every
 practice gets a stable `id`; new routes are `#/practice/<id>` and the old number routes keep working. Fields: an
@@ -137,6 +138,11 @@ link "Touch the earth · one minute →".
   A note says: the Buddha taught the first five as things to reflect on often (AN 5.57, linked; the fourth is
   separation from all that is dear); the breathing shape and lines 6–7 follow Thích Nhất Hạnh's *No Death, No
   Fear* (pp. 149–150), in new words.
+
+- **Looking into my phone** (added during R1), linked to Section 30: the cloud-in-the-paper way of looking,
+  done with the phone in the reader's hand: lithium (hard rock, and brine dried in the sun), cobalt (much of it from
+  the Congo, some dug by hand), the meal that fed those hands, the glass that was once sand. Sources: a Plum Village
+  talk, Lion's Roar, and USGS 2026 summaries.
 
 ### 4. Drawers
 

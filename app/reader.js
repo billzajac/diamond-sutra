@@ -1,5 +1,17 @@
 import { landscape } from './landscape.js'
 import { plate } from './plates.js'
+import { basket, drawTicket } from './draw.js'
+import {
+  STORAGE_WARNING,
+  addDraw,
+  clearDraws,
+  forgetUnsaved,
+  readDraws,
+  reflectionKey,
+  storageBlocked,
+  storeRead,
+  storeSave,
+} from './store.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -30,52 +42,26 @@ const named = (node, name) => {
 }
 const details = (name, ...body) => el('details', '', el('summary', '', name), ...body)
 const button = (title, action) => Object.assign(el('button', '', title), { onclick: action })
-const key = (n) => 'diamond:reflection:' + n
-const fallback = new Map()
-// True once a read or a write of localStorage has failed: the reader is told before typing.
-let blocked = false
-function read(k) {
-  if (fallback.has(k)) return fallback.get(k)
-  try {
-    return localStorage.getItem(k) || ''
-  } catch {
-    blocked = true
-    return ''
-  }
-}
-function save(k, v) {
-  try {
-    if (v) localStorage.setItem(k, v)
-    else localStorage.removeItem(k)
-    fallback.delete(k)
-    blocked = false
-    return true
-  } catch {
-    blocked = true
-    fallback.set(k, v)
-    return false
-  }
-}
-const warning =
-  'Storage unavailable. Changes are temporary. Copy your words before closing this page.'
 function editor(s) {
   const note = el('textarea')
   note.rows = 5
-  note.dataset.key = key(s.n)
-  note.value = read(key(s.n))
+  note.dataset.key = reflectionKey(s.n)
+  note.value = storeRead(reflectionKey(s.n))
   note.placeholder = 'Write a reflection…'
   const status = el(
     'small',
     '',
-    blocked ? warning : 'Saved only in this browser. Clearing site data removes entries.',
+    storageBlocked()
+      ? STORAGE_WARNING
+      : 'Saved only in this browser. Clearing site data removes entries.',
   )
   status.role = 'status'
   const update = () => {
-    const message = save(key(s.n), note.value)
+    const message = storeSave(reflectionKey(s.n), note.value)
       ? note.value
         ? 'Saved in this browser. Find it in your journal.'
         : 'Entry cleared.'
-      : warning
+      : STORAGE_WARNING
     if (status.textContent !== message) status.textContent = message
   }
   note.oninput = update
@@ -87,13 +73,21 @@ function editor(s) {
     status,
   )
 }
-function list(data, path) {
+// A practice has a stable id in its address; sections and chapters use their number.
+const hrefOf = (type, i) => type + '/' + (type === 'practice' ? books.practice[i - 1].id : i)
+// The 1-based place of a practice, from an id or an old number; 0 when there is none.
+function practiceAt(ref) {
+  if (/^[1-9]\d*$/.test(ref)) return books.practice[ref - 1] ? Number(ref) : 0
+  return books.practice.findIndex((p) => p.id === ref) + 1
+}
+function list(items, type) {
   const grid = el('div', 'list')
-  data.forEach((s, i) => {
-    const a = route(path + '/' + (i + 1), s.title)
-    a.prepend(el('span', 'number', numbered(i + 1)))
+  for (const s of items) {
+    const i = books[type].indexOf(s) + 1
+    const a = route(hrefOf(type, i), s.title)
+    if (!s.group) a.prepend(el('span', 'number', numbered(i)))
     grid.append(a)
-  })
+  }
   return grid
 }
 const books = globalThis.diamondBook || {}
@@ -105,7 +99,7 @@ const types = {
 const index = (type) => (type === 'p' ? 'contents' : type)
 const part = (type) => ({ p: 'Section', history: 'Chapter', practice: 'Meditation' })[type]
 function home() {
-  const last = Number(read('diamond:last'))
+  const last = Number(storeRead('diamond:last'))
   const resume = books.p[last - 1]
   const hero = el(
     'section',
@@ -117,10 +111,15 @@ function home() {
       Object.assign(label('金 剛 般 若 波 羅 蜜 經'), { lang: 'zh-Hant' }),
       heading('h1', 'The Diamond Sutra'),
       el('i', '', 'Where do I end?'),
-      route(
-        'p/' + (resume ? last : 1),
-        resume ? 'Continue · ' + numbered(last) + '  →' : 'Begin reading  →',
-        'primary',
+      el(
+        'div',
+        'actions',
+        route(
+          'p/' + (resume ? last : 1),
+          resume ? 'Continue · ' + numbered(last) + '  →' : 'Begin reading  →',
+          'primary',
+        ),
+        route('draw', 'Draw a section', 'secondary'),
       ),
     ),
   )
@@ -130,35 +129,61 @@ function home() {
     heading('h2', 'The dialogue'),
     route('all', 'Read continuously  →'),
   )
-  return [hero, intro, list(books.p, 'p')]
+  return [hero, recentDraws(), intro, list(books.p, 'p')]
+}
+// The cover's last three draws, newest first; always a node, so another tab's change can replace it in place.
+function recentDraws() {
+  const recent = readDraws()
+    .filter((d) => books.p[d.n - 1])
+    .slice(-3)
+    .reverse()
+  const box = el('div', 'recent')
+  if (recent.length)
+    box.append(
+      heading('h2', 'Recent draws'),
+      ...recent.map((d) =>
+        route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
+      ),
+    )
+  else box.hidden = true
+  return box
 }
 function contents(type) {
   const data = books[type]
   const blurb = {
     p: 'A conversation between the Buddha and Subhūti in thirty-two sections.',
     practice:
-      'Six invitations inspired by Thích Nhất Hạnh. Bow to the earth, sit with both feet on the floor, or rest a hand on your knee. Pause anywhere. Leave out anything you like.',
+      'Short practices, and six bows inspired by Thích Nhất Hạnh. Bow to the earth, sit with both feet on the floor, or rest a hand on your knee. Pause anywhere. Leave out anything you like.',
     history:
       'From a bowl in Śrāvastī to a cave at Dunhuang. A book travels through the hands of people who hear it, argue with it and give it away.',
   }
+  const short = data.filter((s) => s.group === 'short')
+  const rest = data.filter((s) => s.group !== 'short')
   return [
     el(
       'section',
       'opening',
-      label(data.length + ' ' + part(type) + 's'),
+      label(
+        type === 'practice'
+          ? data.filter((x) => x.group === 'short').length + ' short practices · 6 bows'
+          : data.length + ' ' + part(type) + 's',
+      ),
       heading('h1', types[type]),
       ...text(blurb[type]),
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
-        : route(type + '/1', 'Begin  →', 'primary'),
+        : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
     ),
-    list(data, type),
+    ...(short.length
+      ? [heading('h2', 'Short practices'), list(short, type), heading('h2', 'Six bows')]
+      : []),
+    list(rest, type),
   ]
 }
 function reading(s, continuous = false) {
   const zh = el('div', 'chinese', ...text(s.zh))
   zh.lang = 'zh-Hant'
-  const practice = books.practice.findIndex((b) => b.n === s.n)
+  const practices = books.practice.filter((b) => b.n === s.n)
   const parallels = {
     3: 'The Sanskrit here uses saṃjñā for the notion of a living being. The same word can mean perception. I wonder when noticing you turns into deciding who you are.',
     10: 'The Sanskrit gives us cittam, heart or mind, and apratiṣṭhitam, without a resting place. I hear both halves in the Chinese. The heart can arise. It doesn’t have to move in.',
@@ -173,10 +198,6 @@ function reading(s, continuous = false) {
         ),
       ]
     : []
-  const related = route(
-    'practice/' + (practice + 1),
-    practice < 0 ? '' : books.practice[practice].title + '  →',
-  )
   return [
     ...text(s.en),
     details('Read the Chinese', zh, route('about', 'About the source  →')),
@@ -184,43 +205,98 @@ function reading(s, continuous = false) {
       'In the margin',
       ...text(s.note),
       ...parallel,
-      ...(practice < 0 ? [] : [label('Touching the earth'), related]),
+      ...(practices.length
+        ? [
+            label('Touching the earth'),
+            ...practices.map((b) =>
+              route(hrefOf('practice', books.practice.indexOf(b) + 1), b.title + '  →'),
+            ),
+          ]
+        : []),
     ),
-    continuous ? route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet') : editor(s),
+    ...(continuous
+      ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
+      : [
+          editor(s),
+          ...(practices.some((b) => b.id === 'one-minute')
+            ? []
+            : [route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
+        ]),
   ]
+}
+// Steps shown one breath at a time, or all at once.
+function breaths(steps) {
+  // How many are shown is part of the reader's place: Back and reload return to it.
+  const kept = Number(history.state?.breaths)
+  let shown = Math.min(Math.max(Number.isInteger(kept) ? kept : 1, 1), steps.length)
+  const lines = steps.map((line, i) => Object.assign(el('li', '', line), { hidden: i >= shown }))
+  const list = el('ol', 'breaths', ...lines)
+  list.setAttribute('aria-live', 'polite')
+  // Each new breath is announced while focus stays on "Next breath". When the buttons go, focus moves to
+  // the first line just shown, with the live region off so nothing is read twice.
+  const reveal = (upTo) => {
+    const first = lines[shown]
+    const last = upTo === lines.length
+    if (last) list.removeAttribute('aria-live')
+    for (const line of lines.slice(shown, upTo)) line.hidden = false
+    shown = upTo
+    keep({ ...history.state, breaths: shown })
+    if (!last) return
+    const focused = [next, all].includes(document.activeElement)
+    next.hidden = all.hidden = true
+    first.tabIndex = -1
+    if (focused) first.focus({ preventScroll: true })
+  }
+  const next = button('Next breath', () => reveal(shown + 1))
+  const all = button('Show all', () => reveal(lines.length))
+  all.className = 'quiet'
+  next.hidden = all.hidden = shown === lines.length
+  return [list, el('div', 'actions', next, all)]
 }
 function page(type, n) {
   const data = books[type],
     s = data[n - 1]
+  const where = s.group === 'short' ? 'A short practice' : part(type) + ' ' + numbered(n)
   const body = el(
     'article',
     'page',
-    route(index(type), types[type] + '  /  ' + part(type) + ' ' + numbered(n), 'label'),
+    route(index(type), types[type] + '  /  ' + where, 'label'),
     heading('h1', s.title),
   )
   if (type === 'p') {
-    save('diamond:last', String(n))
+    storeSave('diamond:last', String(n))
     body.append(...reading(s))
   } else {
-    body.append(plate(type, n), ...text(s.body))
+    body.append(plate(type, n, s.plate), ...(s.body ? text(s.body) : []))
+    if (s.steps) body.append(...breaths(s.steps))
+    if (s.note) body.append(...text(s.note))
+    if (type === 'practice' && s.sources)
+      body.append(...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source')))
     if (type === 'history') {
       body.append(
         details('Sources', ...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
       )
-      if (n === 8) body.append(route('practice/6', 'Practice · Cleaning the mirror  →', 'source'))
+      if (n === 8)
+        body.append(route('practice/mirror', 'Practice · Cleaning the mirror  →', 'source'))
     } else
       body.append(
         route('p/' + s.n, 'Read section ' + s.n + ' · ' + books.p[s.n - 1].title + '  →', 'source'),
       )
   }
+  // Previous and Next stay inside a group: the short practices, or the numbered pages.
+  const siblings = data.filter((x) => x.group === s.group)
+  const at = siblings.indexOf(s)
+  const [before, after] = [siblings[at - 1], siblings[at + 1]].map((x) =>
+    x ? data.indexOf(x) + 1 : 0,
+  )
   body.append(
     named(
       el(
         'nav',
         'steps',
-        n > 1 ? route(type + '/' + (n - 1), '←  Previous') : route(index(type), '←  Contents'),
-        n < data.length
-          ? route(type + '/' + (n + 1), 'Next  →', 'primary')
+        before ? route(hrefOf(type, before), '←  Previous') : route(index(type), '←  Contents'),
+        after
+          ? route(hrefOf(type, after), 'Next  →', 'primary')
           : route(index(type), 'Contents  ↑', 'primary'),
       ),
       'Pages',
@@ -243,6 +319,32 @@ function continuous() {
   book.append(route('practice', 'Touching the earth  →', 'primary'))
   return [book]
 }
+// YYYY-MM-DD in the reader's own time zone, so the download agrees with the page.
+function localDay(at) {
+  const day = new Date(at)
+  if (isNaN(day)) return ''
+  return [day.getFullYear(), day.getMonth() + 1, day.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-')
+}
+function downloadJournal(entries, draws) {
+  const parts = entries.map(
+    (s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + storeRead(reflectionKey(s.n)),
+  )
+  if (draws.length)
+    parts.push(
+      'My draws\n\n' +
+        draws.map((d) => localDay(d.at) + '  ' + d.n + '. ' + books.p[d.n - 1].title).join('\n'),
+    )
+  const blob = new Blob([parts.join('\n\n')], { type: 'text/plain;charset=utf-8' })
+  const a = link(URL.createObjectURL(blob), '')
+  a.download = 'diamond-journal.txt'
+  a.hidden = true
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
 function journal() {
   const body = el(
     'article',
@@ -253,40 +355,146 @@ function journal() {
       'These reflections stay in this browser. Anyone using this browser profile can read them. Download a copy before clearing site data.',
     ),
   )
-  if (blocked) body.append(el('p', '', warning))
-  const entries = books.p.filter((s) => read(key(s.n)))
-  if (!entries.length)
+  const entries = books.p.filter((s) => storeRead(reflectionKey(s.n)))
+  const draws = readDraws()
+    .filter((d) => books.p[d.n - 1])
+    .reverse()
+  // After the reads, so a read that fails on first load shows the warning too.
+  if (storageBlocked()) body.append(el('p', '', STORAGE_WARNING))
+  if (!entries.length && !draws.length)
     body.append(
       ...text('Write under a question at the end of any section. Your words will appear here.'),
       route('contents', 'Choose a section  →', 'primary'),
     )
-  else {
+  else body.append(button('Download journal', () => downloadJournal(entries, draws)))
+  for (const s of entries)
     body.append(
-      button('Download journal', () => {
-        const words = entries
-          .map((s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + read(key(s.n)))
-          .join('\n\n')
-        const blob = new Blob([words], { type: 'text/plain;charset=utf-8' })
-        const a = link(URL.createObjectURL(blob), '')
-        a.download = 'diamond-journal.txt'
-        a.hidden = true
-        document.body.append(a)
-        a.click()
-        a.remove()
-        setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-      }),
+      el(
+        'section',
+        'chapter',
+        route('p/' + s.n, numbered(s.n) + ' · ' + s.title + '  →'),
+        el('p', 'entry', storeRead(reflectionKey(s.n))),
+      ),
     )
-    for (const s of entries)
-      body.append(
+  if (draws.length) {
+    const list = el('ol', 'draws')
+    for (const d of draws) {
+      const when = new Date(d.at)
+      list.append(
         el(
-          'section',
-          'chapter',
-          route('p/' + s.n, numbered(s.n) + ' · ' + s.title + '  →'),
-          el('p', 'entry', read(key(s.n))),
+          'li',
+          'draw-entry',
+          el(
+            'span',
+            'when',
+            isNaN(when) ? '' : when.toLocaleDateString(undefined, { dateStyle: 'medium' }),
+          ),
+          route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
         ),
       )
+    }
+    body.append(
+      el(
+        'section',
+        'chapter',
+        heading('h2', 'My draws'),
+        list,
+        Object.assign(
+          button('Clear draw history', () => {
+            if (!confirm('Clear the draw history? Your reflections stay.')) return
+            clearDraws()
+            render()
+          }),
+          { className: 'quiet' },
+        ),
+      ),
+    )
   }
   return [body]
+}
+function drawPage() {
+  // Focus moves to the result heading, which announces it; no live region, so it is read once.
+  const result = el('div', 'draw-result')
+  const show = (n, fresh = true) => {
+    const s = books.p[n - 1]
+    const title = heading('h2', s.title)
+    title.tabIndex = -1
+    result.replaceChildren(
+      ...(storageBlocked() ? [el('p', '', STORAGE_WARNING)] : []),
+      label('Section ' + numbered(n)),
+      title,
+      el('p', 'first-line', s.en.split('\n\n')[0]),
+      el(
+        'div',
+        'actions',
+        route('p/' + n, 'Read section ' + n + '  →', 'primary'),
+        Object.assign(
+          button('Draw again', () => {
+            keep({ ...history.state, drawn: undefined })
+            render()
+            main.querySelector('.draw-figure')?.scrollIntoView?.({ block: 'start' })
+            main.querySelector('.draw-go')?.focus({ preventScroll: true })
+          }),
+          { className: 'quiet' },
+        ),
+      ),
+    )
+    // The button that had focus is gone: the reader goes on from the result.
+    if (!fresh || !title.isConnected) return
+    title.focus({ preventScroll: true })
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    result.scrollIntoView?.({ block: 'start', behavior: still ? 'auto' : 'smooth' })
+  }
+  const shown = books.p[history.state?.drawn - 1] ? history.state.drawn : 0
+  const figure = basket({
+    shown,
+    onDraw() {
+      const n = drawTicket()
+      addDraw(n)
+      keep({ ...history.state, drawn: n })
+      return n
+    },
+    done: show,
+  })
+  if (shown) show(shown, false)
+  return [
+    el(
+      'article',
+      'page draw',
+      label('Salākā · a meal ticket'),
+      heading('h1', 'Draw a section'),
+      ...text(
+        'Like the meal tickets an early monastery stirred in a basket and handed out. Each of the thirty-two sections has the same chance.',
+      ),
+      figure,
+      result,
+      route('draw/how', 'How the draw works', 'source'),
+    ),
+  ]
+}
+function drawHow() {
+  return [
+    el(
+      'article',
+      'page',
+      route('draw', 'Draw a section', 'label'),
+      heading('h1', 'How the draw works'),
+      ...text(
+        'In the monasteries of early India, lay supporters sometimes offered a meal to a few monks rather than to all of them. The commentary on the monastic rules, the Samantapāsādikā, tells how such meals were shared out. Each ticket, a stick of heartwood or a slip of bamboo or palm leaf, named a household’s meal. A distributor put all the tickets in a basket or a fold of his robe and stirred them again and again, from the bottom to the top. Then he handed them out in order of seniority, from the eldest monk down. No monk chose which household would feed him.\n\nThe draw here borrows that picture: the stirred basket, and a ticket nobody chose. Nothing says anyone chose teachings this way. The thirty-two sections are later reading aids.\n\nThere’s a gentle irony I like. In Section 1 the Buddha goes for food from house to house in order, 次第. A meal by ticket and a meal in order: two ways of not choosing who feeds you.\n\nYour browser picks the section with its secure random numbers, before the basket moves. Each section has exactly one chance in thirty-two. The tickets go back after every draw.',
+      ),
+      link(
+        'https://www.wisdomlib.org/buddhism/book/vinaya-3-the-cullavagga/d/doc370293.html',
+        'Vinaya, Cullavagga 6.21: meals by ticket ↗',
+        'source',
+      ),
+      link(
+        'https://epitaka.org/en/book/Sp-iv/sal%C4%81kabhattakath%C4%81-450',
+        'Samantapāsādikā: the account of meal tickets ↗',
+        'source',
+      ),
+      route('draw', 'Draw a section  →', 'primary'),
+    ),
+  ]
 }
 function about() {
   return [
@@ -363,11 +571,22 @@ window.addEventListener('pagehide', store)
 function render() {
   const [type, id, target] = location.hash.slice(2).split('/')
   const n = Number(id)
-  const pages = { '': home, contents: () => contents('p'), journal, all: continuous, about }
+  const pages = {
+    '': home,
+    contents: () => contents('p'),
+    journal,
+    all: continuous,
+    about,
+    draw: () => (id === 'how' ? drawHow() : drawPage()),
+  }
   const group = Object.hasOwn(types, type)
   let nodes
   if (group && !id) nodes = contents(type)
-  else if (group && Number.isInteger(n) && books[type][n - 1]) nodes = page(type, n)
+  else if (
+    group &&
+    (type === 'practice' ? practiceAt(id) : Number.isInteger(n) && books[type][n - 1])
+  )
+    nodes = page(type, type === 'practice' ? practiceAt(id) : n)
   else if (Object.hasOwn(pages, type)) nodes = pages[type]()
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
@@ -436,12 +655,20 @@ try {
   // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a
   // later keystroke here cannot write the older text over it.
   window.addEventListener('storage', (event) => {
-    if (event.key !== null && !event.key.startsWith('diamond:reflection:')) return
+    const draws = event.key === 'diamond:draws'
+    if (event.key !== null && !draws && !event.key.startsWith('diamond:reflection:')) return
+    // Another tab changed the store: its value wins over any copy this tab holds only in memory.
+    forgetUnsaved(event.key)
+    // The Journal shows both; the cover swaps only its recent draws, so focus stays put.
+    // A draw page in the middle of a draw is left alone.
     if (location.hash === '#/journal') return render()
+    const recent = main.querySelector('.recent')
+    if ((draws || event.key === null) && recent) recent.replaceWith(recentDraws())
+    if (draws) return
     const note = main.querySelector('textarea')
     if (!note || (event.key !== null && note.dataset.key !== event.key)) return
     // Each keystroke saves at once, so this editor holds no unsaved text: it takes the newer text even with focus.
-    const text = read(note.dataset.key)
+    const text = storeRead(note.dataset.key)
     if (note.value === text) return
     const [start, end] = [note.selectionStart, note.selectionEnd]
     note.value = text

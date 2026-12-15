@@ -12,11 +12,13 @@ const book = {}
 for (const name of ['sections', 'history', 'practice']) {
   book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
 }
-const script = ['landscape', 'plates', 'reader']
+// Every module goes into one script: imports go (multi-line ones too), exports become plain declarations, so every
+// top-level name must be unique across modules.
+const script = ['store', 'landscape', 'plates', 'draw', 'reader']
   .map((name) =>
     read(name + '.js')
-      .replace(/^import .*$/gm, '')
-      .replace(/^export function/gm, 'function'),
+      .replace(/^import [^;]*?from '[^']+'\n?/gms, '')
+      .replace(/^export (async function|function|const|let) /gm, '$1 '),
   )
   .join('\n')
 export const portable = () =>

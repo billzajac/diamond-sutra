@@ -165,3 +165,233 @@ test('a save that waits keeps its own visit after a navigation, and a focused ed
   t.after(() => again.window.close())
   assert.equal(again.window.scrollY, 640)
 })
+
+// A book in jsdom at url, with stubs a browser would have. setup(w) runs before the scripts.
+function openBook(url, setup = () => {}) {
+  return new JSDOM(portable(), {
+    url,
+    runScripts: 'dangerously',
+    beforeParse(w) {
+      w.scrollTo = (_, y) => {
+        w.scrollY = y
+      }
+      w.HTMLElement.prototype.scrollIntoView = () => {}
+      w.HTMLCanvasElement.prototype.getContext = () => null
+      setup(w)
+    },
+  })
+}
+const goTo = (w, hash) => {
+  w.history.pushState(null, '', hash)
+  w.dispatchEvent(new w.Event('hashchange'))
+}
+
+test('journal lists draws, clears them, and downloads them', async (t) => {
+  const blobs = []
+  const dom = openBook('https://diamond.windupworkshop.com/#/journal', (w) => {
+    w.localStorage.setItem(
+      'diamond:draws',
+      JSON.stringify([
+        { n: 3, at: '2026-12-14T09:00:00Z' },
+        { n: 10, at: '2026-12-15T09:00:00Z' },
+      ]),
+    )
+    w.URL.createObjectURL = (blob) => (blobs.push(blob), 'blob:x')
+    w.URL.revokeObjectURL = () => {}
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.ok([...d.querySelectorAll('h2')].some((h) => h.textContent === 'My draws'))
+  const rows = d.querySelectorAll('.draw-entry')
+  assert.equal(rows.length, 2)
+  assert.ok(rows[0].querySelector('a').href.endsWith('#/p/10'))
+  assert.match(rows[0].textContent, /10/)
+  assert.match(rows[0].textContent, /Let the heart arise/)
+  const download = [...d.querySelectorAll('button')].find(
+    (b) => b.textContent === 'Download journal',
+  )
+  assert.ok(download, 'draws alone can be downloaded')
+  download.click()
+  const words = await blobs[0].text()
+  assert.match(words, /My draws/)
+  assert.match(words, /\d{4}-\d\d-\d\d {2}10\. Let the heart arise/)
+  const clear = () =>
+    [...d.querySelectorAll('button')].find((b) => b.textContent === 'Clear draw history').click()
+  w.confirm = () => false
+  clear()
+  assert.equal(d.querySelectorAll('.draw-entry').length, 2)
+  w.confirm = () => true
+  clear()
+  assert.equal(d.querySelectorAll('.draw-entry').length, 0)
+  // Another tab draws: the open Journal shows it.
+  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 1, at: '2026-12-15T11:00:00Z' }]))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  assert.equal(d.querySelectorAll('.draw-entry').length, 1)
+})
+
+test('draw from the cover, record it, and come back to the result', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/', (w) => {
+    Object.defineProperty(w.crypto, 'getRandomValues', {
+      value: (a) => {
+        a[0] = 9
+        return a
+      },
+    })
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const linkTo = (text) =>
+    [...d.querySelectorAll('main a')].find((a) => a.textContent.includes(text))
+  assert.ok(linkTo('Begin reading').href.endsWith('#/p/1'))
+  assert.ok(linkTo('Draw a section').href.endsWith('#/draw'))
+  goTo(w, '#/draw')
+  const draw = d.querySelector('button.draw-go')
+  draw.click()
+  draw.click()
+  const draws = JSON.parse(w.localStorage.getItem('diamond:draws'))
+  assert.equal(draws.length, 1)
+  assert.equal(draws[0].n, 10)
+  const main = d.querySelector('main')
+  assert.match(main.textContent, /Section 10/)
+  assert.match(main.textContent, /Let the heart arise/)
+  assert.ok(linkTo('Read section 10').href.endsWith('#/p/10'))
+  assert.equal(w.history.state.drawn, 10)
+  goTo(w, '#/p/10')
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.history.back()
+  })
+  assert.match(main.textContent, /Section 10/)
+  assert.equal(
+    JSON.parse(w.localStorage.getItem('diamond:draws')).length,
+    1,
+    'Back draws nothing new',
+  )
+  goTo(w, '#/')
+  assert.match(d.querySelector('.recent').textContent, /10 · Let the heart arise/)
+  goTo(w, '#/draw/how')
+  assert.equal(d.querySelector('h1').textContent, 'How the draw works')
+  assert.match(main.textContent, /one chance in thirty-two/)
+  assert.match(main.textContent, /in order of seniority/)
+  const sources = [...main.querySelectorAll('a.source')].map((a) => a.href)
+  assert.ok(sources.includes('https://epitaka.org/en/book/Sp-iv/sal%C4%81kabhattakath%C4%81-450'))
+})
+
+test('a second tap during the animation draws nothing more', async (t) => {
+  let finish
+  const dom = openBook('https://diamond.windupworkshop.com/#/draw', (w) => {
+    w.Element.prototype.animate = () => ({ finished: new Promise((resolve) => (finish = resolve)) })
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const draw = d.querySelector('button.draw-go')
+  draw.click()
+  draw.click()
+  assert.equal(JSON.parse(w.localStorage.getItem('diamond:draws')).length, 1)
+  assert.equal(d.querySelector('.draw-result').textContent, '', 'no result while the ticket rises')
+  finish()
+  await new Promise((resolve) => setTimeout(resolve))
+  assert.match(d.querySelector('.draw-result').textContent, /Section/)
+  assert.ok(draw.hidden)
+})
+
+test('practices open by id or old number, and the short ones go one breath at a time', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/practice')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const h2s = [...d.querySelectorAll('main h2')].map((h) => h.textContent)
+  assert.deepEqual(h2s, ['Short practices', 'Six bows'])
+  const firstList = d.querySelector('main .list')
+  assert.deepEqual(
+    [...firstList.querySelectorAll('a')].map((a) => a.hash),
+    ['#/practice/one-minute', '#/practice/remembrances', '#/practice/phone'],
+  )
+  assert.doesNotMatch(d.querySelector('main').textContent, /Six invitations/)
+  for (const hash of ['#/practice/6', '#/practice/mirror']) {
+    goTo(w, hash)
+    assert.equal(d.querySelector('h1').textContent, 'Cleaning the mirror')
+  }
+  goTo(w, '#/history/8')
+  assert.ok([...d.querySelectorAll('a')].some((a) => a.hash === '#/practice/mirror'))
+  goTo(w, '#/practice/nothing')
+  assert.equal(d.querySelector('h1').textContent, 'Page not found')
+  goTo(w, '#/p/3')
+  assert.equal(
+    [...d.querySelectorAll('article a')].filter((a) => a.hash === '#/practice/one-minute').length,
+    1,
+    'section 3 links the one-minute practice once',
+  )
+  const margin = [...d.querySelectorAll('details a')].map((a) => a.hash)
+  assert.ok(margin.includes('#/practice/here') && margin.includes('#/practice/one-minute'))
+  goTo(w, '#/p/4')
+  const last = [...d.querySelectorAll('article a')].find((a) => /one minute/.test(a.textContent))
+  assert.equal(last.hash, '#/practice/one-minute')
+  goTo(w, '#/all')
+  assert.equal(
+    [...d.querySelectorAll('main a')].filter((a) =>
+      a.textContent.startsWith('Touch the earth · one minute'),
+    ).length,
+    0,
+    'not repeated 32 times in the continuous reading',
+  )
+  goTo(w, '#/practice/remembrances')
+  const shown = () => [...d.querySelectorAll('.breaths li')].filter((li) => !li.hidden)
+  assert.equal(shown().length, 1)
+  assert.match(shown()[0].textContent, /growing old/)
+  const next = [...d.querySelectorAll('button')].find((b) => b.textContent === 'Next breath')
+  for (let i = 2; i <= 7; i++) {
+    next.click()
+    assert.equal(shown().length, i)
+  }
+  assert.ok(next.hidden, 'no next breath after the seventh')
+  assert.equal(w.history.state.breaths, 7)
+  goTo(w, '#/p/32')
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.history.back()
+  })
+  assert.equal(shown().length, 7, 'Back returns to every breath shown')
+  assert.match(d.querySelector('main').textContent, /AN 5\.57/)
+  assert.ok(
+    [...d.querySelectorAll('a')].some(
+      (a) => a.href === 'https://www.dhammatalks.org/suttas/AN/AN5_57.html',
+    ),
+  )
+  goTo(w, '#/practice/one-minute')
+  ;[...d.querySelectorAll('button')].find((b) => b.textContent === 'Show all').click()
+  assert.equal(shown().length, 5)
+  assert.ok(d.querySelector('article svg path').getAttribute('d').length > 20, 'a plate is drawn')
+})
+
+test('the draw page warns when storage is blocked; the cover forgets cleared draws', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 5, at: '2026-12-15T09:00:00Z' }]))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  const link = d.querySelector('.recent a')
+  assert.match(link.textContent, /05/)
+  link.focus()
+  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 6, at: '2026-12-15T10:00:00Z' }]))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  assert.match(d.querySelector('.recent').textContent, /06/)
+  assert.ok(d.querySelector('.intro a'), 'the rest of the cover stays')
+  w.localStorage.clear()
+  w.dispatchEvent(new w.StorageEvent('storage', { key: null }))
+  assert.ok(d.querySelector('.recent').hidden)
+  const blocked = () => {
+    throw Error('blocked')
+  }
+  Object.defineProperty(w, 'localStorage', {
+    get: () => ({ getItem: blocked, setItem: blocked, removeItem: blocked }),
+  })
+  goTo(w, '#/draw')
+  d.querySelector('button.draw-go').click()
+  assert.match(d.querySelector('main').textContent, /Storage unavailable/)
+  assert.match(d.querySelector('.draw-result').textContent, /Section/)
+})

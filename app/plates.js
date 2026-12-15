@@ -1,5 +1,7 @@
 // Small illustrations for the history and the bows.
 const drawings = {
+  phone:
+    'M-17-36H17A6 6 0 0 1 23-30V30A6 6 0 0 1 17 36H-17A6 6 0 0 1-23 30V-30A6 6 0 0 1-17-36M-6-31H6M-11 6Q-12-3-3-3Q0-11 8-7Q16-7 14 1Q20 4 14 9H-9Q-15 9-11 6M-60 32H-30M30 32H60',
   scroll:
     'M-60-30H55V30H-60Q-74 23-60 16V-30Q-74-22-60-16H55M-60 16H55Q69 23 55 30M-42-7V8M-31-7V4M-20-7V7M-9-7V5M2-7V9M13-7V4M24-7V8M35-7V5',
   sound:
@@ -14,9 +16,10 @@ const drawings = {
   light:
     'M-34 33H34M-18 33V-3Q0 2 18-3V33M0-3V-12C-20-17 1-29 0-37C4-29 18-14 0-12M-32-19H-60M32-19H60M-28-27L-44-34M28-27L44-34',
 }
-export function plate(type, n) {
-  const motif = (
-    type === 'history'
+export function plate(type, n, name) {
+  const motif =
+    name ||
+    (type === 'history'
       ? [
           'scroll',
           'sound',
@@ -31,8 +34,7 @@ export function plate(type, n) {
           'mountain',
           'sun',
         ]
-      : ['tree', 'light', 'sun', 'bowl', 'sound', 'mirror']
-  )[n - 1]
+      : ['tree', 'light', 'sun', 'bowl', 'sound', 'mirror'])[n - 1]
   const ns = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(ns, 'svg')
   svg.setAttribute('viewBox', '-180 -45 360 90')
