@@ -264,12 +264,7 @@ function reading(s, continuous = false) {
     : []
   return [
     ...text(s.en),
-    details(
-      'Read the Chinese',
-      zh,
-      chipsSlot(s.n),
-      route('about', 'About the source  →'),
-    ),
+    details('Read the Chinese', zh, chipsSlot(s.n), route('about', 'About the source  →')),
     details(
       'In the margin',
       ...text(s.note),
@@ -617,7 +612,9 @@ function drawerView(id) {
   return () => {
     const g = books.glossary[id]
     const forms = []
-    if (g.zh) forms.push(Object.assign(el('span', 'zh', g.zh), { lang: 'zh-Hant' }))
+    // A character's title already starts with it.
+    if (g.zh && !g.title.startsWith(g.zh))
+      forms.push(Object.assign(el('span', 'zh', g.zh), { lang: 'zh-Hant' }))
     if (g.sa)
       forms.push(el('span', '', 'Sanskrit ', Object.assign(el('i', '', g.sa), { lang: 'sa-Latn' })))
     if (g.pi)
