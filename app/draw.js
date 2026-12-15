@@ -90,6 +90,7 @@ export function basket({ onDraw, done, shown = 0 }) {
     number,
   )
   let drawn = 0
+  const nudging = []
   const stir = (event) => {
     if (drawn || quiet() || !tickets[0].animate) return
     const box = svg.getBoundingClientRect()
@@ -97,9 +98,10 @@ export function basket({ onDraw, done, shown = 0 }) {
     const x = ((event.clientX - box.left) / box.width) * 360 - 180
     const y = ((event.clientY - box.top) / box.height) * 224 - 112
     places.forEach((t, i) => {
-      if (Math.hypot(t.x - x, t.y - y) > 36) return
+      // One nudge at a time per ticket, so a long drag stays light on a phone.
+      if (Math.hypot(t.x - x, t.y - y) > 36 || nudging[i]?.playState === 'running') return
       const nudge = { ...t, turn: t.turn + (Math.random() * 16 - 8) }
-      tickets[i].animate(
+      nudging[i] = tickets[i].animate(
         [
           { transform: ticketTransform(t) },
           { transform: ticketTransform(nudge) },
@@ -114,7 +116,7 @@ export function basket({ onDraw, done, shown = 0 }) {
   }
   svg.addEventListener('pointermove', stir)
   const settle = (n) => {
-    tickets[n - 1].style.transform = 'translate(0px, -20px) rotate(0deg) scale(1.35)'
+    tickets[n - 1].style.transform = 'translate(0px, -40px) rotate(0deg) scale(1.35)'
     for (const g of tickets) if (g !== tickets[n - 1]) g.style.opacity = '0.25'
     svg.append(tickets[n - 1], number)
     number.textContent = String(n)
@@ -125,11 +127,13 @@ export function basket({ onDraw, done, shown = 0 }) {
   go.onclick = () => {
     if (drawn) return
     drawn = onDraw()
-    go.disabled = true
+    go.setAttribute('aria-disabled', 'true')
+    go.textContent = 'Stirring…'
     const ticket = tickets[drawn - 1]
     const rest = tickets.filter((g) => g !== ticket)
     const finish = () => {
       number.textContent = String(drawn)
+      if (!quiet()) number.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 300 })
       go.hidden = true
       done(drawn)
     }
@@ -155,7 +159,7 @@ export function basket({ onDraw, done, shown = 0 }) {
       .animate(
         [
           { transform: ticketTransform(places[drawn - 1]) },
-          { transform: 'translate(0px, -20px) rotate(0deg) scale(1.35)' },
+          { transform: 'translate(0px, -40px) rotate(0deg) scale(1.35)' },
         ],
         { duration: 1300, delay: 1100, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' },
       )

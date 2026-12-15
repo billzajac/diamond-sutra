@@ -5,6 +5,7 @@ import {
   STORAGE_WARNING,
   addDraw,
   clearDraws,
+  forgetUnsaved,
   readDraws,
   reflectionKey,
   storageBlocked,
@@ -128,21 +129,24 @@ function home() {
     heading('h2', 'The dialogue'),
     route('all', 'Read continuously  →'),
   )
+  return [hero, recentDraws(), intro, list(books.p, 'p')]
+}
+// The cover's last three draws, newest first; always a node, so another tab's change can replace it in place.
+function recentDraws() {
   const recent = readDraws()
     .filter((d) => books.p[d.n - 1])
     .slice(-3)
     .reverse()
-  const drawn = recent.length
-    ? el(
-        'div',
-        'recent',
-        heading('h2', 'Recent draws'),
-        ...recent.map((d) =>
-          route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
-        ),
-      )
-    : ''
-  return [hero, drawn, intro, list(books.p, 'p')]
+  const box = el('div', 'recent')
+  if (recent.length)
+    box.append(
+      heading('h2', 'Recent draws'),
+      ...recent.map((d) =>
+        route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
+      ),
+    )
+  else box.hidden = true
+  return box
 }
 function contents(type) {
   const data = books[type]
@@ -159,12 +163,16 @@ function contents(type) {
     el(
       'section',
       'opening',
-      label(data.length + ' ' + part(type) + 's'),
+      label(
+        type === 'practice'
+          ? data.filter((x) => x.group === 'short').length + ' short practices · 6 bows'
+          : data.length + ' ' + part(type) + 's',
+      ),
       heading('h1', types[type]),
       ...text(blurb[type]),
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
-        : route(hrefOf(type, 1), 'Begin  →', 'primary'),
+        : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
     ),
     ...(short.length
       ? [heading('h2', 'Short practices'), list(short, type), heading('h2', 'Six bows')]
@@ -208,30 +216,41 @@ function reading(s, continuous = false) {
     ),
     ...(continuous
       ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
-      : [editor(s), route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
+      : [
+          editor(s),
+          ...(practices.some((b) => b.id === 'one-minute')
+            ? []
+            : [route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
+        ]),
   ]
 }
 // Steps shown one breath at a time, or all at once.
 function breaths(steps) {
-  const lines = steps.map((line, i) => Object.assign(el('li', '', line), { hidden: i > 0 }))
+  // How many are shown is part of the reader's place: Back and reload return to it.
+  const kept = Number(history.state?.breaths)
+  let shown = Math.min(Math.max(Number.isInteger(kept) ? kept : 1, 1), steps.length)
+  const lines = steps.map((line, i) => Object.assign(el('li', '', line), { hidden: i >= shown }))
   const list = el('ol', 'breaths', ...lines)
   list.setAttribute('aria-live', 'polite')
-  list.tabIndex = -1
-  let shown = 1
-  const done = () => {
+  // Each new breath is announced while focus stays on "Next breath". When the buttons go, focus moves to
+  // the first line just shown, with the live region off so nothing is read twice.
+  const reveal = (upTo) => {
+    const first = lines[shown]
+    const last = upTo === lines.length
+    if (last) list.removeAttribute('aria-live')
+    for (const line of lines.slice(shown, upTo)) line.hidden = false
+    shown = upTo
+    keep({ ...history.state, breaths: shown })
+    if (!last) return
+    const focused = [next, all].includes(document.activeElement)
     next.hidden = all.hidden = true
-    list.focus()
+    first.tabIndex = -1
+    if (focused) first.focus({ preventScroll: true })
   }
-  const next = button('Next breath', () => {
-    lines[shown++].hidden = false
-    if (shown === lines.length) done()
-  })
-  const all = button('Show all', () => {
-    for (const line of lines) line.hidden = false
-    shown = lines.length
-    done()
-  })
+  const next = button('Next breath', () => reveal(shown + 1))
+  const all = button('Show all', () => reveal(lines.length))
   all.className = 'quiet'
+  next.hidden = all.hidden = shown === lines.length
   return [list, el('div', 'actions', next, all)]
 }
 function page(type, n) {
@@ -336,11 +355,12 @@ function journal() {
       'These reflections stay in this browser. Anyone using this browser profile can read them. Download a copy before clearing site data.',
     ),
   )
-  if (storageBlocked()) body.append(el('p', '', STORAGE_WARNING))
   const entries = books.p.filter((s) => storeRead(reflectionKey(s.n)))
   const draws = readDraws()
     .filter((d) => books.p[d.n - 1])
     .reverse()
+  // After the reads, so a read that fails on first load shows the warning too.
+  if (storageBlocked()) body.append(el('p', '', STORAGE_WARNING))
   if (!entries.length && !draws.length)
     body.append(
       ...text('Write under a question at the end of any section. Your words will appear here.'),
@@ -379,35 +399,51 @@ function journal() {
         'chapter',
         heading('h2', 'My draws'),
         list,
-        button('Clear draw history', () => {
-          if (!confirm('Clear the draw history? Your reflections stay.')) return
-          clearDraws()
-          render()
-        }),
+        Object.assign(
+          button('Clear draw history', () => {
+            if (!confirm('Clear the draw history? Your reflections stay.')) return
+            clearDraws()
+            render()
+          }),
+          { className: 'quiet' },
+        ),
       ),
     )
   }
   return [body]
 }
 function drawPage() {
+  // Focus moves to the result heading, which announces it; no live region, so it is read once.
   const result = el('div', 'draw-result')
-  result.setAttribute('aria-live', 'polite')
-  const show = (n) => {
+  const show = (n, fresh = true) => {
     const s = books.p[n - 1]
+    const title = heading('h2', s.title)
+    title.tabIndex = -1
     result.replaceChildren(
+      ...(storageBlocked() ? [el('p', '', STORAGE_WARNING)] : []),
       label('Section ' + numbered(n)),
-      heading('h2', s.title),
+      title,
       el('p', 'first-line', s.en.split('\n\n')[0]),
       el(
         'div',
         'actions',
         route('p/' + n, 'Read section ' + n + '  →', 'primary'),
-        button('Draw again', () => {
-          keep({ ...history.state, drawn: undefined })
-          render()
-        }),
+        Object.assign(
+          button('Draw again', () => {
+            keep({ ...history.state, drawn: undefined })
+            render()
+            main.querySelector('.draw-figure')?.scrollIntoView?.({ block: 'start' })
+            main.querySelector('.draw-go')?.focus({ preventScroll: true })
+          }),
+          { className: 'quiet' },
+        ),
       ),
     )
+    // The button that had focus is gone: the reader goes on from the result.
+    if (!fresh || !title.isConnected) return
+    title.focus({ preventScroll: true })
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    result.scrollIntoView?.({ block: 'start', behavior: still ? 'auto' : 'smooth' })
   }
   const shown = books.p[history.state?.drawn - 1] ? history.state.drawn : 0
   const figure = basket({
@@ -420,7 +456,7 @@ function drawPage() {
     },
     done: show,
   })
-  if (shown) show(shown)
+  if (shown) show(shown, false)
   return [
     el(
       'article',
@@ -621,9 +657,14 @@ try {
   window.addEventListener('storage', (event) => {
     const draws = event.key === 'diamond:draws'
     if (event.key !== null && !draws && !event.key.startsWith('diamond:reflection:')) return
-    // The Journal shows both; the cover shows recent draws. A draw page in the middle of a draw is left alone.
+    // Another tab changed the store: its value wins over any copy this tab holds only in memory.
+    forgetUnsaved(event.key)
+    // The Journal shows both; the cover swaps only its recent draws, so focus stays put.
+    // A draw page in the middle of a draw is left alone.
     if (location.hash === '#/journal') return render()
-    if (draws) return ['#/', ''].includes(location.hash) ? render() : undefined
+    const recent = main.querySelector('.recent')
+    if ((draws || event.key === null) && recent) recent.replaceWith(recentDraws())
+    if (draws) return
     const note = main.querySelector('textarea')
     if (!note || (event.key !== null && note.dataset.key !== event.key)) return
     // Each keystroke saves at once, so this editor holds no unsaved text: it takes the newer text even with focus.

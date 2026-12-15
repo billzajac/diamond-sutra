@@ -28,6 +28,7 @@ test('each history chapter has sources and each bow has a return passage', () =>
   for (const p of practice) {
     assert.ok(p.title && p.n >= 1 && p.n <= 32, p.id)
     assert.ok(p.body || p.steps?.length, p.id + ' has words')
+    if (p.steps) assert.ok(p.steps.length >= 2, p.id + ' has at least two steps')
     assert.match(p.id, /^[a-z][a-z-]*$/, 'ids are words, not numbers')
     assert.ok(plates.includes('  ' + p.plate + ':'), p.id + ' plate ' + p.plate)
     for (const s of p.sources || []) assert.ok(s.title && new URL(s.url).protocol === 'https:')

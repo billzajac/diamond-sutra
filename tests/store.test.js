@@ -75,3 +75,23 @@ test('only whole draws of sections 1 to 32 are read', async () => {
   )
   assert.deepEqual((await fresh(storage)).readDraws(), [{ n: 32, at: 'd' }])
 })
+
+test('an unsaved draw warns, and another tab clearing the store wins over it', async () => {
+  const storage = memory()
+  let full = true
+  const setItem = storage.setItem
+  storage.setItem = (k, v) => {
+    if (full && k === 'diamond:draws') throw Error('quota')
+    setItem(k, v)
+  }
+  const s = await fresh(storage)
+  s.addDraw(9, 'a')
+  s.storeSave('diamond:last', '9')
+  assert.equal(s.storageBlocked(), true, 'still warns: the draw lives only in memory')
+  storage.removeItem('diamond:draws')
+  s.forgetUnsaved(null)
+  full = false
+  s.addDraw(3, 'b')
+  assert.deepEqual(s.readDraws(), [{ n: 3, at: 'b' }], 'the cleared draw does not come back')
+  assert.equal(s.storageBlocked(), false)
+})

@@ -204,9 +204,18 @@ button {
 .recent {
   margin-top: 2rem;
 }
-.recent h2,
+.recent h2 {
+  font: 500 0.78rem/1.6 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
 .draws {
   font-size: 1.2rem;
+}
+button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
 }
 .recent a,
 .draw-entry a {
@@ -261,6 +270,10 @@ button {
 .ticket .mark {
   fill: var(--gold);
 }
+.ticket-number,
+.ticket .mark {
+  stroke: none;
+}
 .ticket-number {
   fill: var(--gold);
   font: 600 30px var(--sans);
@@ -269,7 +282,8 @@ button {
   margin: 1rem 0 2rem;
 }
 .first-line {
-  font-style: italic;
+  border-left: 3px solid var(--gold);
+  padding-left: 1rem;
 }
 .intro {
   margin: 3rem 0 0.65rem;
@@ -536,20 +550,16 @@ a.label {
   margin-bottom: 1rem;
   padding-left: 0.3em;
 }
-.breaths:focus {
-  outline: none;
-}
 button.quiet {
   background: none;
   color: var(--green);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.page > .quiet:last-child {
-  display: inline-block;
-  margin-top: 1.5rem;
-  padding: 12px 0;
-}
 .breaths + .actions {
   margin-bottom: 2rem;
+}
+details a {
+  display: flex;
+  width: fit-content;
 }

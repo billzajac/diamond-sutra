@@ -1,12 +1,18 @@
 // The reader's storage: localStorage when the browser allows it, memory when it does not.
 // The portable copy joins every module into one script, so each top-level name here is unique.
 const storeFallback = new Map()
-// True once a read or a write of localStorage has failed (until a save works again): the reader is told before typing.
+// True once a read or a write of localStorage has failed, until a save works again.
 let storeBlocked = false
 export const STORAGE_WARNING =
   'Storage unavailable. Changes are temporary. Copy your words before closing this page.'
+// True while a read has failed, or while any entry lives only in memory: the reader is told so.
 export function storageBlocked() {
-  return storeBlocked
+  return storeBlocked || storeFallback.size > 0
+}
+// Drops the memory copy of a key (all keys for null) after another tab changed it.
+export function forgetUnsaved(k) {
+  if (k === null) storeFallback.clear()
+  else storeFallback.delete(k)
 }
 export function reflectionKey(n) {
   return 'diamond:reflection:' + n

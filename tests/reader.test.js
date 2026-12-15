@@ -320,8 +320,14 @@ test('practices open by id or old number, and the short ones go one breath at a 
   goTo(w, '#/practice/nothing')
   assert.equal(d.querySelector('h1').textContent, 'Page not found')
   goTo(w, '#/p/3')
+  assert.equal(
+    [...d.querySelectorAll('article a')].filter((a) => a.hash === '#/practice/one-minute').length,
+    1,
+    'section 3 links the one-minute practice once',
+  )
   const margin = [...d.querySelectorAll('details a')].map((a) => a.hash)
   assert.ok(margin.includes('#/practice/here') && margin.includes('#/practice/one-minute'))
+  goTo(w, '#/p/4')
   const last = [...d.querySelectorAll('article a')].find((a) => /one minute/.test(a.textContent))
   assert.equal(last.hash, '#/practice/one-minute')
   goTo(w, '#/all')
@@ -342,6 +348,13 @@ test('practices open by id or old number, and the short ones go one breath at a 
     assert.equal(shown().length, i)
   }
   assert.ok(next.hidden, 'no next breath after the seventh')
+  assert.equal(w.history.state.breaths, 7)
+  goTo(w, '#/p/32')
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.history.back()
+  })
+  assert.equal(shown().length, 7, 'Back returns to every breath shown')
   assert.match(d.querySelector('main').textContent, /AN 5\.57/)
   assert.ok(
     [...d.querySelectorAll('a')].some(
@@ -352,4 +365,33 @@ test('practices open by id or old number, and the short ones go one breath at a 
   ;[...d.querySelectorAll('button')].find((b) => b.textContent === 'Show all').click()
   assert.equal(shown().length, 5)
   assert.ok(d.querySelector('article svg path').getAttribute('d').length > 20, 'a plate is drawn')
+})
+
+test('the draw page warns when storage is blocked; the cover forgets cleared draws', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 5, at: '2026-12-15T09:00:00Z' }]))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  const link = d.querySelector('.recent a')
+  assert.match(link.textContent, /05/)
+  link.focus()
+  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 6, at: '2026-12-15T10:00:00Z' }]))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  assert.match(d.querySelector('.recent').textContent, /06/)
+  assert.ok(d.querySelector('.intro a'), 'the rest of the cover stays')
+  w.localStorage.clear()
+  w.dispatchEvent(new w.StorageEvent('storage', { key: null }))
+  assert.ok(d.querySelector('.recent').hidden)
+  const blocked = () => {
+    throw Error('blocked')
+  }
+  Object.defineProperty(w, 'localStorage', {
+    get: () => ({ getItem: blocked, setItem: blocked, removeItem: blocked }),
+  })
+  goTo(w, '#/draw')
+  d.querySelector('button.draw-go').click()
+  assert.match(d.querySelector('main').textContent, /Storage unavailable/)
+  assert.match(d.querySelector('.draw-result').textContent, /Section/)
 })

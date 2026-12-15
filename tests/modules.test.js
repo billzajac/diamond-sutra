@@ -7,11 +7,15 @@ import { readFileSync, readdirSync } from 'node:fs'
 const modules = readdirSync('app').filter((f) => f.endsWith('.js'))
 const source = Object.fromEntries(modules.map((f) => [f, readFileSync('app/' + f, 'utf8')]))
 const exported = (f) =>
-  [...source[f].matchAll(/^export (?:function|const|let) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1])
-const topLevel = (f) =>
-  [...source[f].matchAll(/^(?:export )?(?:function|const|let) ([A-Za-z_$][\w$]*)/gm)].map(
+  [...source[f].matchAll(/^export (?:async function|function|const|let) ([A-Za-z_$][\w$]*)/gm)].map(
     (m) => m[1],
   )
+const topLevel = (f) =>
+  [
+    ...source[f].matchAll(
+      /^(?:export )?(?:async function|function|const|let) ([A-Za-z_$][\w$]*)/gm,
+    ),
+  ].map((m) => m[1])
 
 test('every module imports what it uses from the others', () => {
   for (const f of modules) {
