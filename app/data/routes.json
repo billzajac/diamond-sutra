@@ -10,10 +10,10 @@
         "year": [384, 385],
         "approx": true,
         "certainty": "known",
-        "text": "An army takes Kucha and carries Kumārajīva away as a captive to Liangzhou.",
+        "text": "A Former Qin army under Lü Guang takes Kucha and carries Kumārajīva away as a captive to Liangzhou.",
         "source": {
-          "title": "Wikipedia · Kumārajīva",
-          "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+          "title": "Wikipedia · Lü Guang",
+          "url": "https://en.wikipedia.org/wiki/L%C3%BC_Guang"
         }
       },
       {
@@ -39,10 +39,10 @@
         "to": "cave-17",
         "year": [868],
         "certainty": "unknown",
-        "text": "Printed for Wang Jie in 868. Where it was printed, and how it came to Dunhuang, is not known.",
+        "text": "Printed for Wang Jie in 868. Its colophon names no place. Where it was printed, and how it came to Dunhuang, is not known.",
         "source": {
-          "title": "British Library · The Diamond Sutra",
-          "url": "https://www.bl.uk/collection-items/the-diamond-sutra"
+          "title": "Wikipedia · Diamond Sutra",
+          "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
         }
       },
       {
@@ -50,10 +50,10 @@
         "to": "london",
         "year": [1907, 1909],
         "certainty": "known",
-        "text": "Aurel Stein buys it with thousands of papers from Cave 17; they reach London.",
+        "text": "Aurel Stein buys it with thousands of manuscripts from Cave 17 in 1907. The collection reaches England in 1909.",
         "source": {
-          "title": "Wikipedia · Diamond Sutra",
-          "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+          "title": "British Museum · Handbook to the Collections of Sir Aurel Stein in the UK",
+          "url": "https://real.mtak.hu/169501/1/Wang__Stein_handbook_for_web.pdf"
         }
       }
     ]
@@ -68,7 +68,7 @@
         "to": "plum-village",
         "year": [1966, 1982],
         "certainty": "known",
-        "text": "He leaves Vietnam in 1966 to speak for peace and cannot return. In 1982 he and Sister Chân Không start Plum Village in France.",
+        "text": "He leaves Vietnam in 1966 to speak for peace, and the government of South Vietnam bars his return. In 1982 he and Chân Không start Plum Village in France.",
         "source": {
           "title": "Wikipedia · Thích Nhất Hạnh",
           "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"

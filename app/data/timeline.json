@@ -36,7 +36,7 @@
         "url": "https://en.wikipedia.org/wiki/Bimbisara"
       }
     ],
-    "id": "magadha"
+    "id": "bimbisara"
   },
   {
     "from": -500,
@@ -50,7 +50,7 @@
         "url": "https://en.wikipedia.org/wiki/Kosala"
       }
     ],
-    "id": "magadha"
+    "id": "kosala"
   },
   {
     "from": -480,
@@ -197,7 +197,7 @@
         "url": "https://en.wikipedia.org/wiki/Lokaksema_(Buddhist_monk)"
       }
     ],
-    "id": "mahayana"
+    "id": "lokakshema"
   },
   {
     "from": 366,
@@ -226,19 +226,21 @@
     "id": "gupta-empire"
   },
   {
-    "from": 383,
+    "from": 384,
+    "to": 385,
+    "approx": true,
     "region": "asia",
-    "text": "A Chinese army takes Kucha and carries Kumārajīva away as a captive.",
+    "text": "A Former Qin army under Lü Guang takes Kucha and carries Kumārajīva east to Liangzhou as a captive.",
     "id": "kucha",
     "chapter": 5,
     "sources": [
       {
-        "title": "Encyclopedia.com · Kumārajīva",
-        "url": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kumarajiva"
+        "title": "Wikipedia · Lü Guang",
+        "url": "https://en.wikipedia.org/wiki/L%C3%BC_Guang"
       },
       {
-        "title": "Wikipedia · Kucha",
-        "url": "https://en.wikipedia.org/wiki/Kucha"
+        "title": "Wikipedia · Kumārajīva",
+        "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
       }
     ]
   },
@@ -502,7 +504,8 @@
         "title": "Wikipedia · Great Anti-Buddhist Persecution",
         "url": "https://en.wikipedia.org/wiki/Great_Anti-Buddhist_Persecution"
       }
-    ]
+    ],
+    "id": "great-persecution"
   },
   {
     "from": 848,
