@@ -72,13 +72,21 @@ function editor(s) {
     status,
   )
 }
-function list(data, path) {
+// A practice has a stable id in its address; sections and chapters use their number.
+const hrefOf = (type, i) => type + '/' + (type === 'practice' ? books.practice[i - 1].id : i)
+// The 1-based place of a practice, from an id or an old number; 0 when there is none.
+function practiceAt(ref) {
+  if (/^[1-9]\d*$/.test(ref)) return books.practice[ref - 1] ? Number(ref) : 0
+  return books.practice.findIndex((p) => p.id === ref) + 1
+}
+function list(items, type) {
   const grid = el('div', 'list')
-  data.forEach((s, i) => {
-    const a = route(path + '/' + (i + 1), s.title)
-    a.prepend(el('span', 'number', numbered(i + 1)))
+  for (const s of items) {
+    const i = books[type].indexOf(s) + 1
+    const a = route(hrefOf(type, i), s.title)
+    if (!s.group) a.prepend(el('span', 'number', numbered(i)))
     grid.append(a)
-  })
+  }
   return grid
 }
 const books = globalThis.diamondBook || {}
@@ -141,10 +149,12 @@ function contents(type) {
   const blurb = {
     p: 'A conversation between the Buddha and Subhūti in thirty-two sections.',
     practice:
-      'Six invitations inspired by Thích Nhất Hạnh. Bow to the earth, sit with both feet on the floor, or rest a hand on your knee. Pause anywhere. Leave out anything you like.',
+      'Two short practices, and six bows inspired by Thích Nhất Hạnh. Bow to the earth, sit with both feet on the floor, or rest a hand on your knee. Pause anywhere. Leave out anything you like.',
     history:
       'From a bowl in Śrāvastī to a cave at Dunhuang. A book travels through the hands of people who hear it, argue with it and give it away.',
   }
+  const short = data.filter((s) => s.group === 'short')
+  const rest = data.filter((s) => s.group !== 'short')
   return [
     el(
       'section',
@@ -154,15 +164,18 @@ function contents(type) {
       ...text(blurb[type]),
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
-        : route(type + '/1', 'Begin  →', 'primary'),
+        : route(hrefOf(type, 1), 'Begin  →', 'primary'),
     ),
-    list(data, type),
+    ...(short.length
+      ? [heading('h2', 'Short practices'), list(short, type), heading('h2', 'Six bows')]
+      : []),
+    list(rest, type),
   ]
 }
 function reading(s, continuous = false) {
   const zh = el('div', 'chinese', ...text(s.zh))
   zh.lang = 'zh-Hant'
-  const practice = books.practice.findIndex((b) => b.n === s.n)
+  const practices = books.practice.filter((b) => b.n === s.n)
   const parallels = {
     3: 'The Sanskrit here uses saṃjñā for the notion of a living being. The same word can mean perception. I wonder when noticing you turns into deciding who you are.',
     10: 'The Sanskrit gives us cittam, heart or mind, and apratiṣṭhitam, without a resting place. I hear both halves in the Chinese. The heart can arise. It doesn’t have to move in.',
@@ -177,10 +190,6 @@ function reading(s, continuous = false) {
         ),
       ]
     : []
-  const related = route(
-    'practice/' + (practice + 1),
-    practice < 0 ? '' : books.practice[practice].title + '  →',
-  )
   return [
     ...text(s.en),
     details('Read the Chinese', zh, route('about', 'About the source  →')),
@@ -188,43 +197,87 @@ function reading(s, continuous = false) {
       'In the margin',
       ...text(s.note),
       ...parallel,
-      ...(practice < 0 ? [] : [label('Touching the earth'), related]),
+      ...(practices.length
+        ? [
+            label('Touching the earth'),
+            ...practices.map((b) =>
+              route(hrefOf('practice', books.practice.indexOf(b) + 1), b.title + '  →'),
+            ),
+          ]
+        : []),
     ),
-    continuous ? route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet') : editor(s),
+    ...(continuous
+      ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
+      : [editor(s), route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
   ]
+}
+// Steps shown one breath at a time, or all at once.
+function breaths(steps) {
+  const lines = steps.map((line, i) => Object.assign(el('li', '', line), { hidden: i > 0 }))
+  const list = el('ol', 'breaths', ...lines)
+  list.setAttribute('aria-live', 'polite')
+  list.tabIndex = -1
+  let shown = 1
+  const done = () => {
+    next.hidden = all.hidden = true
+    list.focus()
+  }
+  const next = button('Next breath', () => {
+    lines[shown++].hidden = false
+    if (shown === lines.length) done()
+  })
+  const all = button('Show all', () => {
+    for (const line of lines) line.hidden = false
+    shown = lines.length
+    done()
+  })
+  all.className = 'quiet'
+  return [list, el('div', 'actions', next, all)]
 }
 function page(type, n) {
   const data = books[type],
     s = data[n - 1]
+  const where = s.group === 'short' ? 'A short practice' : part(type) + ' ' + numbered(n)
   const body = el(
     'article',
     'page',
-    route(index(type), types[type] + '  /  ' + part(type) + ' ' + numbered(n), 'label'),
+    route(index(type), types[type] + '  /  ' + where, 'label'),
     heading('h1', s.title),
   )
   if (type === 'p') {
     storeSave('diamond:last', String(n))
     body.append(...reading(s))
   } else {
-    body.append(plate(type, n), ...text(s.body))
+    body.append(plate(type, n, s.plate), ...(s.body ? text(s.body) : []))
+    if (s.steps) body.append(...breaths(s.steps))
+    if (s.note) body.append(...text(s.note))
+    if (type === 'practice' && s.sources)
+      body.append(...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source')))
     if (type === 'history') {
       body.append(
         details('Sources', ...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
       )
-      if (n === 8) body.append(route('practice/6', 'Practice · Cleaning the mirror  →', 'source'))
+      if (n === 8)
+        body.append(route('practice/mirror', 'Practice · Cleaning the mirror  →', 'source'))
     } else
       body.append(
         route('p/' + s.n, 'Read section ' + s.n + ' · ' + books.p[s.n - 1].title + '  →', 'source'),
       )
   }
+  // Previous and Next stay inside a group: the short practices, or the numbered pages.
+  const siblings = data.filter((x) => x.group === s.group)
+  const at = siblings.indexOf(s)
+  const [before, after] = [siblings[at - 1], siblings[at + 1]].map((x) =>
+    x ? data.indexOf(x) + 1 : 0,
+  )
   body.append(
     named(
       el(
         'nav',
         'steps',
-        n > 1 ? route(type + '/' + (n - 1), '←  Previous') : route(index(type), '←  Contents'),
-        n < data.length
-          ? route(type + '/' + (n + 1), 'Next  →', 'primary')
+        before ? route(hrefOf(type, before), '←  Previous') : route(index(type), '←  Contents'),
+        after
+          ? route(hrefOf(type, after), 'Next  →', 'primary')
           : route(index(type), 'Contents  ↑', 'primary'),
       ),
       'Pages',
@@ -493,7 +546,11 @@ function render() {
   const group = Object.hasOwn(types, type)
   let nodes
   if (group && !id) nodes = contents(type)
-  else if (group && Number.isInteger(n) && books[type][n - 1]) nodes = page(type, n)
+  else if (
+    group &&
+    (type === 'practice' ? practiceAt(id) : Number.isInteger(n) && books[type][n - 1])
+  )
+    nodes = page(type, type === 'practice' ? practiceAt(id) : n)
   else if (Object.hasOwn(pages, type)) nodes = pages[type]()
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]

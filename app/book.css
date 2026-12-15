@@ -528,3 +528,28 @@ a.label {
 [hidden] {
   display: none !important;
 }
+.breaths {
+  padding-left: 1.4em;
+  margin: 1.5rem 0;
+}
+.breaths li {
+  margin-bottom: 1rem;
+  padding-left: 0.3em;
+}
+.breaths:focus {
+  outline: none;
+}
+button.quiet {
+  background: none;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page > .quiet:last-child {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 12px 0;
+}
+.breaths + .actions {
+  margin-bottom: 2rem;
+}

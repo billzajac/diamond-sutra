@@ -14,9 +14,10 @@ const drawings = {
   light:
     'M-34 33H34M-18 33V-3Q0 2 18-3V33M0-3V-12C-20-17 1-29 0-37C4-29 18-14 0-12M-32-19H-60M32-19H60M-28-27L-44-34M28-27L44-34',
 }
-export function plate(type, n) {
-  const motif = (
-    type === 'history'
+export function plate(type, n, name) {
+  const motif =
+    name ||
+    (type === 'history'
       ? [
           'scroll',
           'sound',
@@ -31,8 +32,7 @@ export function plate(type, n) {
           'mountain',
           'sun',
         ]
-      : ['tree', 'light', 'sun', 'bowl', 'sound', 'mirror']
-  )[n - 1]
+      : ['tree', 'light', 'sun', 'bowl', 'sound', 'mirror'])[n - 1]
   const ns = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(ns, 'svg')
   svg.setAttribute('viewBox', '-180 -45 360 90')

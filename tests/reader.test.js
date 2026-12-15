@@ -297,3 +297,59 @@ test('a second tap during the animation draws nothing more', async (t) => {
   assert.match(d.querySelector('.draw-result').textContent, /Section/)
   assert.ok(draw.hidden)
 })
+
+test('practices open by id or old number, and the short ones go one breath at a time', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/practice')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const h2s = [...d.querySelectorAll('main h2')].map((h) => h.textContent)
+  assert.deepEqual(h2s, ['Short practices', 'Six bows'])
+  const firstList = d.querySelector('main .list')
+  assert.deepEqual(
+    [...firstList.querySelectorAll('a')].map((a) => a.hash),
+    ['#/practice/one-minute', '#/practice/remembrances'],
+  )
+  assert.doesNotMatch(d.querySelector('main').textContent, /Six invitations/)
+  for (const hash of ['#/practice/6', '#/practice/mirror']) {
+    goTo(w, hash)
+    assert.equal(d.querySelector('h1').textContent, 'Cleaning the mirror')
+  }
+  goTo(w, '#/history/8')
+  assert.ok([...d.querySelectorAll('a')].some((a) => a.hash === '#/practice/mirror'))
+  goTo(w, '#/practice/nothing')
+  assert.equal(d.querySelector('h1').textContent, 'Page not found')
+  goTo(w, '#/p/3')
+  const margin = [...d.querySelectorAll('details a')].map((a) => a.hash)
+  assert.ok(margin.includes('#/practice/here') && margin.includes('#/practice/one-minute'))
+  const last = [...d.querySelectorAll('article a')].find((a) => /one minute/.test(a.textContent))
+  assert.equal(last.hash, '#/practice/one-minute')
+  goTo(w, '#/all')
+  assert.equal(
+    [...d.querySelectorAll('main a')].filter((a) =>
+      a.textContent.startsWith('Touch the earth · one minute'),
+    ).length,
+    0,
+    'not repeated 32 times in the continuous reading',
+  )
+  goTo(w, '#/practice/remembrances')
+  const shown = () => [...d.querySelectorAll('.breaths li')].filter((li) => !li.hidden)
+  assert.equal(shown().length, 1)
+  assert.match(shown()[0].textContent, /growing old/)
+  const next = [...d.querySelectorAll('button')].find((b) => b.textContent === 'Next breath')
+  for (let i = 2; i <= 7; i++) {
+    next.click()
+    assert.equal(shown().length, i)
+  }
+  assert.ok(next.hidden, 'no next breath after the seventh')
+  assert.match(d.querySelector('main').textContent, /AN 5\.57/)
+  assert.ok(
+    [...d.querySelectorAll('a')].some(
+      (a) => a.href === 'https://www.dhammatalks.org/suttas/AN/AN5_57.html',
+    ),
+  )
+  goTo(w, '#/practice/one-minute')
+  ;[...d.querySelectorAll('button')].find((b) => b.textContent === 'Show all').click()
+  assert.equal(shown().length, 5)
+  assert.ok(d.querySelector('article svg path').getAttribute('d').length > 20, 'a plate is drawn')
+})
