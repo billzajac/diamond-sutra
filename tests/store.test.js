@@ -1,97 +1,92 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-// A fresh copy of the module for each case, over the storage this case gives it.
+// A fresh copy of the module for each case, over the storage this case gives it (or a getter that throws).
 let copy = 0
-async function fresh(storage) {
-  globalThis.localStorage = storage
+async function fresh(local) {
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get: typeof local === 'function' ? local : () => local,
+  })
   return import('../app/store.js?copy=' + copy++)
 }
-const memory = () => {
+const memory = (hooks = {}) => {
   const m = new Map()
   return {
+    m,
     getItem: (k) => (m.has(k) ? m.get(k) : null),
-    setItem: (k, v) => m.set(k, String(v)),
+    setItem: (k, v) => (hooks.setItem ? hooks.setItem(k, v, m) : m.set(k, String(v))),
     removeItem: (k) => m.delete(k),
+    get length() {
+      return m.size
+    },
+    key: (i) => [...m.keys()][i] ?? null,
   }
 }
 
-test('draws are kept oldest first, capped at 1,000, and cleared', async () => {
-  const s = await fresh(memory())
-  s.addDraw(5, '2026-12-15T10:00:00Z')
-  assert.deepEqual(s.readDraws(), [{ n: 5, at: '2026-12-15T10:00:00Z' }])
-  for (let i = 0; i < 1004; i++) s.addDraw((i % 32) + 1, 'T' + i)
-  const draws = s.readDraws()
-  assert.equal(draws.length, 1000)
-  assert.equal(draws[0].at, 'T4')
-  assert.equal(draws.at(-1).at, 'T1003')
-  s.clearDraws()
-  assert.deepEqual(s.readDraws(), [])
-  assert.equal(s.reflectionKey(3), 'diamond:reflection:3')
+test('readable storage passes through', async () => {
+  const local = memory()
+  const s = await fresh(local)
+  s.storage.setItem('a', 1)
+  assert.equal(local.m.get('a'), '1')
+  assert.equal(s.storage.getItem('a'), '1')
+  assert.equal(s.storage.length, 1)
+  assert.equal(s.storage.key(0), 'a')
+  s.storage.removeItem('a')
+  assert.equal(local.m.size, 0)
+  assert.equal(s.storageBlocked(), false)
 })
 
-test('a broken value reads as no draws', async () => {
-  const storage = memory()
-  storage.setItem('diamond:draws', 'not json')
-  const s = await fresh(storage)
-  assert.deepEqual(s.readDraws(), [])
-})
-
-test('blocked storage keeps draws in memory and says so', async () => {
-  const s = await fresh({
-    getItem() {
-      throw Error('blocked')
-    },
-    setItem() {
-      throw Error('blocked')
-    },
-    removeItem() {
-      throw Error('blocked')
-    },
+test('blocked storage keeps every key in memory, for the whole visit, and says so', async () => {
+  const s = await fresh(() => {
+    throw Error('blocked')
   })
-  s.addDraw(7, 'now')
-  assert.deepEqual(s.readDraws(), [{ n: 7, at: 'now' }])
   assert.equal(s.storageBlocked(), true)
+  s.storage.setItem('diamond.draft.3', 'words')
+  assert.equal(s.storage.getItem('diamond.draft.3'), 'words')
+  assert.deepEqual([s.storage.length, s.storage.key(0)], [1, 'diamond.draft.3'])
+  assert.equal(s.storeSave('diamond:last', '4'), true)
+  assert.equal(s.storeRead('diamond:last'), '4')
   assert.match(s.STORAGE_WARNING, /unavailable/)
 })
 
-test('only whole draws of sections 1 to 32 are read', async () => {
-  for (const value of ['{}', 'null', '5']) {
-    const storage = memory()
-    storage.setItem('diamond:draws', value)
-    assert.deepEqual((await fresh(storage)).readDraws(), [], value)
+test('a full storage refuses a write: it throws, nothing is kept in memory, and memory mode does not start', async () => {
+  const local = memory({
+    setItem: () => {
+      throw Object.assign(Error('full'), { name: 'QuotaExceededError' })
+    },
+  })
+  const s = await fresh(local)
+  assert.throws(() => s.storage.setItem('k', 'v'), /full/)
+  assert.equal(s.storage.getItem('k'), null)
+  assert.equal(s.storeSave('diamond:last', '4'), false)
+  assert.equal(s.storageBlocked(), false)
+  const toast = { firstChild: null, append: (t) => (toast.text = t.textContent), hidden: true }
+  globalThis.document = { getElementById: () => toast, createTextNode: (textContent) => ({ textContent }) }
+  try {
+    const r = s.state.change((j) => {
+      j.lastExportAt = '2026-12-15T09:00:00.000Z'
+    })
+    assert.equal(await r, false, 'the journal save reports the failure')
+    assert.match(toast.text, /Could not save: QuotaExceededError: full\. Export your journal now\./)
+  } finally {
+    delete globalThis.document
   }
-  const storage = memory()
-  storage.setItem(
-    'diamond:draws',
-    JSON.stringify([
-      null,
-      { n: 99, at: 'a' },
-      { n: 2.5, at: 'b' },
-      { n: 0, at: 'c' },
-      { n: 4 },
-      { n: 32, at: 'd' },
-    ]),
-  )
-  assert.deepEqual((await fresh(storage)).readDraws(), [{ n: 32, at: 'd' }])
 })
 
-test('an unsaved draw warns, and another tab clearing the store wins over it', async () => {
-  const storage = memory()
-  let full = true
-  const setItem = storage.setItem
-  storage.setItem = (k, v) => {
-    if (full && k === 'diamond:draws') throw Error('quota')
-    setItem(k, v)
+test('sync is offered on https and on http://localhost only, while storage is readable', async () => {
+  const s = await fresh(memory())
+  const at = (href) => {
+    globalThis.location = new URL(href)
+    return s.syncOffered()
   }
-  const s = await fresh(storage)
-  s.addDraw(9, 'a')
-  s.storeSave('diamond:last', '9')
-  assert.equal(s.storageBlocked(), true, 'still warns: the draw lives only in memory')
-  storage.removeItem('diamond:draws')
-  s.forgetUnsaved(null)
-  full = false
-  s.addDraw(3, 'b')
-  assert.deepEqual(s.readDraws(), [{ n: 3, at: 'b' }], 'the cleared draw does not come back')
-  assert.equal(s.storageBlocked(), false)
+  try {
+    assert.equal(at('https://diamond.windupworkshop.com/'), true)
+    assert.equal(at('http://localhost:5183/'), true)
+    assert.equal(at('file:///Users/me/The%20Diamond%20Sutra.html'), false)
+    assert.equal(at('file://localhost/Users/me/The%20Diamond%20Sutra.html'), false)
+    assert.equal(at('http://example.com/'), false)
+  } finally {
+    delete globalThis.location
+  }
 })

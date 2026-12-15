@@ -1,61 +1,266 @@
-// The reader's storage: localStorage when the browser allows it, memory when it does not.
-// The portable copy joins every module into one script, so each top-level name here is unique.
-const storeFallback = new Map()
-// True once a read or a write of localStorage has failed, until a save works again.
-let storeBlocked = false
+// The reader's storage, the journal in memory, and the optional passkey sync (the core in js/core, from
+// book-of-changes). Nothing here reads window or the DOM at import time: tests import it in Node.
+import { journalStore } from './identity.js'
+import { upgradeOld, removeCoveredOld, isOldKey } from './upgrade.js'
+import { makeSyncer, makeSetJournal, makeSave, SYNC_EVENT } from './js/core/sync.js'
+import { makeSyncUi } from './js/core/sync-ui.js'
+import { gateDrafts, afterWipeDrafts } from './js/core/drafts.js'
+import { toast } from './js/core/ui.js'
+
 export const STORAGE_WARNING =
   'Storage unavailable. Changes are temporary. Copy your words before closing this page.'
-// True while a read has failed, or while any entry lives only in memory: the reader is told so.
-export function storageBlocked() {
-  return storeBlocked || storeFallback.size > 0
-}
-// Drops the memory copy of a key (all keys for null) after another tab changed it.
-export function forgetUnsaved(k) {
-  if (k === null) storeFallback.clear()
-  else storeFallback.delete(k)
-}
-export function reflectionKey(n) {
-  return 'diamond:reflection:' + n
-}
-export function storeRead(k) {
-  if (storeFallback.has(k)) return storeFallback.get(k)
+
+// Memory mode: once this browser refuses to read localStorage (blocked, a private window), every key lives in
+// memory for the rest of the visit, and sync is off. A write that a readable storage refuses (it is full) is not
+// kept in memory: it throws to the caller, so the core says "Could not save", and its checks before a delete or a
+// removal read what storage really holds.
+let memoryMode = false
+const memory = new Map()
+const local = () => globalThis.localStorage
+const readable = () => {
+  if (memoryMode) return null
   try {
-    return localStorage.getItem(k) || ''
+    const ls = local()
+    ls.getItem('diamond:last')
+    return ls
   } catch {
-    storeBlocked = true
+    memoryMode = true
+    return null
+  }
+}
+readable()
+
+/** True while the journal lives in memory only: the reader is told so, and sync is off. */
+export const storageBlocked = () => memoryMode
+
+/** One Storage-shaped object for every core call (the core's own default reads localStorage outside a try). */
+export const storage = {
+  getItem(k) {
+    const ls = readable()
+    if (ls) {
+      try {
+        return ls.getItem(k)
+      } catch {
+        memoryMode = true
+      }
+    }
+    return memory.has(k) ? memory.get(k) : null
+  },
+  setItem(k, v) {
+    const ls = readable()
+    if (ls) return ls.setItem(k, String(v)) // a full storage throws here, to the caller
+    memory.set(k, String(v))
+  },
+  removeItem(k) {
+    const ls = readable()
+    if (ls) return ls.removeItem(k)
+    memory.delete(k)
+  },
+  get length() {
+    const ls = readable()
+    return ls ? ls.length : memory.size
+  },
+  key(i) {
+    const ls = readable()
+    return ls ? ls.key(i) : ([...memory.keys()][i] ?? null)
+  },
+}
+
+/** A plain value (the reading place): '' when there is none. */
+export function storeRead(k) {
+  try {
+    return storage.getItem(k) || ''
+  } catch {
     return ''
   }
 }
+/** False when storage refused it; nothing is kept in memory then. */
 export function storeSave(k, v) {
   try {
-    if (v) localStorage.setItem(k, v)
-    else localStorage.removeItem(k)
-    storeFallback.delete(k)
-    storeBlocked = false
+    if (v) storage.setItem(k, v)
+    else storage.removeItem(k)
     return true
   } catch {
-    storeBlocked = true
-    storeFallback.set(k, v)
     return false
   }
 }
-// The history of draws: [{ n, at }], oldest first, the last 1,000.
-const DRAWS_KEY = 'diamond:draws'
-const DRAWS_KEPT = 1000
-export function readDraws() {
-  try {
-    const draws = JSON.parse(storeRead(DRAWS_KEY) || '[]')
-    if (!Array.isArray(draws)) return []
-    return draws
-      .filter((d) => Number.isInteger(d?.n) && d.n >= 1 && d.n <= 32 && typeof d.at === 'string')
-      .slice(-DRAWS_KEPT)
-  } catch {
-    return []
+
+/** Sync is offered on the site (https, or http on localhost for `npm run serve`), while storage is readable. */
+export function syncOffered() {
+  const l = globalThis.location
+  const site = l?.protocol === 'https:' || (l?.protocol === 'http:' && l?.hostname === 'localhost')
+  return !!site && !storageBlocked()
+}
+
+const couldNotSave = (error) =>
+  toast('Could not save: ' + error + '. Export your journal now.', { warn: true, ms: 8000 })
+const news = (detail) => globalThis.dispatchEvent?.(new CustomEvent(SYNC_EVENT, { detail }))
+
+/**
+ * The journal in memory. change(mutate, stamp) changes it and saves (core makeSave); it resolves false when
+ * nothing was saved. An editor passes the syncer.stamp() of the time it opened: a save under another account is
+ * refused. A mutate function must not return a value by mistake: a value that is not false or null replaces the
+ * journal, so write `(j) => { journalStore.addEntry(j, …) }`.
+ */
+export const state = {
+  journal: journalStore.load(storage),
+  change: (mutate, stamp) => saver.change(mutate, stamp),
+}
+
+// "Remove it from this browser" saves an empty journal ({ replace: true }) and then calls wipe(): the old keys
+// whose items were in the journal held just before go too. Text in an old key that no journal holds stays.
+const setStored = makeSetJournal({ journal: journalStore, state, storage, onFail: couldNotSave })
+let heldBefore = null
+function setJournal(j, o = {}) {
+  if (o.replace) heldBefore = journalStore.merge(state.journal, journalStore.load(storage))
+  return setStored(j, o)
+}
+
+export const syncer = makeSyncer({
+  app: 'diamond',
+  journal: journalStore,
+  fetch: (...a) => globalThis.fetch(...a),
+  storage,
+  getJournal: () => state.journal,
+  setJournal,
+  reload: () => {
+    state.journal = journalStore.load(storage)
+  },
+  snapshot: (j) => journalStore.snapshot(j, storage),
+  wipe: () => {
+    journalStore.wipeLocal(storage)
+    removeCoveredOld(storage, heldBefore ?? journalStore.empty())
+    heldBefore = null
+  },
+  locks: globalThis.navigator?.locks ?? null,
+  onChange: (detail) => {
+    if (detail.expired)
+      toast('Signed out of sync. Sign in again on the Journal page.', { warn: true, ms: 6000 })
+    if (detail.wiped) afterWipe({ here: true })
+    news(detail)
+  },
+  onDefer: () =>
+    toast(
+      'Another tab is removing the journal from this browser. This will be saved when it is done.',
+      { warn: true, ms: 8000 },
+    ),
+  onRefused: () =>
+    toast('Not saved: another account is signed in here now. Copy your text if you need it.', {
+      warn: true,
+      ms: 12000,
+    }),
+  onPending: (waiting) => {
+    if (waiting) addEventListener('beforeunload', holdUnload)
+    else removeEventListener('beforeunload', holdUnload)
+  },
+})
+const saver = makeSave({
+  journal: journalStore,
+  state,
+  storage,
+  gate: (write, stamp) => syncer.guardWrite(write, stamp),
+  onFail: couldNotSave,
+  onSaved: () => {
+    if (syncOffered()) syncer.syncNow()
+  },
+})
+gateDrafts(
+  (write) => syncer.guardWrite(write),
+  () => syncer.generation(),
+)
+export const syncUi = makeSyncUi({
+  syncer,
+  journal: journalStore,
+  drawWords: ['draw', 'draws'],
+  storage,
+})
+
+function holdUnload(e) {
+  e.preventDefault()
+  e.returnValue = ''
+}
+
+/** "Remove it from this browser", in this tab or another: open editors with text keep it; else the page is drawn again. */
+function afterWipe({ here = false } = {}) {
+  if (afterWipeDrafts()) {
+    if (!here)
+      toast(
+        'The journal was removed from this browser in another tab. Your unsaved text is still here; Save keeps it.',
+        { warn: true, ms: 10000 },
+      )
+    return
   }
+  dispatchEvent(new HashChangeEvent('hashchange'))
 }
-export function addDraw(n, at = new Date().toISOString()) {
-  storeSave(DRAWS_KEY, JSON.stringify([...readDraws(), { n, at }].slice(-DRAWS_KEPT)))
+
+/**
+ * Move old reflections and draws into the journal (app/upgrade.js), through the syncer's write gate (it waits
+ * while another tab removes the journal). With `told`, pages hear of new items, and a sync starts.
+ */
+export function upgradeNow({ told = false } = {}) {
+  return syncer
+    .guardWrite(() => {
+      const r = upgradeOld({ journal: journalStore, storage })
+      if (r.added) state.journal = journalStore.merge(state.journal, journalStore.load(storage))
+      return r
+    })
+    .then((r) => {
+      if (r?.added && told) {
+        news({ changed: true })
+        if (syncOffered()) syncer.syncNow()
+      }
+      return r
+    })
 }
-export function clearDraws() {
-  storeSave(DRAWS_KEY, '')
+
+const UPGRADE_WAIT = 2000 // ms after an old tab's last write
+
+/**
+ * Once, before the first page: the journal follows other tabs, the upgrade runs, and (where sync is offered)
+ * sync starts. A session check runs only when this browser holds a sync record or a pending sign-out: a browser
+ * with no sign of sync asks the server nothing.
+ */
+export function startJournal() {
+  // First of all storage listeners: pages read state.journal after it is current.
+  addEventListener('storage', (e) => {
+    if (e.key === journalStore.KEY || e.key === null) syncer.reloadJournal()
+  })
+  const first = upgradeNow()
+  // An old tab (opened before this version) still writes the old keys, on each keystroke. Wait until it pauses,
+  // and run only while this tab is in view: removing a key empties the old tab's box, so do not do it while the
+  // reader types there.
+  let timer
+  let waiting = false
+  const run = () => {
+    if (document.visibilityState !== 'visible') {
+      waiting = true
+      return
+    }
+    upgradeNow({ told: true })
+  }
+  const later = () => {
+    clearTimeout(timer)
+    timer = setTimeout(run, UPGRADE_WAIT)
+  }
+  addEventListener('storage', (e) => {
+    if (isOldKey(e.key)) later()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (waiting && document.visibilityState === 'visible') {
+      waiting = false
+      later()
+    }
+  })
+  syncer.onWipedElsewhere(() => afterWipe())
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) syncer.revive()
+  })
+  if (!syncOffered()) return first
+  document.addEventListener('visibilitychange', () =>
+    syncer.syncNow({ keepalive: document.visibilityState === 'hidden' }),
+  )
+  addEventListener('online', () => syncer.syncNow())
+  return first.then(() => {
+    if (syncer.record() || storage.getItem(syncer.keys.PENDING_LOGOUT)) return syncer.check()
+  })
 }

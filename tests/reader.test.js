@@ -3,10 +3,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { portable } from '../scripts/portable.mjs'
-test('read, navigate, return and write with and without storage', async (t) => {
-  const dom = new JSDOM(portable(), {
-    url: 'https://diamond.windupworkshop.com/',
+
+const SITE = 'https://diamond.windupworkshop.com/'
+const KEY = 'diamond.journal.v1'
+const html = portable()
+// A book in jsdom at url, with stubs a browser would have. setup(w) runs before the scripts.
+function openBook(url, setup = () => {}, options = {}) {
+  return new JSDOM(html, {
+    url,
     runScripts: 'dangerously',
+    ...options,
     beforeParse(w) {
       w.scrollTo = (_, y) => {
         w.scrollY = y
@@ -14,116 +20,157 @@ test('read, navigate, return and write with and without storage', async (t) => {
       w.HTMLElement.prototype.scrollIntoView = () => {}
       w.HTMLCanvasElement.prototype.getContext = () =>
         new Proxy(
-          {
-            createLinearGradient() {
-              return { addColorStop() {} }
-            },
-          },
+          { createLinearGradient: () => ({ addColorStop() {} }) },
           { get: (o, k) => o[k] || (() => {}) },
         )
+      setup(w)
     },
   })
+}
+const goTo = (w, hash) => {
+  w.history.pushState(null, '', hash)
+  w.dispatchEvent(new w.Event('hashchange'))
+}
+const back = (w) =>
+  new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.history.back()
+  })
+const tick = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms))
+// Waits for a condition (Back and its render are asynchronous), up to two seconds.
+const until = async (check) => {
+  for (let i = 0; i < 200 && !check(); i++) await new Promise((resolve) => setTimeout(resolve, 10))
+}
+const button = (root, text) => [...root.querySelectorAll('button')].find((b) => b.textContent === text)
+const journalOf = (w) => JSON.parse(w.localStorage.getItem(KEY))
+const type = (w, box, text) => {
+  box.value = text
+  box.dispatchEvent(new w.Event('input'))
+}
+// A Storage-shaped object in memory (a file: page has no localStorage in jsdom).
+function memoryStorage() {
+  const m = new Map()
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    get length() {
+      return m.size
+    },
+    key: (i) => [...m.keys()][i] ?? null,
+  }
+}
+// fetch calls, as "METHOD path"; every answer is { account: null }.
+function recordFetch(w, calls, before = () => {}) {
+  w.fetch = async (path, o = {}) => {
+    before(path)
+    calls.push((o.method || 'GET') + ' ' + path)
+    return { ok: true, status: 200, json: async () => ({ account: null }) }
+  }
+}
+
+test('read, navigate, write, save and return, with and without storage', async (t) => {
+  const dom = openBook(SITE)
   t.after(() => dom.window.close())
   const w = dom.window,
-    d = w.document,
-    go = (hash) => {
-      w.history.pushState(null, '', hash)
-      w.dispatchEvent(new w.Event('hashchange'))
-    }
+    d = w.document
   assert.equal(d.querySelectorAll('.list a').length, 32)
-  for (const [type, count] of [
+  for (const [kind, count] of [
     ['p', 32],
     ['history', 12],
     ['practice', 6],
   ])
     for (let i = 1; i <= count; i++) {
-      go('#/' + type + '/' + i)
+      goTo(w, '#/' + kind + '/' + i)
       assert.ok(d.querySelector('article h1'))
       assert.ok(d.querySelectorAll('article p').length >= 1)
       assert.equal(d.querySelectorAll('nav.steps').length, 1)
-      if (type === 'p') {
+      if (kind === 'p') {
         assert.ok(d.querySelector('.chinese').textContent)
-        assert.ok(d.querySelector('article > details + nav.steps + .reflection'))
+        assert.ok(d.querySelector('article > details + nav.steps + .reflection'), 'the box is in the article')
         const [previous, next] = d.querySelectorAll('nav.steps a')
         assert.equal(previous.hash, i === 1 ? '#/contents' : '#/p/' + (i - 1))
         assert.equal(next.hash, i === count ? '#/contents' : '#/p/' + (i + 1))
       }
     }
-  go('#/p/3')
-  const note = d.querySelector('textarea')
-  note.value = '<b>hello</b>'
-  note.dispatchEvent(new w.Event('input'))
-  go('#/journal')
-  assert.equal(d.querySelector('.entry').textContent, note.value)
+  goTo(w, '#/p/3')
+  const note = d.querySelector('.reflection textarea')
+  type(w, note, '<b>hello</b>')
+  assert.equal(w.localStorage.getItem('diamond.draft.3'), '<b>hello</b>', 'a draft, kept in this browser')
+  assert.equal(w.localStorage.getItem(KEY), null, 'not in the journal before Save')
+  assert.match(d.querySelector('.reflection small').textContent, /Draft kept in this browser/)
+  button(d.querySelector('.reflection'), 'Save').click()
+  await tick()
+  assert.equal(note.value, '')
+  assert.equal(w.localStorage.getItem('diamond.draft.3'), null, 'the draft goes after Save')
+  assert.deepEqual(
+    journalOf(w).entries.map((e) => [e.unit, e.text]),
+    [[3, '<b>hello</b>']],
+  )
+  assert.equal(d.querySelector('.reflection .entry').textContent, '<b>hello</b>')
+  assert.match(d.querySelector('.reflection small').textContent, /Saved to your journal/)
+  goTo(w, '#/journal')
+  assert.equal(d.querySelector('.entry').textContent, '<b>hello</b>')
   assert.equal(d.querySelector('b'), null)
-  go('#/all')
+  assert.match(d.querySelector('.entry-link').textContent, /03 · Every last one of us/)
+  goTo(w, '#/all')
   assert.equal(d.querySelectorAll('.chapter').length, 32)
   assert.equal(d.querySelector('nav.steps'), null)
-  go('#/p/3')
-  assert.equal(d.querySelector('textarea').value, note.value)
+  assert.equal(d.querySelector('textarea'), null, 'no boxes in the continuous reading')
+  goTo(w, '#/p/3')
   assert.equal(d.title, '03 · Every last one of us · The Diamond Sutra')
-  w.localStorage.setItem('diamond:reflection:3', 'from another tab')
-  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:reflection:3' }))
-  assert.equal(d.querySelector('textarea').value, 'from another tab')
   Object.defineProperty(w, 'localStorage', {
     get() {
       throw Error('blocked')
     },
   })
-  go('#/p/1')
-  assert.match(d.querySelector('small').textContent, /unavailable/, 'told before typing')
-  d.querySelector('textarea').value = 'keep'
-  d.querySelector('textarea').dispatchEvent(new w.Event('input'))
-  assert.match(d.querySelector('small').textContent, /unavailable/)
-  go('#/journal')
-  assert.equal(d.querySelector('.entry').textContent, 'keep')
-  go('#/p/99')
-  assert.equal(d.querySelector('h1').textContent, 'Page not found')
-  assert.match(d.querySelector('body').textContent, /Page not found/)
-  go('#/p/1')
-  assert.match(d.querySelector('small').textContent, /unavailable/)
-  go('#/journal')
+  goTo(w, '#/p/1')
+  assert.match(d.querySelector('.reflection small').textContent, /unavailable/, 'told before typing')
+  type(w, d.querySelector('.reflection textarea'), 'keep')
+  button(d.querySelector('.reflection'), 'Save').click()
+  await tick()
+  assert.match(d.querySelector('.reflection small').textContent, /unavailable/)
+  goTo(w, '#/journal')
+  assert.deepEqual(
+    [...d.querySelectorAll('.entry')].map((e) => e.textContent),
+    ['keep', '<b>hello</b>'],
+    'newest first, from memory',
+  )
   assert.match(d.querySelector('main').textContent, /unavailable/)
-  go('#/p/7/note')
+  assert.match(d.querySelector('main').textContent, /Sync is off while this browser’s storage is unavailable/)
+  assert.ok(button(d, 'Export') && button(d, 'Import'))
+  goTo(w, '#/p/99')
+  assert.equal(d.querySelector('h1').textContent, 'Page not found')
+  goTo(w, '#/p/7/note')
   assert.ok(d.querySelectorAll('details')[1].open)
-  go('#/p/7/question')
+  goTo(w, '#/p/7/question')
   assert.equal(d.activeElement.className, 'reflection')
-  const box = d.querySelector('textarea')
+  const box = d.querySelector('.reflection textarea')
   assert.equal(box.closest('label'), null, 'the question is not a <label>, so it can hold links')
   const question = d.getElementById(box.getAttribute('aria-labelledby'))
   assert.equal(
     question.textContent,
     JSON.parse(readFileSync('app/data/sections.json', 'utf8'))[6].question,
   )
-  go('#/all')
-  d.querySelector('details').open = true
+  goTo(w, '#/all')
+  const sections = d.querySelectorAll('details')
+  sections[2].open = true // the second section's Chinese: the summaries repeat, so the place counts
   w.scrollTo(0, 1234)
   w.dispatchEvent(new w.Event('scroll'))
-  go('#/p/2')
-  await new Promise((resolve) => {
-    w.addEventListener('hashchange', resolve, { once: true })
-    w.history.back()
-  })
-  assert.ok(d.querySelector('details').open)
+  goTo(w, '#/p/2')
+  await back(w)
+  assert.deepEqual(
+    [...d.querySelectorAll('details')].slice(0, 4).map((x) => x.open),
+    [false, false, true, false],
+  )
   assert.equal(w.scrollY, 1234)
 })
-test('a reload or a discarded tab returns to the same place', async (t) => {
-  const open = (state) =>
-    new JSDOM(portable(), {
-      url: 'https://diamond.windupworkshop.com/#/p/2',
-      runScripts: 'dangerously',
-      beforeParse(w) {
-        w.scrollTo = (_, y) => {
-          w.scrollY = y
-        }
-        w.HTMLElement.prototype.scrollIntoView = () => {}
-        w.HTMLCanvasElement.prototype.getContext = () =>
-          new Proxy(
-            { createLinearGradient: () => ({ addColorStop() {} }) },
-            { get: (o, k) => o[k] || (() => {}) },
-          )
-        if (state) w.history.replaceState(state, '')
-      },
+
+test('a reload or a discarded tab returns to the same place, also from a place saved as a list', async (t) => {
+  const open = (state, place) =>
+    openBook(SITE + '#/p/2', (w) => {
+      if (state) w.history.replaceState(state, '')
+      if (place) w.sessionStorage.setItem('diamond:place:' + state.visit, JSON.stringify(place))
     })
   const first = open()
   t.after(() => first.window.close())
@@ -133,175 +180,413 @@ test('a reload or a discarded tab returns to the same place', async (t) => {
   w.document.querySelector('main').dispatchEvent(new w.Event('toggle'))
   w.scrollTo(0, 640)
   w.dispatchEvent(new w.Event('scroll'))
-  w.document
-    .querySelector('nav.steps a')
-    .dispatchEvent(new w.MouseEvent('click', { bubbles: true }))
+  w.document.querySelector('nav.steps a').dispatchEvent(new w.MouseEvent('click', { bubbles: true }))
   const saved = w.history.state
   assert.equal(saved.y, 640)
-  assert.equal(saved.open[0], true)
+  assert.equal(saved.open['0'], true)
   const again = open(saved)
   t.after(() => again.window.close())
   assert.equal(again.window.scrollY, 640)
   assert.ok(again.window.document.querySelector('details').open)
+  // The version before kept the open state as a list, by place.
+  const older = open({ visit: 'old' }, { y: 300, open: [false, true] })
+  t.after(() => older.window.close())
+  assert.equal(older.window.scrollY, 300)
+  assert.deepEqual(
+    [...older.window.document.querySelectorAll('details')].map((x) => x.open),
+    [false, true],
+  )
 })
-test('a save that waits keeps its own visit after a navigation, and a focused editor takes newer text', async (t) => {
-  const open = (state, place) =>
-    new JSDOM(portable(), {
-      url: 'https://diamond.windupworkshop.com/#/p/2',
-      runScripts: 'dangerously',
-      beforeParse(w) {
-        w.scrollTo = (_, y) => {
-          w.scrollY = y
-        }
-        w.HTMLElement.prototype.scrollIntoView = () => {}
-        w.HTMLCanvasElement.prototype.getContext = () => null
-        if (state) w.history.replaceState(state, '')
-        if (place) w.sessionStorage.setItem('diamond:place:' + state.visit, JSON.stringify(place))
-      },
-    })
-  const first = open()
-  t.after(() => first.window.close())
-  const w = first.window
+
+test('a place save that waits keeps its own visit; a save in another tab shows without touching the box', async (t) => {
+  const dom = openBook(SITE + '#/p/2')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
   const token = w.history.state.visit
   w.scrollTo(0, 640)
   w.dispatchEvent(new w.Event('scroll'))
-  // No click: the reader leaves before the 300 ms save runs.
-  w.history.pushState(null, '', '#/p/3')
-  w.dispatchEvent(new w.Event('hashchange'))
+  goTo(w, '#/p/3') // no click: the reader leaves before the 300 ms save runs
   assert.equal(JSON.parse(w.sessionStorage.getItem('diamond:place:' + token)).y, 640)
-  const note = w.document.querySelector('textarea')
+  const note = d.querySelector('.reflection textarea')
   note.focus()
-  note.value = 'mine'
-  note.dispatchEvent(new w.Event('input'))
-  w.localStorage.setItem('diamond:reflection:3', 'from the other window')
-  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:reflection:3' }))
-  assert.equal(note.value, 'from the other window')
-  // A discarded tab: history.state has only the token; the place comes from sessionStorage.
-  const again = open({ visit: token }, { y: 640, open: [] })
-  t.after(() => again.window.close())
-  assert.equal(again.window.scrollY, 640)
+  type(w, note, 'mine')
+  // Another tab saves an entry for this section.
+  const other = { version: 1, app: 'diamond', lastExportAt: null, entries: [{ id: 'x1', unit: 3, text: 'from the other tab', createdAt: '2026-12-15T09:00:00.000Z', updatedAt: '2026-12-15T09:00:00.000Z' }], draws: [], tombstones: [] }
+  w.localStorage.setItem(KEY, JSON.stringify(other))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: KEY }))
+  assert.equal(d.querySelector('.reflection .entry').textContent, 'from the other tab')
+  assert.equal(note.value, 'mine')
+  assert.equal(d.activeElement, note)
 })
 
-// A book in jsdom at url, with stubs a browser would have. setup(w) runs before the scripts.
-function openBook(url, setup = () => {}) {
-  return new JSDOM(portable(), {
-    url,
-    runScripts: 'dangerously',
-    beforeParse(w) {
-      w.scrollTo = (_, y) => {
-        w.scrollY = y
-      }
-      w.HTMLElement.prototype.scrollIntoView = () => {}
-      w.HTMLCanvasElement.prototype.getContext = () => null
-      setup(w)
-    },
-  })
-}
-// Waits for a condition (Back and its render are asynchronous), up to two seconds.
-const until = async (check) => {
-  for (let i = 0; i < 200 && !check(); i++) await new Promise((resolve) => setTimeout(resolve, 10))
-}
-const goTo = (w, hash) => {
-  w.history.pushState(null, '', hash)
-  w.dispatchEvent(new w.Event('hashchange'))
-}
+test('a draft comes back after a reload; leaving the page keeps it', async (t) => {
+  const first = openBook(SITE + '#/p/5')
+  t.after(() => first.window.close())
+  type(first.window, first.window.document.querySelector('.reflection textarea'), 'half a thought')
+  goTo(first.window, '#/p/6')
+  const draft = first.window.localStorage.getItem('diamond.draft.5')
+  assert.equal(draft, 'half a thought')
+  const again = openBook(SITE + '#/p/5', (w) => w.localStorage.setItem('diamond.draft.5', draft))
+  t.after(() => again.window.close())
+  assert.equal(again.window.document.querySelector('.reflection textarea').value, 'half a thought')
+})
 
-test('journal lists draws, clears them, and downloads them', async (t) => {
+test('edit, cancel, delete; an edit of an entry removed elsewhere is saved as a new entry', async (t) => {
+  const dom = openBook(SITE + '#/p/4', (w) => w.confirm = () => assert.fail('no browser confirm'))
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const box = () => d.querySelector('.reflection')
+  for (const words of ['first', 'second']) {
+    type(w, box().querySelector('textarea'), words)
+    button(box(), 'Save').click()
+    await tick()
+  }
+  assert.deepEqual(
+    [...box().querySelectorAll('.entry')].map((e) => e.textContent),
+    ['second', 'first'],
+    'two entries, newest first',
+  )
+  button(box().querySelector('.entries'), 'Edit').click()
+  const editor = box().querySelector('.entries textarea')
+  assert.equal(editor.value, 'second')
+  assert.equal(d.activeElement, editor)
+  editor.value = 'second, again'
+  button(box().querySelector('.entries'), 'Cancel').click()
+  assert.equal(box().querySelector('.entry').textContent, 'second', 'Cancel keeps the text')
+  button(box().querySelector('.entries'), 'Edit').click()
+  box().querySelector('.entries textarea').value = 'second, edited'
+  button(box().querySelector('.entries'), 'Save').click()
+  await tick()
+  assert.equal(box().querySelector('.entry').textContent, 'second, edited')
+  // Another tab deletes the entry while this tab edits it.
+  button(box().querySelector('.entries'), 'Edit').click()
+  const j = journalOf(w)
+  const edited = j.entries.find((e) => e.text === 'second, edited')
+  j.entries = j.entries.filter((e) => e !== edited)
+  j.tombstones.push({ id: edited.id, deletedAt: new Date(Date.now() + 1000).toISOString() })
+  w.localStorage.setItem(KEY, JSON.stringify(j))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: KEY }))
+  assert.ok(box().querySelector('.entries textarea'), 'an open editor is left alone')
+  box().querySelector('.entries textarea').value = 'kept anyway'
+  button(box().querySelector('.entries'), 'Save').click()
+  await tick()
+  const texts = journalOf(w).entries.map((e) => e.text)
+  assert.deepEqual(texts.sort(), ['first', 'kept anyway'])
+  assert.notEqual(journalOf(w).entries.find((e) => e.text === 'kept anyway').id, edited.id)
+  // Delete asks once, in the page.
+  const first = () => [...box().querySelectorAll('.entry-item')].find((li) => li.textContent.includes('first'))
+  button(first(), 'Delete').click()
+  assert.ok(first().querySelector('.confirm'))
+  button(first(), 'Keep').click()
+  assert.ok(first(), 'Keep keeps it')
+  button(first(), 'Delete').click()
+  button(first().querySelector('.confirm'), 'Delete').click()
+  await tick()
+  assert.equal(first(), undefined)
+  const after = journalOf(w)
+  assert.deepEqual(after.entries.map((e) => e.text), ['kept anyway'])
+  assert.ok(after.tombstones.length >= 2)
+})
+
+test('a Save that storage refuses keeps the text and the draft', async (t) => {
+  let full = false
+  const dom = openBook(SITE + '#/p/8', (w) => {
+    const set = w.Storage.prototype.setItem
+    w.Storage.prototype.setItem = function (k, v) {
+      if (full && k === KEY) throw new w.DOMException('full', 'QuotaExceededError')
+      return set.call(this, k, v)
+    }
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  type(w, d.querySelector('.reflection textarea'), 'do not lose me')
+  full = true
+  button(d.querySelector('.reflection'), 'Save').click()
+  await tick()
+  assert.equal(d.querySelector('.reflection textarea').value, 'do not lose me')
+  assert.equal(w.localStorage.getItem('diamond.draft.8'), 'do not lose me')
+  assert.match(d.getElementById('toast').textContent, /Could not save: QuotaExceededError/)
+  assert.match(d.querySelector('.reflection small').textContent, /Not saved/)
+})
+
+test('the upgrade: old reflections and draws move in once, with a bad draw kept aside', async (t) => {
+  const bad = { n: 9, at: 'yesterday' }
+  const old = {
+    'diamond:reflection:3': 'The cup and the hand',
+    'diamond:reflection:10': 'Let it arise',
+    'diamond:draws': JSON.stringify([{ n: 3, at: '2026-12-14T09:00:00Z' }, { n: 3, at: '2026-12-14T09:00:00Z' }, { n: 10, at: '2026-12-15T09:00:00Z' }, bad]),
+  }
+  const dom = openBook(SITE + '#/journal', (w) => {
+    for (const [k, v] of Object.entries(old)) w.localStorage.setItem(k, v)
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.deepEqual(
+    [...d.querySelectorAll('.entry')].map((e) => e.textContent).sort(),
+    ['Let it arise', 'The cup and the hand'],
+  )
+  assert.match(d.querySelector('.entries .when').textContent, /Before this journal/)
+  assert.match(d.querySelector('.count').textContent, /2 entries · 3 draws/)
+  assert.match(d.querySelector('details[data-name=draws] summary').textContent, /Draw history \(3\)/)
+  assert.match(d.querySelector('.backup').textContent, /Not backed up yet\. 2 entries are only in this browser\. Turn on sync, or Export it now\./)
+  assert.equal(w.localStorage.getItem('diamond:reflection:3'), null)
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('diamond:draws')), [bad])
+  goTo(w, '#/')
+  assert.match(d.querySelector('.recent').textContent, /10 · /)
+  // A reload with the same storage changes nothing.
+  const stored = w.localStorage.getItem(KEY)
+  const again = openBook(SITE + '#/journal', (w2) => {
+    w2.localStorage.setItem(KEY, stored)
+    w2.localStorage.setItem('diamond:draws', JSON.stringify([bad]))
+  })
+  t.after(() => again.window.close())
+  assert.equal(again.window.localStorage.getItem(KEY), stored)
+  // Delete an upgraded entry; an old tab then writes the same text again: it does not come back.
+  const cup = [...again.window.document.querySelectorAll('.entry-item')].find((li) => li.textContent.includes('The cup'))
+  button(cup, 'Delete').click()
+  button(cup.querySelector('.confirm'), 'Delete').click()
+  await tick()
+  const third = openBook(SITE + '#/journal', (w3) => {
+    w3.localStorage.setItem(KEY, again.window.localStorage.getItem(KEY))
+    w3.localStorage.setItem('diamond:reflection:3', 'The cup and the hand')
+  })
+  t.after(() => third.window.close())
+  assert.deepEqual(
+    [...third.window.document.querySelectorAll('.entry')].map((e) => e.textContent),
+    ['Let it arise'],
+  )
+  assert.equal(third.window.localStorage.getItem('diamond:reflection:3'), null)
+})
+
+test('an old tab that types makes one entry after it pauses', async (t) => {
+  const dom = openBook(SITE + '#/p/2', () => {}, { pretendToBeVisual: true })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  for (const text of ['a', 'ab', 'abc']) {
+    w.localStorage.setItem('diamond:reflection:12', text)
+    w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:reflection:12' }))
+    await tick(100)
+  }
+  assert.equal(w.localStorage.getItem(KEY), null, 'nothing before the pause')
+  await tick(2100)
+  assert.deepEqual(
+    journalOf(w).entries.map((e) => [e.unit, e.text]),
+    [[12, 'abc']],
+  )
+  assert.equal(w.localStorage.getItem('diamond:reflection:12'), null)
+  goTo(w, '#/p/12')
+  assert.equal(d.querySelector('.reflection .entry').textContent, 'abc')
+})
+
+test('Journal page: Export, Import with Merge or Cancel, a bad file, and the backup line', async (t) => {
   const blobs = []
-  const dom = openBook('https://diamond.windupworkshop.com/#/journal', (w) => {
-    w.localStorage.setItem(
-      'diamond:draws',
-      JSON.stringify([
-        { n: 3, at: '2026-12-14T09:00:00Z' },
-        { n: 10, at: '2026-12-15T09:00:00Z' },
-      ]),
-    )
+  const dom = openBook(SITE + '#/p/6', (w) => {
     w.URL.createObjectURL = (blob) => (blobs.push(blob), 'blob:x')
     w.URL.revokeObjectURL = () => {}
   })
   t.after(() => dom.window.close())
   const w = dom.window,
     d = w.document
-  assert.ok([...d.querySelectorAll('h2')].some((h) => h.textContent === 'My draws'))
-  const rows = d.querySelectorAll('.draw-entry')
-  assert.equal(rows.length, 2)
-  assert.ok(rows[0].querySelector('a').href.endsWith('#/p/10'))
-  assert.match(rows[0].textContent, /10/)
-  assert.match(rows[0].textContent, /Let the heart arise/)
-  const download = [...d.querySelectorAll('button')].find(
-    (b) => b.textContent === 'Download journal',
-  )
-  assert.ok(download, 'draws alone can be downloaded')
-  download.click()
-  const words = await blobs[0].text()
-  assert.match(words, /My draws/)
-  assert.match(words, /\d{4}-\d\d-\d\d {2}10\. Let the heart arise/)
-  const clear = () =>
-    [...d.querySelectorAll('button')].find((b) => b.textContent === 'Clear draw history').click()
-  w.confirm = () => false
-  clear()
-  assert.equal(d.querySelectorAll('.draw-entry').length, 2)
-  w.confirm = () => true
-  clear()
-  assert.equal(d.querySelectorAll('.draw-entry').length, 0)
-  // Another tab draws: the open Journal shows it.
-  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 1, at: '2026-12-15T11:00:00Z' }]))
-  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
-  assert.equal(d.querySelectorAll('.draw-entry').length, 1)
+  type(w, d.querySelector('.reflection textarea'), 'mine')
+  button(d.querySelector('.reflection'), 'Save').click()
+  await tick()
+  goTo(w, '#/journal')
+  assert.match(d.querySelector('.backup').textContent, /Not backed up yet\. 1 entry is only in this browser/)
+  button(d, 'Export').click()
+  await tick()
+  const file = JSON.parse(await blobs[0].text())
+  assert.equal(file.app, 'diamond')
+  assert.deepEqual(file.entries.map((e) => e.text), ['mine'])
+  assert.ok(Date.parse(file.lastExportAt))
+  assert.ok(Date.parse(journalOf(w).lastExportAt), 'the export time is kept')
+  assert.equal(d.querySelector('.backup'), null)
+  assert.match(d.querySelector('main').textContent, /Last backup 0 day\(s\) ago\./)
+  const pick = (text) => {
+    const input = d.querySelector('input[type=file]')
+    Object.defineProperty(input, 'files', { configurable: true, value: [new w.File([text], 'j.json')] })
+    input.dispatchEvent(new w.Event('change'))
+    return tick(20)
+  }
+  const other = { version: 1, app: 'diamond', entries: [{ id: 'f1', unit: 2, text: 'from a file', createdAt: '2026-12-01T09:00:00.000Z', updatedAt: '2026-12-01T09:00:00.000Z' }], draws: [{ id: 'fd', unit: 5, at: '2026-12-01T09:00:00.000Z', extra: 'dropped' }], tombstones: [] }
+  await pick(JSON.stringify(other))
+  assert.match(d.querySelector('.import-area .confirm').textContent, /File has 1 entry and 1 draw\. Merge combines both journals/)
+  button(d.querySelector('.import-area'), 'Cancel').click()
+  assert.equal(journalOf(w).entries.length, 1, 'Cancel changes nothing')
+  await pick(JSON.stringify(other))
+  button(d.querySelector('.import-area'), 'Merge').click()
+  await tick()
+  assert.deepEqual(journalOf(w).entries.map((e) => e.text).sort(), ['from a file', 'mine'])
+  assert.deepEqual(journalOf(w).draws, [{ id: 'fd', at: '2026-12-01T09:00:00.000Z', unit: 5 }], 'other draw fields go')
+  assert.match(d.getElementById('toast').textContent, /Imported and merged/)
+  await pick(JSON.stringify({ ...other, app: 'tao' }))
+  assert.match(d.getElementById('toast').textContent, /another app \(tao\)/)
+  await pick('not json')
+  assert.match(d.getElementById('toast').textContent, /could not be read as a journal/)
+  assert.equal(journalOf(w).entries.length, 2)
 })
 
-test('draw from the cover, record it, and come back to the result', async (t) => {
-  const dom = openBook('https://diamond.windupworkshop.com/#/', (w) => {
-    Object.defineProperty(w.crypto, 'getRandomValues', {
-      value: (a) => {
-        a[0] = 9
-        return a
-      },
-    })
+test('Journal page: draw history with Remove, and Back keeps it open by name', async (t) => {
+  const dom = openBook(SITE + '#/draw', (w) => {
+    let i = 0
+    Object.defineProperty(w.crypto, 'getRandomValues', { value: (a) => ((a[0] = i++), a) })
   })
   t.after(() => dom.window.close())
   const w = dom.window,
     d = w.document
-  const linkTo = (text) =>
-    [...d.querySelectorAll('main a')].find((a) => a.textContent.includes(text))
+  for (let i = 0; i < 3; i++) {
+    d.querySelector('button.draw-go').click()
+    await tick()
+    goTo(w, '#/draw')
+  }
+  goTo(w, '#/journal')
+  const history = d.querySelector('details[data-name=draws]')
+  assert.match(history.querySelector('summary').textContent, /Draw history \(3\)/)
+  history.open = true
+  d.querySelector('main').dispatchEvent(new w.Event('toggle'))
+  const rows = () => d.querySelectorAll('.draw-entry')
+  assert.ok(rows()[0].querySelector('a').href.endsWith('#/p/3'), 'newest first')
+  button(rows()[0], 'Remove').click()
+  assert.match(rows()[0].querySelector('.confirm').textContent, /Remove the draw of section 3/)
+  button(rows()[0], 'Remove').click()
+  await tick()
+  assert.equal(rows().length, 2)
+  assert.ok(d.querySelector('details[data-name=draws]').open, 'still open after the removal')
+  assert.equal(journalOf(w).draws.length, 2)
+  goTo(w, '#/p/1')
+  await back(w)
+  assert.ok(d.querySelector('details[data-name=draws]').open, 'open again after Back')
+})
+
+test('the kept journal can be restored, and an empty journal still offers Sync and Import', async (t) => {
+  const kept = { version: 1, app: 'diamond', lastExportAt: null, entries: [{ id: 'k1', unit: 7, text: 'kept aside', createdAt: '2026-12-01T09:00:00.000Z', updatedAt: '2026-12-01T09:00:00.000Z' }], draws: [], tombstones: [] }
+  const dom = openBook(SITE + '#/journal', (w) => w.localStorage.setItem('diamond.journal.snapshot', JSON.stringify(kept)))
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.ok(d.querySelector('.sync-box h2'), 'the Sync box')
+  assert.ok(button(d, 'Import'))
+  assert.match(d.querySelector('main').textContent, /Write under a question/)
+  assert.match(d.querySelector('.sync-warn').textContent, /\(1 entry\)/)
+  button(d, 'Restore it (merge)').click()
+  await tick()
+  assert.equal(d.querySelector('.entry').textContent, 'kept aside')
+  assert.equal(w.localStorage.getItem('diamond.journal.snapshot'), null)
+})
+
+test('the offline copy from a file: no sync controls and no requests, even where passkeys exist', async (t) => {
+  const calls = []
+  const dom = openBook('file:///Users/me/The%20Diamond%20Sutra.html#/draw', (w) => {
+    const local = memoryStorage()
+    Object.defineProperty(w, 'localStorage', { configurable: true, get: () => local })
+    w.PublicKeyCredential = function () {}
+    Object.defineProperty(w, 'isSecureContext', { value: true })
+    Object.defineProperty(w.navigator, 'credentials', { value: { create() {}, get() {} } })
+    recordFetch(w, calls)
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  d.querySelector('button.draw-go').click()
+  await tick()
+  assert.match(d.querySelector('.draw-result').textContent, /Section/)
+  assert.equal(d.querySelector('.sync-card'), null)
+  // jsdom refuses pushState on a file: page; a plain hash change works.
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.location.hash = '#/journal'
+  })
+  assert.equal(d.querySelector('.sync-box h2'), null)
+  assert.equal(button(d, 'Turn on sync'), undefined)
+  assert.match(d.querySelector('main').textContent, /Sync works on the website/)
+  assert.ok(button(d, 'Export') && button(d, 'Import'))
+  assert.match(d.querySelector('main').textContent, /1 draw/)
+  await tick(10)
+  assert.deepEqual(calls, [])
+})
+
+test('on the site, a browser with no sign of sync asks the server nothing', async (t) => {
+  const calls = []
+  const dom = openBook(SITE + '#/journal', (w) => recordFetch(w, calls))
+  t.after(() => dom.window.close())
+  dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'))
+  dom.window.dispatchEvent(new dom.window.Event('online'))
+  await tick(20)
+  assert.deepEqual(calls, [])
+})
+
+test('with a sync record, the session check runs after the upgrade; a pending sign-out is finished first', async (t) => {
+  const calls = []
+  let upgradedFirst = null
+  const dom = openBook(SITE + '#/journal', (w) => {
+    w.localStorage.setItem('diamond.sync', JSON.stringify({ account: 'acc1', label: 'Diamond journal', at: null, error: null }))
+    w.localStorage.setItem('diamond.sync.last', 'acc1')
+    w.localStorage.setItem('diamond:reflection:2', 'old words')
+    recordFetch(w, calls, () => {
+      if (upgradedFirst === null) upgradedFirst = !!w.localStorage.getItem(KEY)
+    })
+  })
+  t.after(() => dom.window.close())
+  await tick(20)
+  assert.equal(calls[0], 'GET /api/session')
+  assert.equal(upgradedFirst, true)
+  assert.equal(dom.window.localStorage.getItem('diamond.sync'), null, 'the server said: no session')
+  const out = []
+  const pending = openBook(SITE, (w) => {
+    w.localStorage.setItem('diamond.sync', JSON.stringify({ account: 'acc1', label: 'x', at: null, error: null }))
+    w.localStorage.setItem('diamond.sync.logout', '1')
+    recordFetch(w, out)
+  })
+  t.after(() => pending.window.close())
+  await tick(20)
+  assert.deepEqual(out, ['POST /api/auth/logout'])
+  assert.equal(pending.window.localStorage.getItem('diamond.sync'), null)
+})
+
+test('draw from the cover, record it in the journal, and come back to the result', async (t) => {
+  const dom = openBook(SITE + '#/', (w) => {
+    Object.defineProperty(w.crypto, 'getRandomValues', { value: (a) => ((a[0] = 9), a) })
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const linkTo = (text) => [...d.querySelectorAll('main a')].find((a) => a.textContent.includes(text))
   assert.ok(linkTo('Begin reading').href.endsWith('#/p/1'))
   assert.ok(linkTo('Draw a section').href.endsWith('#/draw'))
   goTo(w, '#/draw')
   const draw = d.querySelector('button.draw-go')
   draw.click()
   draw.click()
-  const draws = JSON.parse(w.localStorage.getItem('diamond:draws'))
+  await tick()
+  const draws = journalOf(w).draws
   assert.equal(draws.length, 1)
-  assert.equal(draws[0].n, 10)
+  assert.equal(draws[0].unit, 10)
+  assert.deepEqual(Object.keys(draws[0]).sort(), ['at', 'id', 'unit'])
   const main = d.querySelector('main')
   assert.match(main.textContent, /Section 10/)
-  assert.match(main.textContent, /Let the heart arise/)
+  assert.doesNotMatch(d.querySelector('.draw-result').textContent, /null/)
   assert.ok(linkTo('Read section 10').href.endsWith('#/p/10'))
   assert.equal(w.history.state.drawn, 10)
   goTo(w, '#/p/10')
-  await new Promise((resolve) => {
-    w.addEventListener('hashchange', resolve, { once: true })
-    w.history.back()
-  })
+  await back(w)
   assert.match(main.textContent, /Section 10/)
-  assert.equal(
-    JSON.parse(w.localStorage.getItem('diamond:draws')).length,
-    1,
-    'Back draws nothing new',
-  )
+  assert.equal(journalOf(w).draws.length, 1, 'Back draws nothing new')
   goTo(w, '#/')
   assert.match(d.querySelector('.recent').textContent, /10 · Let the heart arise/)
   goTo(w, '#/draw/how')
   assert.equal(d.querySelector('h1').textContent, 'How the draw works')
   assert.match(main.textContent, /one chance in thirty-two/)
-  assert.match(main.textContent, /in order of seniority/)
   const sources = [...main.querySelectorAll('a.source')].map((a) => a.href)
   assert.ok(sources.includes('https://epitaka.org/en/book/Sp-iv/sal%C4%81kabhattakath%C4%81-450'))
 })
 
 test('a second tap during the animation draws nothing more', async (t) => {
   let finish
-  const dom = openBook('https://diamond.windupworkshop.com/#/draw', (w) => {
+  const dom = openBook(SITE + '#/draw', (w) => {
     w.Element.prototype.animate = () => ({ finished: new Promise((resolve) => (finish = resolve)) })
   })
   t.after(() => dom.window.close())
@@ -310,16 +595,17 @@ test('a second tap during the animation draws nothing more', async (t) => {
   const draw = d.querySelector('button.draw-go')
   draw.click()
   draw.click()
-  assert.equal(JSON.parse(w.localStorage.getItem('diamond:draws')).length, 1)
+  await tick()
+  assert.equal(journalOf(w).draws.length, 1)
   assert.equal(d.querySelector('.draw-result').textContent, '', 'no result while the ticket rises')
   finish()
-  await new Promise((resolve) => setTimeout(resolve))
+  await tick()
   assert.match(d.querySelector('.draw-result').textContent, /Section/)
   assert.ok(draw.hidden)
 })
 
 test('practices open by id or old number, and the short ones go one breath at a time', async (t) => {
-  const dom = openBook('https://diamond.windupworkshop.com/#/practice')
+  const dom = openBook(SITE + '#/practice')
   t.after(() => dom.window.close())
   const w = dom.window,
     d = w.document
@@ -387,18 +673,19 @@ test('practices open by id or old number, and the short ones go one breath at a 
   assert.ok(d.querySelector('article svg path').getAttribute('d').length > 20, 'a plate is drawn')
 })
 
-test('the draw page warns when storage is blocked; the cover forgets cleared draws', async (t) => {
-  const dom = openBook('https://diamond.windupworkshop.com/#/')
+test('the cover follows draws from other tabs; the draw page warns when storage is blocked', async (t) => {
+  const dom = openBook(SITE + '#/')
   t.after(() => dom.window.close())
   const w = dom.window,
     d = w.document
-  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 5, at: '2026-12-15T09:00:00Z' }]))
-  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  const withDraw = (unit, at) => JSON.stringify({ version: 1, app: 'diamond', lastExportAt: null, entries: [], draws: [{ id: 'd' + unit, at, unit }], tombstones: [] })
+  w.localStorage.setItem(KEY, withDraw(5, '2026-12-15T09:00:00.000Z'))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: KEY }))
   const link = d.querySelector('.recent a')
   assert.match(link.textContent, /05/)
   link.focus()
-  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 6, at: '2026-12-15T10:00:00Z' }]))
-  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  w.localStorage.setItem(KEY, withDraw(6, '2026-12-15T10:00:00.000Z'))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: KEY }))
   assert.match(d.querySelector('.recent').textContent, /06/)
   assert.ok(d.querySelector('.intro a'), 'the rest of the cover stays')
   w.localStorage.clear()
@@ -412,6 +699,7 @@ test('the draw page warns when storage is blocked; the cover forgets cleared dra
   })
   goTo(w, '#/draw')
   d.querySelector('button.draw-go').click()
+  await tick()
   assert.match(d.querySelector('main').textContent, /Storage unavailable/)
   assert.match(d.querySelector('.draw-result').textContent, /Section/)
 })

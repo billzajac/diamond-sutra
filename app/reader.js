@@ -7,15 +7,18 @@ import { centuryOf, centuryText, yearText } from './time.js'
 import { drawMap, mapSpot, viewFor } from './map.js'
 import {
   STORAGE_WARNING,
-  addDraw,
-  clearDraws,
-  forgetUnsaved,
-  readDraws,
-  reflectionKey,
+  startJournal,
+  state,
   storageBlocked,
   storeRead,
   storeSave,
+  syncOffered,
+  syncUi,
 } from './store.js'
+import { journalPage, reflectionBox } from './journal-view.js'
+import { journalStore } from './identity.js'
+import { SYNC_EVENT } from './js/core/sync.js'
+import { fill } from './js/core/ui.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -58,39 +61,6 @@ const named = (node, name) => {
 }
 const details = (name, ...body) => el('details', '', el('summary', '', name), ...body)
 const button = (title, action) => Object.assign(el('button', '', title), { onclick: action })
-function editor(s) {
-  const note = el('textarea')
-  note.rows = 5
-  note.dataset.key = reflectionKey(s.n)
-  note.value = storeRead(reflectionKey(s.n))
-  note.placeholder = 'Write a reflection…'
-  const status = el(
-    'small',
-    '',
-    storageBlocked()
-      ? STORAGE_WARNING
-      : 'Saved only in this browser. Clearing site data removes entries.',
-  )
-  status.role = 'status'
-  const update = () => {
-    const message = storeSave(reflectionKey(s.n), note.value)
-      ? note.value
-        ? 'Saved in this browser. Find it in your journal.'
-        : 'Entry cleared.'
-      : STORAGE_WARNING
-    if (status.textContent !== message) status.textContent = message
-  }
-  note.oninput = update
-  // The question names the box, and may hold drawer links, so it sits outside any <label>.
-  const question = el('p', 'question', ...inline(s.question))
-  question.id = 'question-' + s.n
-  // As a <label> did: a tap on the question's words goes to the box.
-  question.onclick = (event) => {
-    if (!event.target.closest('button')) note.focus()
-  }
-  note.setAttribute('aria-labelledby', question.id)
-  return el('section', 'reflection', label('A question to sit with'), question, note, status)
-}
 // A practice has a stable id in its address; sections and chapters use their number.
 const hrefOf = (type, i) => type + '/' + (type === 'practice' ? books.practice[i - 1].id : i)
 // The 1-based place of a practice, from an id or an old number; 0 when there is none.
@@ -151,8 +121,8 @@ function home() {
 }
 // The cover's last three draws, newest first; always a node, so another tab's change can replace it in place.
 function recentDraws() {
-  const recent = readDraws()
-    .filter((d) => books.p[d.n - 1])
+  const recent = state.journal.draws
+    .filter((d) => books.p[d.unit - 1])
     .slice(-3)
     .reverse()
   const box = el('div', 'recent')
@@ -160,7 +130,7 @@ function recentDraws() {
     box.append(
       heading('h2', 'Recent draws'),
       ...recent.map((d) =>
-        route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
+        route('p/' + d.unit, numbered(d.unit) + ' · ' + books.p[d.unit - 1].title + '  →'),
       ),
     )
   else box.hidden = true
@@ -307,7 +277,7 @@ function reading(s, continuous = false) {
     ...(continuous
       ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
       : [
-          editor(s),
+          reflectionBox(s, label('A question to sit with'), el('p', 'question', ...inline(s.question))),
           ...(practices.some((b) => b.id === 'one-minute')
             ? []
             : [route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
@@ -416,99 +386,8 @@ function continuous() {
   book.append(route('practice', 'Touching the earth  →', 'primary'))
   return [book]
 }
-// YYYY-MM-DD in the reader's own time zone, so the download agrees with the page.
-function localDay(at) {
-  const day = new Date(at)
-  if (isNaN(day)) return ''
-  return [day.getFullYear(), day.getMonth() + 1, day.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-')
-}
-function downloadJournal(entries, draws) {
-  const parts = entries.map(
-    (s) =>
-      s.n + '. ' + s.title + '\n' + plainText(s.question) + '\n\n' + storeRead(reflectionKey(s.n)),
-  )
-  if (draws.length)
-    parts.push(
-      'My draws\n\n' +
-        draws.map((d) => localDay(d.at) + '  ' + d.n + '. ' + books.p[d.n - 1].title).join('\n'),
-    )
-  const blob = new Blob([parts.join('\n\n')], { type: 'text/plain;charset=utf-8' })
-  const a = link(URL.createObjectURL(blob), '')
-  a.download = 'diamond-journal.txt'
-  a.hidden = true
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-}
 function journal() {
-  const body = el(
-    'article',
-    'page',
-    label('On this device'),
-    heading('h1', 'My journal'),
-    ...text(
-      'These reflections stay in this browser. Anyone using this browser profile can read them. Download a copy before clearing site data.',
-    ),
-  )
-  const entries = books.p.filter((s) => storeRead(reflectionKey(s.n)))
-  const draws = readDraws()
-    .filter((d) => books.p[d.n - 1])
-    .reverse()
-  // After the reads, so a read that fails on first load shows the warning too.
-  if (storageBlocked()) body.append(el('p', '', STORAGE_WARNING))
-  if (!entries.length && !draws.length)
-    body.append(
-      ...text('Write under a question at the end of any section. Your words will appear here.'),
-      route('contents', 'Choose a section  →', 'primary'),
-    )
-  else body.append(button('Download journal', () => downloadJournal(entries, draws)))
-  for (const s of entries)
-    body.append(
-      el(
-        'section',
-        'chapter',
-        route('p/' + s.n, numbered(s.n) + ' · ' + s.title + '  →'),
-        el('p', 'entry', storeRead(reflectionKey(s.n))),
-      ),
-    )
-  if (draws.length) {
-    const list = el('ol', 'draws')
-    for (const d of draws) {
-      const when = new Date(d.at)
-      list.append(
-        el(
-          'li',
-          'draw-entry',
-          el(
-            'span',
-            'when',
-            isNaN(when) ? '' : when.toLocaleDateString(undefined, { dateStyle: 'medium' }),
-          ),
-          route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
-        ),
-      )
-    }
-    body.append(
-      el(
-        'section',
-        'chapter',
-        heading('h2', 'My draws'),
-        list,
-        Object.assign(
-          button('Clear draw history', () => {
-            if (!confirm('Clear the draw history? Your reflections stay.')) return
-            clearDraws()
-            render()
-          }),
-          { className: 'quiet' },
-        ),
-      ),
-    )
-  }
-  return [body]
+  return [journalPage({ sections: books.p, route })]
 }
 function drawPage() {
   // Focus moves to the result heading, which announces it; no live region, so it is read once.
@@ -517,7 +396,8 @@ function drawPage() {
     const s = books.p[n - 1]
     const title = heading('h2', s.title)
     title.tabIndex = -1
-    result.replaceChildren(
+    fill(
+      result,
       ...(storageBlocked() ? [el('p', '', STORAGE_WARNING)] : []),
       label('Section ' + numbered(n)),
       title,
@@ -536,6 +416,8 @@ function drawPage() {
           { className: 'quiet' },
         ),
       ),
+      // Sync is offered after a draw, until the reader turns it on or taps Not now.
+      syncOffered() ? syncUi.syncCard() : null,
     )
     // The button that had focus is gone: the reader goes on from the result.
     if (!fresh || !title.isConnected) return
@@ -548,7 +430,9 @@ function drawPage() {
     shown,
     onDraw() {
       const n = drawTicket()
-      addDraw(n)
+      state.change((j) => {
+        journalStore.recordDraw(j, { unit: n })
+      })
       keep({ ...history.state, drawn: n })
       return n
     },
@@ -1137,10 +1021,19 @@ function store() {
   } catch {}
   if (history.state?.visit === visit.token) keep({ ...history.state, ...place })
 }
+// Each <details> by a stable name: its data-name, "more" for the Sync box's More, else its place among the
+// unnamed ones (the Journal page's number of <details> changes; the sections' ones do not).
+function detailsNamed() {
+  let i = 0
+  return Array.from(main.querySelectorAll('details'), (d) => [
+    d.dataset.name || (d.classList.contains('more') ? 'more' : String(i++)),
+    d,
+  ])
+}
 function remember() {
   if (!visit || restoring || sheetOpen()) return
   visit.y = window.scrollY
-  visit.open = Array.from(main.querySelectorAll('details'), (d) => d.open)
+  visit.open = Object.fromEntries(detailsNamed().map(([name, d]) => [name, d.open]))
   if (pending === undefined) pending = setTimeout(store, 300)
 }
 window.addEventListener('scroll', remember, { passive: true })
@@ -1268,14 +1161,13 @@ function render() {
   }
   const inMemory = visits.get(token)
   const saved = inMemory ? null : placeOf(token)
-  const previous = inMemory || (saved && { token, y: saved.y, open: saved.open || [] })
-  visit = previous || { token, y: 0, open: [] }
+  const previous = inMemory || (saved && { token, y: saved.y, open: saved.open || {} })
+  visit = previous || { token, y: 0, open: {} }
   visits.set(token, visit)
   main.focus({ preventScroll: true })
   if (previous) {
-    main.querySelectorAll('details').forEach((d, i) => {
-      d.open = !!previous.open[i]
-    })
+    // A place saved by the version before names were used holds a list.
+    for (const [name, d] of detailsNamed()) d.open = !!previous.open[name]
     window.scrollTo(0, previous.y)
     restored = { at: scrollY, y: previous.y }
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
@@ -1310,6 +1202,9 @@ try {
         books[type] = await res.json()
       }),
     )
+  // Before the first page, and before the page listeners below: old reflections and draws move into the journal,
+  // the journal follows other tabs, and sync starts where it is offered.
+  startJournal()
   window.addEventListener('hashchange', render)
   // A tap on a drawer link, in the page or in an open drawer, opens that drawer.
   document.addEventListener('click', (event) => {
@@ -1348,28 +1243,13 @@ try {
       },
     )
   })
-  // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a
-  // later keystroke here cannot write the older text over it.
-  window.addEventListener('storage', (event) => {
-    const draws = event.key === 'diamond:draws'
-    if (event.key !== null && !draws && !event.key.startsWith('diamond:reflection:')) return
-    // Another tab changed the store: its value wins over any copy this tab holds only in memory.
-    forgetUnsaved(event.key)
-    // The Journal shows both; the cover swaps only its recent draws, so focus stays put.
-    // A draw page in the middle of a draw is left alone.
-    if (location.hash === '#/journal') return render()
-    const recent = main.querySelector('.recent')
-    if ((draws || event.key === null) && recent) recent.replaceWith(recentDraws())
-    if (draws) return
-    const note = main.querySelector('textarea')
-    if (!note || (event.key !== null && note.dataset.key !== event.key)) return
-    // Each keystroke saves at once, so this editor holds no unsaved text: it takes the newer text even with focus.
-    const text = storeRead(note.dataset.key)
-    if (note.value === text) return
-    const [start, end] = [note.selectionStart, note.selectionEnd]
-    note.value = text
-    if (document.activeElement === note) note.setSelectionRange(start, end)
-  })
+  // The cover's recent draws follow other tabs and sync; only that part changes, so focus stays put.
+  const recent = (event) => {
+    if (event.type === 'storage' && event.key !== journalStore.KEY && event.key !== null) return
+    main.querySelector('.recent')?.replaceWith(recentDraws())
+  }
+  window.addEventListener('storage', recent)
+  window.addEventListener(SYNC_EVENT, recent)
   render()
 } catch (error) {
   console.error(error)

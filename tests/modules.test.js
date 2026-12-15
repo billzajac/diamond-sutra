@@ -36,12 +36,22 @@ test('every module imports what it uses from the others', () => {
           .filter(Boolean),
       ),
     )
-    const body = source[f].replace(/^import [^;]*?from '[^']+'\n?/gms, '')
+    // Code only: no imports, comments, strings or property names (.name, name:), and no function parameters.
+    const body = source[f]
+      .replace(/^import [^;]*?from '[^']+'\n?/gms, '')
+      .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+      .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, "''")
+    const params = new Set(
+      [...body.matchAll(/function\s*[\w$]*\s*\(([^)]*)\)|\(([^()]*)\)\s*=>|([A-Za-z_$][\w$]*)\s*=>/g)].flatMap(
+        (m) => (m[1] ?? m[2] ?? m[3]).match(/[A-Za-z_$][\w$]*/g) || [],
+      ),
+    )
     for (const other of modules.filter((g) => g !== f))
       for (const name of exported(other))
         if (
-          new RegExp('\\b' + name.replace('$', '\\$') + '\\b').test(body) &&
-          !topLevel(f).includes(name)
+          new RegExp('(?<![.\\w$])' + name.replace('$', '\\$') + '\\b(?!\\s*:(?!:))').test(body) &&
+          !topLevel(f).includes(name) &&
+          !params.has(name)
         )
           assert.ok(imported.has(name), `${f} uses ${name} from ${other} without importing it`)
   }
