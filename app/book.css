@@ -792,7 +792,10 @@ button.term.chip .zh {
 svg.map {
   display: block;
   width: 100%;
+  max-width: none;
   height: auto;
+  margin: 0;
+  stroke: none;
 }
 svg.map .sea {
   fill: var(--sea);
@@ -836,11 +839,12 @@ svg.map.small {
 }
 .map-frame button.dot {
   position: absolute;
+  overflow: visible;
   left: var(--x);
   top: var(--y);
-  width: 32px;
-  height: 32px;
-  margin: -16px 0 0 -16px;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -904,4 +908,36 @@ svg.map.small {
   align-items: center;
   min-height: 44px;
   font: 500 1rem var(--sans);
+}
+.map-frame .dot-name {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--land) 85%, transparent);
+  color: var(--ink);
+  font: 600 12px/1.2 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.map-frame button.dot.left .dot-name {
+  left: auto;
+  right: 18px;
+}
+.map-frame button.dot.above .dot-name,
+.map-frame button.dot.below .dot-name {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.map-frame button.dot.above .dot-name {
+  top: auto;
+  bottom: 18px;
+}
+.map-frame button.dot.below .dot-name {
+  top: 18px;
+}
+.map-frame button.dot.hide .dot-name {
+  display: none;
 }

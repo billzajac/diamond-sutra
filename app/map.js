@@ -31,7 +31,11 @@ export function viewFor(map, points) {
  * places: [{ id, name, lon, lat }]; routes: [{ id, stages: [{ from: {lon, lat}, to: {lon, lat}, certainty }] }].
  * Small maps (in a drawer) leave out the labels and draw a larger dot.
  */
-export function drawMap(map, name, { places = [], routes = [], small = false } = {}) {
+export function drawMap(
+  map,
+  name,
+  { places = [], routes = [], small = false, labels = !small } = {},
+) {
   const view = map.views[name]
   const svg = svgEl('svg', {
     viewBox: `0 0 ${view.width} ${view.height}`,
@@ -63,7 +67,7 @@ export function drawMap(map, name, { places = [], routes = [], small = false } =
   for (const place of places) {
     const [x, y] = project(view, place.lon, place.lat)
     svg.append(svgEl('circle', { class: 'place', cx: x, cy: y, r: small ? 9 : 3.5 }))
-    if (!small) {
+    if (labels) {
       const label = svgEl('text', { class: 'place-name', x: x + 6, y: y + 4 })
       label.textContent = place.name
       svg.append(label)

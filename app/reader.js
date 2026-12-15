@@ -706,18 +706,48 @@ function locator(id) {
   else loadData('map').then(fill, () => box.remove())
   return box
 }
-// Places that sit closer than this share one button: about 32 px on a 320 px wide map.
-const DOT_ROOM = 0.1
+// Places that sit closer than this share one button: about 24 px on a 320 px wide map.
+const DOT_ROOM = 0.085
+// A map label: the name before any comma or bracket ("Cave 17", "Jeta’s Grove").
+const shortName = (name) => name.split(/[,(]/)[0].trim()
+// Labels go right of their dot, or left, above or below: the first side that is clear of the labels before it.
+function untangle(frame) {
+  const placed = []
+  const clear = (r) =>
+    placed.every(
+      (p) =>
+        r.right + 3 < p.left ||
+        r.left > p.right + 3 ||
+        r.bottom + 2 < p.top ||
+        r.top > p.bottom + 2,
+    )
+  const box = frame.getBoundingClientRect()
+  for (const tag of frame.querySelectorAll('.dot-name')) {
+    const dot = tag.parentElement
+    // With no clear side the label stays hidden: the button keeps its name, and the list below names every place.
+    let side
+    for (side of ['', 'left', 'above', 'below', 'hide']) {
+      dot.classList.remove('left', 'above', 'below', 'hide')
+      if (side) dot.classList.add(side)
+      if (side === 'hide') break
+      const r = tag.getBoundingClientRect()
+      if (clear(r) && r.left >= box.left && r.right <= box.right) break
+    }
+    if (side !== 'hide') placed.push(tag.getBoundingClientRect())
+  }
+}
+let untangleOnResize = false
 function mapPage() {
   const name = history.state?.view === 'world' ? 'world' : 'asia'
   const view = books.map.views[name]
   const [w0, e0, s0, n0] = view.window
-  const places = allPlaces().filter((p) => p.lon >= w0 && p.lon <= e0 && p.lat >= s0 && p.lat <= n0)
+  const inView = (p) => p.lon >= w0 && p.lon <= e0 && p.lat >= s0 && p.lat <= n0
+  const places = allPlaces().filter(inView)
   const at = (id) => placeOfTerm(id)
   const lines = books.routes.map((r) => ({
     id: r.id,
     stages: r.stages
-      .filter((st) => st.from && st.to)
+      .filter((st) => st.from && st.to && inView(at(st.from)) && inView(at(st.to)))
       .map((st) => ({ from: at(st.from), to: at(st.to), certainty: st.certainty })),
   }))
   // Group places that would crowd each other on a phone.
@@ -730,10 +760,22 @@ function mapPage() {
     if (near) near.places.push(p)
     else groups.push({ x, y, places: [p] })
   }
-  const frame = el('div', 'map-frame', drawMap(books.map, name, { places, routes: lines }))
+  const frame = el(
+    'div',
+    'map-frame',
+    drawMap(books.map, name, { places, routes: lines, labels: false }),
+  )
   for (const g of groups) {
     const names = g.places.map((p) => p.name).join(', ')
-    const dot = el('button', g.places.length > 1 ? 'dot' : 'term dot')
+    // The label names the first place, and how many more share the button.
+    const more = g.places.length > 1 ? ' +' + (g.places.length - 1) : ''
+    // A plain name before a numbered one ("Dunhuang", not "Cave 17"), then the shorter.
+    const first = g.places
+      .map((p) => shortName(p.name))
+      .sort((a, b) => /\d/.test(a) - /\d/.test(b) || a.length - b.length)[0]
+    const tag = el('span', 'dot-name', first + more)
+    tag.setAttribute('aria-hidden', 'true')
+    const dot = el('button', g.places.length > 1 ? 'dot' : 'term dot', tag)
     dot.type = 'button'
     dot.setAttribute('aria-label', names)
     dot.setAttribute('aria-haspopup', 'dialog')
@@ -754,6 +796,14 @@ function mapPage() {
         )
       }
     frame.append(dot)
+  }
+  ;(globalThis.requestAnimationFrame || setTimeout)(() => frame.isConnected && untangle(frame))
+  if (!untangleOnResize) {
+    untangleOnResize = true
+    addEventListener('resize', () => {
+      const now = main.querySelector('.map-frame')
+      if (now) untangle(now)
+    })
   }
   const choose = (value, text) => {
     const b = button(text, () => {
