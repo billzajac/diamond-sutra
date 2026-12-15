@@ -49,7 +49,11 @@
       }
     ],
     "era": [-110, -1],
-    "art": ["zhang-jizhi-diamond-sutra", "perfection-of-wisdom-1119"]
+    "art": [
+      "zhang-jizhi-diamond-sutra",
+      "perfection-of-wisdom-1119",
+      "wang-shumin-sutra-pagoda"
+    ]
   },
   {
     "title": "How long does a question live?",
@@ -65,7 +69,11 @@
       }
     ],
     "era": [1, 200],
-    "art": ["gift-of-anathapindada", "bharhut-jetavana"]
+    "art": [
+      "gift-of-anathapindada",
+      "bharhut-jetavana",
+      "prajnaparamita-folio-1119"
+    ]
   },
   {
     "title": "A room full of translators",
@@ -101,7 +109,11 @@
       }
     ],
     "era": [600, 720],
-    "art": ["huineng-carrying-pole", "huineng-cutting-bamboo"]
+    "art": [
+      "huineng-carrying-pole",
+      "huineng-cutting-bamboo",
+      "tanyu-sixth-patriarch"
+    ]
   },
   {
     "title": "By candlelight",
@@ -161,7 +173,7 @@
       }
     ],
     "era": [700, 860],
-    "art": ["bodhidharma-facing-cliff"]
+    "art": ["bodhidharma-facing-cliff", "kesa-from-noh-costume"]
   },
   {
     "title": "A little word I brought with me",
@@ -201,7 +213,7 @@
       }
     ],
     "era": [1900, 1910],
-    "art": ["wang-yuanlu", "pelliot-cave-17"]
+    "art": ["wang-yuanlu", "pelliot-cave-17", "stein-cave-16-bundles"]
   },
   {
     "title": "Who taught me to smile?",

@@ -33,7 +33,12 @@
     "source": "https://commons.wikimedia.org/wiki/File:Diamond_Sutra_of_868_AD_-_The_Diamond_Sutra_(868),_frontispiece_and_text_-_BL_Or._8210-P.2.jpg",
     "w": 1200,
     "h": 722,
-    "alt": "A woodblock print: on the right, the Buddha sits behind a table under a canopy and teaches an old monk who kneels before him, among monks, guardians and two lions. On the left, columns of Chinese characters begin the sutra."
+    "alt": "A woodblock print: on the right, the Buddha sits behind a table under a canopy and teaches an old monk who kneels before him, among monks, guardians and two lions. On the left, columns of Chinese characters begin the sutra.",
+    "story": "Look at the first column beside the picture. It says: whoever wants to read the sutra, first recite the mantra that purifies the mouth, once. The mantra follows, then calls to eight vajra guardians. Only after that does the sutra begin: “Thus I have heard.”",
+    "storySource": {
+      "title": "International Dunhuang Project · IDP News 38, the Diamond Sutra printed in 868",
+      "url": "https://idp.bl.uk/wp-content/uploads/2023/08/IDPNews38.pdf#page=2"
+    }
   },
   "fifth-patriarch": {
     "file": "art/fifth-patriarch.jpg",
@@ -117,7 +122,12 @@
     "source": "https://commons.wikimedia.org/wiki/File:Nanda_the_cowherd,_Kizil,_Cave_of_the_Statues_(Cave_77),_406-425_AD,_wall_painting_-_Ethnological_Museum,_Berlin_-_DSC01776.JPG",
     "w": 1200,
     "h": 1021,
-    "alt": "A wall painting in red, green and blue: the Buddha sits cross-legged on a throne. On one side a monk kneels with joined hands and another monk sits above him; on the other side a cowherd leans on a staff beside two resting cattle."
+    "alt": "A wall painting in red, green and blue: the Buddha sits cross-legged on a throne. On one side a monk kneels with joined hands and another monk sits above him; on the other side a cowherd leans on a staff beside two resting cattle.",
+    "story": "Find the log in the water at the bottom. In one telling, the Buddha sees a tree trunk drifting down a river and teaches about it. Nanda the cowherd asks to become a monk. The Buddha asks him first to return the cows. Nanda says they will go home by themselves, since they love their calves. He returns them anyway.",
+    "storySource": {
+      "title": "SuttaCentral · SN 35.241, The Simile of the Tree Trunk, translated by Bhikkhu Sujato",
+      "url": "https://suttacentral.net/sn35.241/en/sujato"
+    }
   },
   "miracle-at-shravasti": {
     "file": "art/miracle-at-shravasti.jpg",
@@ -153,7 +163,12 @@
     "source": "https://www.clevelandart.org/art/1938.301",
     "w": 1200,
     "h": 480,
-    "alt": "A long, narrow stack of palm leaves held between two wooden covers worn red and brown. Two small holes for a binding cord go through the top cover."
+    "alt": "A long, narrow stack of palm leaves held between two wooden covers worn red and brown. Two small holes for a binding cord go through the top cover.",
+    "story": "The colophon says a monk from Nepal named Aryashrimittra traveled to a monastic university in India. There he ordered this copy of the Perfection of Wisdom. He carried it home to Nepal, where artists added paintings of goddesses and bodhisattvas. People worshipped the book itself. Traces of their offerings remain on the top cover.",
+    "storySource": {
+      "title": "Cleveland Museum of Art · Manuscript of the Perfection of Wisdom in Eight Thousand Lines",
+      "url": "https://www.clevelandart.org/art/1938.301"
+    }
   },
   "sumedha-dipankara": {
     "file": "art/sumedha-dipankara.jpg",
@@ -213,7 +228,12 @@
     "source": "https://commons.wikimedia.org/wiki/File:Xuanzang_w.jpg",
     "w": 536,
     "h": 1200,
-    "alt": "A painting on silk: a monk in sandals walks forward with a tall frame of scrolls on his back and a small lamp hanging in front of his face. He holds a fly whisk and wears a necklace of small white skulls."
+    "alt": "A painting on silk: a monk in sandals walks to the left with a tall frame full of sutra scrolls on his back. A small gold object hangs on a cord from the top of the frame, in front of his face. He holds a fly whisk and a sutra scroll, wears a necklace of small white skulls, and has a sword at his waist.",
+    "story": "The Tokyo National Museum points out small things. Xuanzang’s mouth is open, as if he is reciting a sutra. He walks from right to left, the way a picture scroll moves, so he is still on the road. Paintings of him alone, as a traveler, are rare.",
+    "storySource": {
+      "title": "Tokyo National Museum (ColBase) · The Monk Xuanzang, A-10600",
+      "url": "https://colbase.nich.go.jp/collection_items/tnm/A-10600?locale=en"
+    }
   },
   "zhang-jizhi-diamond-sutra": {
     "file": "art/zhang-jizhi-diamond-sutra.jpg",
@@ -293,6 +313,91 @@
     "storySource": {
       "title": "Cleveland Museum of Art · Mirror with Six Circular Flowers, second view (reflecting face)",
       "url": "https://www.clevelandart.org/art/1995.341"
+    }
+  },
+  "wang-shumin-sutra-pagoda": {
+    "file": "art/wang-shumin-sutra-pagoda.jpg",
+    "title": "The Diamond Sutra written as a pagoda",
+    "creator": "Wang Shumin",
+    "date": "Ming dynasty (1368–1644)",
+    "collection": "National Palace Museum, Taipei (故書000498)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:%E9%87%91%E5%88%9A%E7%BB%8F%E5%A1%94%E8%BD%B4.%E6%98%8E.%E7%8E%8B%E6%B7%91%E6%B0%91%E4%B9%A6.%E7%BA%B8%E6%9C%AC.%E5%8F%B0%E5%8C%97%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E8%97%8F.jpg",
+    "w": 380,
+    "h": 1200,
+    "alt": "A tall hanging scroll on pale paper: lines of tiny Chinese characters form the outline of a nine-storey pagoda, from its pointed spire down to its pillars and base. Red seals sit in the margins at the top.",
+    "story": "Wang Shumin wrote the Diamond Sutra in tiny characters and let the lines make a nine-storey pagoda. His signature, low on the right, reads: “The good man Wang Shumin burned incense and respectfully wrote this.” The sutra itself speaks again and again to good men and good women, 善男子 and 善女人.",
+    "storySource": {
+      "title": "National Palace Museum, Taipei · Wang Shumin, Diamond Sutra Pagoda, record and transcription",
+      "url": "https://digitalarchive.npm.gov.tw/Collection/Detail/2730?dep=P"
+    }
+  },
+  "prajnaparamita-folio-1119": {
+    "file": "art/prajnaparamita-folio-1119.jpg",
+    "title": "Prajñāpāramitā, folio 1 of the Perfection of Wisdom manuscript of 1119 (detail)",
+    "creator": "Unknown scribe; painting added in Nepal",
+    "date": "14 September 1119",
+    "collection": "Cleveland Museum of Art (1938.301.1.b)",
+    "license": "CC0",
+    "source": "https://www.clevelandart.org/art/1938.301.1.b",
+    "w": 1105,
+    "h": 508,
+    "alt": "A detail of a long, worn palm leaf: in a small painted panel in the middle, a crowned goddess with four arms sits cross-legged before a red and white halo. Lines of dark Sanskrit script fill the leaf on both sides, and a hole for the binding cord cuts each end.",
+    "story": "This is the first leaf of a manuscript copied in 1119. In the middle sits Prajñāpāramitā, the Perfection of Wisdom pictured as a goddess. She has four arms and a crown. She holds a rosary and a palm leaf, like the one she is painted on, and one hand teaches. The words around her are a hymn in her praise.",
+    "storySource": {
+      "title": "Cleveland Museum of Art · Prajnaparamita flanked by two female figures, folio 1",
+      "url": "https://www.clevelandart.org/art/1938.301.1.b"
+    }
+  },
+  "tanyu-sixth-patriarch": {
+    "file": "art/tanyu-sixth-patriarch.jpg",
+    "title": "The Sixth Patriarch of Zen at the Moment of Enlightenment (detail)",
+    "creator": "Kanō Tan’yū (1602–1674); inscribed by Takuan Sōhō (1573–1645)",
+    "date": "Edo period, 1635–45",
+    "collection": "The Metropolitan Museum of Art (2006.174)",
+    "license": "Public domain",
+    "source": "https://www.metmuseum.org/art/collection/search/73193",
+    "w": 678,
+    "h": 1200,
+    "alt": "A detail of an ink painting in a few soft, wet strokes: a bald man crouches and grips a tall bamboo stalk with both hands. Bamboo leaves spread above him. A red seal sits at the lower left, and the painter’s signature and round red seal at the lower right.",
+    "story": "In a Zen story, Huineng wakes up just as he is about to split bamboo for firewood. Kanō Tan’yū painted this after Liang Kai’s famous picture of that moment, now in Tokyo. He left out almost every detail. On the full scroll, an inscription by the Zen monk Takuan Sōhō speaks of one knife stroke that cuts through all thoughts.",
+    "storySource": {
+      "title": "The Metropolitan Museum of Art · Kanō Tan’yū, The Sixth Patriarch of Zen at the Moment of Enlightenment",
+      "url": "https://www.metmuseum.org/art/collection/search/73193"
+    }
+  },
+  "kesa-from-noh-costume": {
+    "file": "art/kesa-from-noh-costume.jpg",
+    "title": "Buddhist Vestment (Kesa) Made from a Noh Costume (Karaori) with Autumn Grasses and Butterflies",
+    "creator": "Unknown Japanese weavers and sewers",
+    "date": "Edo period, 18th–19th century",
+    "collection": "The Metropolitan Museum of Art (19.93.10)",
+    "license": "Public domain",
+    "source": "https://www.metmuseum.org/art/collection/search/68313",
+    "w": 1200,
+    "h": 704,
+    "alt": "A wide rectangular robe laid flat, sewn from long strips of silk in orange and pale blue. Woven flowers, grasses and small butterflies in white, gold and dark blue cover every strip.",
+    "story": "In the later telling, Hongren gives Huineng his robe with the teaching. Monks’ robes were often sewn from donated cloth. The Met says this kesa was probably cut from a Noh costume, worn by a male actor playing a young woman. Later an old monk wore it, autumn grasses, butterflies and all.",
+    "storySource": {
+      "title": "The Metropolitan Museum of Art · Buddhist Vestment (Kesa) Made from a Noh Costume",
+      "url": "https://www.metmuseum.org/art/collection/search/68313"
+    }
+  },
+  "stein-cave-16-bundles": {
+    "file": "art/stein-cave-16-bundles.jpg",
+    "title": "Manuscript bundles in Cave 16, before the door of the library cave",
+    "creator": "Aurel Stein (1862–1943)",
+    "date": "Photograph 1907",
+    "collection": "Prints: British Library (Photo 392/57)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Dunhuang_Cave_16.jpg",
+    "w": 550,
+    "h": 386,
+    "alt": "A black-and-white photo of a cave temple: statues of the Buddha and attendants stand on an altar at the back, and painted figures cover the walls. In the foreground, round bundles of manuscripts are stacked on the floor, beside a low table and a bench.",
+    "story": "In 1907 Aurel Stein photographed bundles from the library cave, piled in front of its doorway. That plate was exposed twice. So the picture he published starts from another print of the empty cave, with the bundles drawn in. This image is most likely part photograph, part drawing.",
+    "storySource": {
+      "title": "British Library · Stein Collection, two photographs of Cave 16, Photo 392/57",
+      "url": "https://searcharchives.bl.uk/catalog/040-003080272"
     }
   }
 }
