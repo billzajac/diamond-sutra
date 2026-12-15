@@ -88,7 +88,10 @@ export function openSheet(view, opener = document.activeElement) {
   if (sheetOpen()) return pushSheet(view)
   sheetViews = [view]
   sheetOpener = opener
-  history.pushState({ ...history.state, sheet: true }, '')
+  // Without a history entry (a browser that refuses one), × and Escape still close the sheet.
+  try {
+    history.pushState({ ...history.state, sheet: true }, '')
+  } catch {}
   setPageInert(true)
   document.documentElement.classList.add('sheet-open')
   sheetRoot.hidden = false
@@ -117,6 +120,7 @@ function hideSheet() {
     location.hash = sheetLeaveTo
     sheetLeaveTo = ''
   } else if (sheetOpener?.isConnected) sheetOpener.focus({ preventScroll: true })
+  else document.querySelector('main')?.focus({ preventScroll: true })
 }
 
 // A link to another page in this book: the sheet's history entry goes first, then the page opens.

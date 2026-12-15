@@ -2,7 +2,7 @@ import { landscape } from './landscape.js'
 import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
 import { parseMarkup, plainText } from './markup.js'
-import { openSheet } from './sheet.js'
+import { openSheet, sheetOpen } from './sheet.js'
 import {
   STORAGE_WARNING,
   addDraw,
@@ -40,7 +40,8 @@ const han = (p) =>
 const inline = (s) =>
   parseMarkup(s).flatMap((part) => {
     if (typeof part === 'string') return han(part)
-    if (!books.glossary?.[part.id]) return han(part.text)
+    // Before the glossary loads, every link is a button; settleTerms() turns unknown ones back into words.
+    if (books.glossary && !Object.hasOwn(books.glossary, part.id)) return han(part.text)
     const term = el('button', 'term', ...han(part.text))
     term.type = 'button'
     term.dataset.term = part.id
@@ -192,6 +193,37 @@ function contents(type) {
 }
 // "Words in this section": glossary characters and words whose Chinese occurs in this section's Chinese.
 // Longer words come first (次第 before 第). The Chinese itself carries no buttons: it stays the witness.
+// The glossary loads on first use (a page with drawer links or Chinese), never with the cover.
+let glossaryLoad
+function loadGlossary() {
+  if (books.glossary) return Promise.resolve(books.glossary)
+  glossaryLoad ||= fetch('/data/glossary.json')
+    .then((res) => {
+      if (!res.ok) throw Error(res.status)
+      return res.json()
+    })
+    .then((glossary) => (books.glossary = glossary))
+    .catch((error) => {
+      glossaryLoad = undefined
+      throw error
+    })
+  return glossaryLoad
+}
+const knownTerm = (id) => Boolean(books.glossary && Object.hasOwn(books.glossary, id))
+// Once the glossary is here: links to unknown ids become plain words, and each section gets its chips.
+function settleTerms() {
+  for (const term of main.querySelectorAll('button.term'))
+    if (!knownTerm(term.dataset.term)) term.replaceWith(...term.childNodes)
+  for (const slot of main.querySelectorAll('.chips-slot'))
+    slot.replaceWith(...chips(books.p[slot.dataset.n - 1]))
+}
+// Where a section's chips go once the glossary has loaded.
+function chipsSlot(n) {
+  const slot = el('div', 'chips-slot')
+  slot.hidden = true
+  slot.dataset.n = n
+  return slot
+}
 function chips(s) {
   const found = Object.entries(books.glossary || {})
     .filter(([, g]) => ['character', 'word'].includes(g.kind) && g.zh && s.zh.includes(g.zh))
@@ -232,7 +264,12 @@ function reading(s, continuous = false) {
     : []
   return [
     ...text(s.en),
-    details('Read the Chinese', zh, ...chips(s), route('about', 'About the source  →')),
+    details(
+      'Read the Chinese',
+      zh,
+      chipsSlot(s.n),
+      route('about', 'About the source  →'),
+    ),
     details(
       'In the margin',
       ...text(s.note),
@@ -539,6 +576,7 @@ const KINDS = {
   story: 'Story',
   text: 'Text',
   event: 'Event',
+  art: 'Art',
 }
 // Where each drawer is linked from: sections, chapters, practices and other drawers. Built once, on first use.
 let backlinks
@@ -670,7 +708,7 @@ function store() {
   if (history.state?.visit === visit.token) keep({ ...history.state, ...place })
 }
 function remember() {
-  if (!visit || restoring) return
+  if (!visit || restoring || sheetOpen()) return
   visit.y = window.scrollY
   visit.open = Array.from(main.querySelectorAll('details'), (d) => d.open)
   if (pending === undefined) pending = setTimeout(store, 300)
@@ -678,7 +716,7 @@ function remember() {
 window.addEventListener('scroll', remember, { passive: true })
 main.addEventListener('toggle', remember, true)
 document.addEventListener('click', (event) => {
-  if (event.target.closest('a')) {
+  if (event.target.closest('a') && !sheetOpen()) {
     remember()
     store()
   }
@@ -707,6 +745,13 @@ function render() {
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
   main.replaceChildren(...nodes)
+  if (main.querySelector('button.term, .chips-slot')) {
+    const shown = main.firstChild
+    loadGlossary().then(
+      () => main.firstChild === shown && settleTerms(),
+      () => {},
+    )
+  }
   const h1 = main.querySelector('h1').textContent
   document.title =
     (type === 'p' && nodes[0].tagName === 'ARTICLE' ? numbered(n) + ' · ' : '') +
@@ -761,7 +806,7 @@ function render() {
 try {
   if (!globalThis.diamondBook)
     await Promise.all(
-      [...Object.keys(types), 'glossary'].map(async (type) => {
+      Object.keys(types).map(async (type) => {
         const res = await fetch('/data/' + (type === 'p' ? 'sections' : type) + '.json')
         if (!res.ok) throw Error(res.status)
         books[type] = await res.json()
@@ -771,7 +816,16 @@ try {
   // A tap on a drawer link, in the page or in an open drawer, opens that drawer.
   document.addEventListener('click', (event) => {
     const term = event.target.closest?.('button.term')
-    if (term && books.glossary?.[term.dataset.term]) openSheet(drawerView(term.dataset.term), term)
+    if (!term) return
+    // The page's place goes into its history entry before the sheet's entry is added on top.
+    if (!sheetOpen()) {
+      remember()
+      store()
+    }
+    loadGlossary().then(
+      () => knownTerm(term.dataset.term) && openSheet(drawerView(term.dataset.term), term),
+      () => {},
+    )
   })
   // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a
   // later keystroke here cannot write the older text over it.

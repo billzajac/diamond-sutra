@@ -9,7 +9,18 @@ const sections = read('sections')
 const history = read('history')
 const practice = read('practice')
 const glossary = read('glossary')
-const KINDS = ['person', 'place', 'idea', 'word', 'character', 'deity', 'story', 'text', 'event']
+const KINDS = [
+  'person',
+  'place',
+  'idea',
+  'word',
+  'character',
+  'deity',
+  'story',
+  'text',
+  'event',
+  'art',
+]
 const words = (s) => s.split(/\s+/).filter(Boolean).length
 const links = (s) => parseMarkup(s || '').filter((part) => typeof part !== 'string')
 

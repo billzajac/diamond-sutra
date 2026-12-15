@@ -619,6 +619,7 @@ button.term:hover {
   }
 }
 .grab {
+  touch-action: none;
   width: 44px;
   height: 5px;
   margin: 10px auto 2px;
@@ -662,7 +663,7 @@ button.term:hover {
 .sheet-body {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0.6rem 22px 2.2rem;
+  padding: 0.6rem 22px calc(2.2rem + env(safe-area-inset-bottom));
   font-size: 1.2rem;
 }
 .sheet .forms {

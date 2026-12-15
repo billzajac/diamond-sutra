@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { plainText } from '../app/markup.js'
 
 test('Library search, excerpts and section links match the current text', () => {
   const read = (name) => readFileSync(new URL('../app/data/' + name, import.meta.url))
@@ -25,7 +26,8 @@ test('Library search, excerpts and section links match the current text', () => 
   )
   assert.deepEqual(
     ex.excerpts,
-    sections.flatMap((s) => [s.en, s.note, s.question]),
+    sections.flatMap((s) => [s.en, s.note, s.question].map(plainText)),
+    'the Library shows the words a reader sees, with no drawer markup',
   )
   assert.deepEqual(
     deep.units,

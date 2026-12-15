@@ -436,7 +436,9 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   term.dataset.term = 'huineng'
   d.querySelector('article p').append(term)
   term.focus()
+  const tick = () => new Promise((resolve) => setTimeout(resolve))
   term.click()
+  await tick()
   const dialog = () => d.querySelector('[role="dialog"]')
   assert.ok(dialog() && !dialog().closest('[hidden]'))
   assert.equal(dialog().querySelector('h2').textContent, 'Huineng')
@@ -444,6 +446,7 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   assert.equal(w.location.hash, '#/p/1')
   assert.ok(d.querySelector('main').inert, 'the page under the sheet is inert')
   dialog().querySelector('button.term[data-term="hongren"]').click()
+  await tick()
   assert.equal(dialog().querySelector('h2').textContent, 'Hongren')
   const backButton = dialog().querySelector('button[aria-label="Back"]')
   assert.ok(!backButton.hidden)
@@ -457,12 +460,14 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   assert.ok(!d.querySelector('main').inert)
   // Escape closes too.
   term.click()
+  await tick()
   d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }))
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.ok(dialog().closest('[hidden]'))
   assert.ok(!w.history.state?.sheet)
   // A link that leaves the page: the sheet's entry goes first, so Back finds the page with no sheet.
   term.click()
+  await tick()
   const leave = d.createElement('a')
   leave.href = '#/p/2'
   dialog().querySelector('.sheet-body').append(leave)
@@ -510,6 +515,7 @@ test('Section 32 shows its words under the Chinese, longest first', async (t) =>
     cidi: entry('次第', '次第 · in order'),
   }
   goTo(w, '#/p/32')
+  await new Promise((resolve) => setTimeout(resolve))
   const chips = [...d.querySelectorAll('.chips button.term')].map((b) => b.dataset.term)
   assert.deepEqual(chips, ['menghuan', 'lu'])
   assert.equal(d.querySelector('.chips .zh').lang, 'zh-Hant')
