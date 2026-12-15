@@ -3,6 +3,7 @@ import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
 import { parseMarkup, plainText } from './markup.js'
 import { openSheet, sheetOpen } from './sheet.js'
+import { yearText } from './time.js'
 import {
   STORAGE_WARNING,
   addDraw,
@@ -204,12 +205,17 @@ function contents(type) {
 const dataLoads = {}
 function loadData(name) {
   if (books[name]) return Promise.resolve(books[name])
+  // The offline copy carries every file it has: there is nothing to fetch.
+  if (books.offline) return Promise.reject(Error('offline: no ' + name))
   dataLoads[name] ||= fetch('/data/' + name + '.json')
     .then((res) => {
       if (!res.ok) throw Error(res.status)
       return res.json()
     })
-    .then((data) => (books[name] = data))
+    .then((data) => {
+      backlinks = undefined // "Appears in" is built again with the new file
+      return (books[name] = data)
+    })
     .catch((error) => {
       delete dataLoads[name]
       throw error
@@ -614,6 +620,14 @@ function appearsIn(id) {
     })
     for (const [term, g] of Object.entries(books.glossary || {}))
       for (const field of [g.body, g.more]) add(field, { key: 'term:' + term, name: g.title, term })
+    // Timeline events and map routes name their drawers by id, not with markup.
+    const point = (id, place) => add('[[x|' + id + ']]', place)
+    for (const e of books.timeline || [])
+      if (e.id)
+        point(e.id, { key: 'timeline', name: 'Timeline · ' + yearText(e.from, e.to, e.approx) })
+    for (const r of books.routes || [])
+      for (const id of [r.who, ...r.stages.flatMap((st) => [st.from, st.to])])
+        if (id) point(id, { key: 'map', name: 'Map · ' + r.title })
   }
   return (backlinks.get(id) || []).filter((place) => place.term !== id)
 }
@@ -739,9 +753,42 @@ document.addEventListener('click', (event) => {
   }
 })
 window.addEventListener('pagehide', store)
+// The files a page needs before it can show and restore its place in one go. `required` files are the page's own
+// content; the others are extras (lanes, art), and the page shows without them when they do not load.
+function needs(type, id) {
+  if (type === 'history' && id) return { extras: ['timeline', 'art'] }
+  if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
+  if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
+  return {}
+}
+let waitedFor = '' // the hash whose data was waited for once, so a failed load does not wait again
 function render() {
   const [type, id, target] = location.hash.slice(2).split('/')
   const n = Number(id)
+  const { required = [], extras = [] } = needs(type, id)
+  const missing = [...required, ...extras].filter((name) => !books[name])
+  if (missing.length && !books.offline && waitedFor !== location.hash) {
+    const hash = (waitedFor = location.hash)
+    Promise.allSettled(missing.map(loadData)).then(() => {
+      if (location.hash === hash) render()
+    })
+    return
+  }
+  waitedFor = ''
+  if (required.some((name) => !books[name])) {
+    main.replaceChildren(
+      el(
+        'div',
+        'opening',
+        heading('h1', 'This page did not load'),
+        el('p', '', 'Check the connection and try again.'),
+        button('Try again', () => render()),
+        route('history', 'Return to the history'),
+      ),
+    )
+    main.focus({ preventScroll: true })
+    return
+  }
   const pages = {
     '': home,
     contents: () => contents('p'),
@@ -850,7 +897,11 @@ try {
     }
     // The last tap wins. A tap made while the glossary loads opens nothing if the reader has moved on.
     termWanted = term
-    loadGlossary().then(
+    // Timeline and routes come too, for "Appears in"; the drawer opens without them if they fail.
+    Promise.all([
+      loadGlossary(),
+      Promise.allSettled([loadData('timeline'), loadData('routes')]),
+    ]).then(
       () => {
         if (termWanted !== term || !term.isConnected) return
         termWanted = null

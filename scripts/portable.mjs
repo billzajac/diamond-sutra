@@ -1,5 +1,5 @@
 // One self-contained copy for reading without a web server.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 const file = (name) => readFileSync('app/' + name)
 const read = (name) => file(name).toString()
@@ -9,12 +9,24 @@ const css = read('book.css').replace(
   (_, name) => 'url(' + uri(name, 'font/woff2') + ')',
 )
 const book = {}
-for (const name of ['sections', 'history', 'practice', 'glossary']) {
-  book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
+for (const name of [
+  'sections',
+  'history',
+  'practice',
+  'glossary',
+  'timeline',
+  'map',
+  'routes',
+  'art',
+]) {
+  if (existsSync('app/data/' + name + '.json'))
+    book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
 }
+// The offline copy carries no images: figures show their caption and their source link.
+book.offline = true
 // Every module goes into one script: imports go (multi-line ones too), exports become plain declarations, so every
 // top-level name must be unique across modules.
-const script = ['store', 'markup', 'sheet', 'landscape', 'plates', 'draw', 'reader']
+const script = ['store', 'markup', 'sheet', 'landscape', 'plates', 'draw', 'map', 'time', 'reader']
   .map((name) =>
     read(name + '.js')
       .replace(/^import [^;]*?from '[^']+'\n?/gms, '')
