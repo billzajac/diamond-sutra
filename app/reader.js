@@ -48,6 +48,7 @@ function save(k, v) {
     if (v) localStorage.setItem(k, v)
     else localStorage.removeItem(k)
     fallback.delete(k)
+    blocked = false
     return true
   } catch {
     blocked = true
