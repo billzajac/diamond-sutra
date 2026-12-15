@@ -274,7 +274,7 @@ test('draw from the cover, record it, and come back to the result', async (t) =>
   goTo(w, '#/draw/how')
   assert.equal(d.querySelector('h1').textContent, 'How the draw works')
   assert.match(main.textContent, /one chance in thirty-two/)
-  assert.match(main.textContent, /starting with the eldest monk/)
+  assert.match(main.textContent, /in order of seniority/)
   const sources = [...main.querySelectorAll('a.source')].map((a) => a.href)
   assert.ok(sources.includes('https://epitaka.org/en/book/Sp-iv/sal%C4%81kabhattakath%C4%81-450'))
 })
