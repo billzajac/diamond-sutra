@@ -35,7 +35,8 @@
         "title": "Wikipedia · Bimbisara",
         "url": "https://en.wikipedia.org/wiki/Bimbisara"
       }
-    ]
+    ],
+    "id": "magadha"
   },
   {
     "from": -500,
@@ -48,7 +49,8 @@
         "title": "Wikipedia · Kosala",
         "url": "https://en.wikipedia.org/wiki/Kosala"
       }
-    ]
+    ],
+    "id": "magadha"
   },
   {
     "from": -480,
@@ -143,7 +145,8 @@
         "title": "Wikipedia · Prajñāpāramitā",
         "url": "https://en.wikipedia.org/wiki/Prajnaparamita"
       }
-    ]
+    ],
+    "id": "gandhara"
   },
   {
     "from": 68,
@@ -154,7 +157,8 @@
         "title": "Wikipedia · White Horse Temple",
         "url": "https://en.wikipedia.org/wiki/White_Horse_Temple"
       }
-    ]
+    ],
+    "id": "luoyang"
   },
   {
     "from": 98,
@@ -179,7 +183,8 @@
         "title": "Wikipedia · Kanishka",
         "url": "https://en.wikipedia.org/wiki/Kanishka"
       }
-    ]
+    ],
+    "id": "kanishka"
   },
   {
     "from": 178,
@@ -191,7 +196,8 @@
         "title": "Wikipedia · Lokaksema (Buddhist monk)",
         "url": "https://en.wikipedia.org/wiki/Lokaksema_(Buddhist_monk)"
       }
-    ]
+    ],
+    "id": "mahayana"
   },
   {
     "from": 366,
@@ -216,7 +222,8 @@
         "title": "Wikipedia · Chandragupta II",
         "url": "https://en.wikipedia.org/wiki/Chandragupta_II"
       }
-    ]
+    ],
+    "id": "gupta-empire"
   },
   {
     "from": 383,
@@ -245,7 +252,8 @@
         "title": "Wikipedia · Faxian",
         "url": "https://en.wikipedia.org/wiki/Faxian"
       }
-    ]
+    ],
+    "id": "faxian"
   },
   {
     "from": 401,
@@ -330,7 +338,8 @@
         "title": "Wikipedia · Tang dynasty",
         "url": "https://en.wikipedia.org/wiki/Tang_dynasty"
       }
-    ]
+    ],
+    "id": "tang-dynasty"
   },
   {
     "from": 627,
@@ -415,7 +424,8 @@
         "title": "Internet Encyclopedia of Philosophy · Huineng",
         "url": "https://iep.utm.edu/huineng/"
       }
-    ]
+    ],
+    "id": "shenhui"
   },
   {
     "from": 750,
@@ -427,7 +437,8 @@
         "title": "Wikipedia · Pala Empire",
         "url": "https://en.wikipedia.org/wiki/Pala_Empire"
       }
-    ]
+    ],
+    "id": "mahayana"
   },
   {
     "from": 750,
@@ -465,7 +476,8 @@
         "title": "Wikipedia · Abbasid Caliphate",
         "url": "https://en.wikipedia.org/wiki/Abbasid_Caliphate"
       }
-    ]
+    ],
+    "id": "samarra"
   },
   {
     "from": 838,
@@ -477,7 +489,8 @@
         "title": "Wikipedia · Ennin",
         "url": "https://en.wikipedia.org/wiki/Ennin"
       }
-    ]
+    ],
+    "id": "ennin"
   },
   {
     "from": 842,
@@ -631,7 +644,8 @@
         "title": "Project Gutenberg · Samuel Beal, The Vajra-chhedika",
         "url": "https://www.gutenberg.org/files/64622/64622-h/64622-h.htm"
       }
-    ]
+    ],
+    "id": "samuel-beal"
   },
   {
     "from": 1868,
@@ -765,7 +779,8 @@
         "title": "Project Gutenberg · William Gemmell, The Diamond Sutra",
         "url": "https://www.gutenberg.org/files/64623/64623-h/64623-h.htm"
       }
-    ]
+    ],
+    "id": "william-gemmell"
   },
   {
     "from": 1926,
@@ -853,7 +868,8 @@
         "title": "Wikipedia · International Dunhuang Programme",
         "url": "https://en.wikipedia.org/wiki/International_Dunhuang_Programme"
       }
-    ]
+    ],
+    "id": "idp"
   },
   {
     "from": 2022,
