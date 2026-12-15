@@ -762,6 +762,8 @@ button.term.chip .zh {
   .sheet h2 {
     font-size: 1.6rem;
     line-height: 1.15;
+  }
+}
 /* The journal and the Sync box. The core (js/core) names these classes; the look is Diamond's own. */
 .btn {
   min-height: 44px;
