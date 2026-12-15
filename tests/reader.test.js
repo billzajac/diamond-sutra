@@ -229,3 +229,49 @@ test('journal lists draws, clears them, and downloads them', async (t) => {
   w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
   assert.equal(d.querySelectorAll('.draw-entry').length, 1)
 })
+
+test('draw from the cover, record it, and come back to the result', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/', (w) => {
+    Object.defineProperty(w.crypto, 'getRandomValues', {
+      value: (a) => {
+        a[0] = 9
+        return a
+      },
+    })
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const linkTo = (text) =>
+    [...d.querySelectorAll('main a')].find((a) => a.textContent.includes(text))
+  assert.ok(linkTo('Begin reading').href.endsWith('#/p/1'))
+  assert.ok(linkTo('Draw a section').href.endsWith('#/draw'))
+  goTo(w, '#/draw')
+  const draw = d.querySelector('button.draw-go')
+  draw.click()
+  draw.click()
+  const draws = JSON.parse(w.localStorage.getItem('diamond:draws'))
+  assert.equal(draws.length, 1)
+  assert.equal(draws[0].n, 10)
+  const main = d.querySelector('main')
+  assert.match(main.textContent, /Section 10/)
+  assert.match(main.textContent, /Let the heart arise/)
+  assert.ok(linkTo('Read section 10').href.endsWith('#/p/10'))
+  assert.equal(w.history.state.drawn, 10)
+  goTo(w, '#/p/10')
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.history.back()
+  })
+  assert.match(main.textContent, /Section 10/)
+  assert.equal(
+    JSON.parse(w.localStorage.getItem('diamond:draws')).length,
+    1,
+    'Back draws nothing new',
+  )
+  goTo(w, '#/')
+  assert.match(d.querySelector('.recent').textContent, /10 · Let the heart arise/)
+  goTo(w, '#/draw/how')
+  assert.equal(d.querySelector('h1').textContent, 'How the draw works')
+  assert.match(main.textContent, /one chance in thirty-two/)
+})

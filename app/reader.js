@@ -1,6 +1,16 @@
 import { landscape } from './landscape.js'
 import { plate } from './plates.js'
-import { STORAGE_WARNING, reflectionKey, storageBlocked, storeRead, storeSave } from './store.js'
+import { basket, drawTicket } from './draw.js'
+import {
+  STORAGE_WARNING,
+  addDraw,
+  clearDraws,
+  readDraws,
+  reflectionKey,
+  storageBlocked,
+  storeRead,
+  storeSave,
+} from './store.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -92,10 +102,15 @@ function home() {
       Object.assign(label('金 剛 般 若 波 羅 蜜 經'), { lang: 'zh-Hant' }),
       heading('h1', 'The Diamond Sutra'),
       el('i', '', 'Where do I end?'),
-      route(
-        'p/' + (resume ? last : 1),
-        resume ? 'Continue · ' + numbered(last) + '  →' : 'Begin reading  →',
-        'primary',
+      el(
+        'div',
+        'actions',
+        route(
+          'p/' + (resume ? last : 1),
+          resume ? 'Continue · ' + numbered(last) + '  →' : 'Begin reading  →',
+          'primary',
+        ),
+        route('draw', 'Draw a section', 'secondary'),
       ),
     ),
   )
@@ -105,7 +120,21 @@ function home() {
     heading('h2', 'The dialogue'),
     route('all', 'Read continuously  →'),
   )
-  return [hero, intro, list(books.p, 'p')]
+  const recent = readDraws()
+    .filter((d) => books.p[d.n - 1])
+    .slice(-3)
+    .reverse()
+  const drawn = recent.length
+    ? el(
+        'div',
+        'recent',
+        heading('h2', 'Recent draws'),
+        ...recent.map((d) =>
+          route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
+        ),
+      )
+    : ''
+  return [hero, drawn, intro, list(books.p, 'p')]
 }
 function contents(type) {
   const data = books[type]
@@ -301,6 +330,77 @@ function journal() {
   }
   return [body]
 }
+function drawPage() {
+  const result = el('div', 'draw-result')
+  result.setAttribute('aria-live', 'polite')
+  const show = (n) => {
+    const s = books.p[n - 1]
+    result.replaceChildren(
+      label('Section ' + numbered(n)),
+      heading('h2', s.title),
+      el('p', 'first-line', s.en.split('\n\n')[0]),
+      el(
+        'div',
+        'actions',
+        route('p/' + n, 'Read section ' + n + '  →', 'primary'),
+        button('Draw again', () => {
+          keep({ ...history.state, drawn: undefined })
+          render()
+        }),
+      ),
+    )
+  }
+  const shown = books.p[history.state?.drawn - 1] ? history.state.drawn : 0
+  const figure = basket({
+    shown,
+    onDraw() {
+      const n = drawTicket()
+      addDraw(n)
+      keep({ ...history.state, drawn: n })
+      return n
+    },
+    done: show,
+  })
+  if (shown) show(shown)
+  return [
+    el(
+      'article',
+      'page draw',
+      label('Salākā · a meal ticket'),
+      heading('h1', 'Draw a section'),
+      ...text(
+        'Like the meal tickets monks once drew from a basket. Each of the thirty-two sections has the same chance.',
+      ),
+      figure,
+      result,
+      route('draw/how', 'How the draw works', 'source'),
+    ),
+  ]
+}
+function drawHow() {
+  return [
+    el(
+      'article',
+      'page',
+      route('draw', 'Draw a section', 'label'),
+      heading('h1', 'How the draw works'),
+      ...text(
+        'In the monasteries of early India, a lay supporter sometimes offered a meal to a few monks rather than to all of them. Tradition says the meals were then given out by lot: slips of wood, bamboo or palm leaf, each marked with the meal it stood for, stirred in a basket or a fold of a robe. Buddhaghosa’s commentary on the Vinaya describes this.\n\nThe draw here borrows that picture. Nothing says the Buddha or the monks chose teachings this way. The thirty-two sections are later reading aids.\n\nThere’s a gentle irony I like. In Section 1 the Buddha goes for food from house to house in order, 次第, the opposite of a lottery. A meal by ticket and a meal in order: two ways of not choosing who feeds you.\n\nYour browser picks the section with its secure random numbers, before the basket moves. Each section has exactly one chance in thirty-two. The tickets go back after every draw.',
+      ),
+      link(
+        'https://www.wisdomlib.org/buddhism/book/vinaya-3-the-cullavagga/d/doc370293.html',
+        'Vinaya, Cullavagga 6.21: meals by ticket ↗',
+        'source',
+      ),
+      link(
+        'https://epitaka.org/en/book/Sp-iv/sal%C4%81kabhattakath%C4%81-450',
+        'Samantapāsādikā: the account of meal tickets ↗',
+        'source',
+      ),
+      route('draw', 'Draw a section  →', 'primary'),
+    ),
+  ]
+}
 function about() {
   return [
     el(
@@ -376,7 +476,14 @@ window.addEventListener('pagehide', store)
 function render() {
   const [type, id, target] = location.hash.slice(2).split('/')
   const n = Number(id)
-  const pages = { '': home, contents: () => contents('p'), journal, all: continuous, about }
+  const pages = {
+    '': home,
+    contents: () => contents('p'),
+    journal,
+    all: continuous,
+    about,
+    draw: () => (id === 'how' ? drawHow() : drawPage()),
+  }
   const group = Object.hasOwn(types, type)
   let nodes
   if (group && !id) nodes = contents(type)
