@@ -126,8 +126,13 @@ canvas,
   z-index: -2;
 }
 .hero:after {
-  content: '';
-  background: linear-gradient(90deg, #0c2930 1%, #0c2930da 28%, transparent 69%);
+  content: "";
+  background: linear-gradient(
+    90deg,
+    #0c2930 1%,
+    #0c2930da 28%,
+    transparent 69%
+  );
   z-index: -1;
 }
 .cover {
@@ -213,7 +218,7 @@ button {
 .draws {
   font-size: 1.2rem;
 }
-button[aria-disabled='true'] {
+button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: default;
 }
@@ -362,7 +367,7 @@ details p {
 }
 .chinese p {
   font:
-    1.25rem/2 'Songti TC',
+    1.25rem/2 "Songti TC",
     serif;
   letter-spacing: 0.045em;
 }
@@ -625,6 +630,11 @@ button.term {
 .sheet header {
   flex-shrink: 0;
 }
+/* A drag here moves the sheet, not the page under it (and starts no pull-to-refresh). */
+.sheet header,
+.scrim {
+  touch-action: none;
+}
 .grab {
   touch-action: none;
   width: 44px;
@@ -704,6 +714,7 @@ button.term {
 }
 html.sheet-open {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet {
@@ -737,7 +748,9 @@ button.term.chip {
   font: 500 0.95rem/1.3 var(--sans);
 }
 button.term.chip .zh {
-  font: 1.3rem/1 'Songti TC', serif;
+  font:
+    1.3rem/1 "Songti TC",
+    serif;
   white-space: nowrap;
   overflow-wrap: normal;
 }

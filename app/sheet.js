@@ -184,6 +184,7 @@ function pullToClose() {
       moved = event.touches[0].clientY - startY
       if (moved < 0) {
         startY = null
+        sheetPanel.classList.remove('dragging')
         sheetPanel.style.transform = ''
         return
       }
@@ -192,6 +193,12 @@ function pullToClose() {
     },
     { passive: true },
   )
+  // The phone can take a drag over (a system gesture): the sheet goes back to its place.
+  sheetPanel.addEventListener('touchcancel', () => {
+    sheetPanel.classList.remove('dragging')
+    sheetPanel.style.transform = ''
+    startY = null
+  })
   sheetPanel.addEventListener('touchend', () => {
     sheetPanel.classList.remove('dragging')
     if (startY !== null && moved > 90) closeSheet()

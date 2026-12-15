@@ -270,7 +270,13 @@ function reading(s, continuous = false) {
     : []
   return [
     ...text(s.en),
-    details('Read the Chinese', zh, chipsSlot(s.n), route('about', 'About the source  →')),
+    details(
+      'Read the Chinese',
+      zh,
+      // With the glossary here already, the chips go in now, before the place is restored.
+      ...(books.glossary ? chips(s) : [chipsSlot(s.n)]),
+      route('about', 'About the source  →'),
+    ),
     details(
       'In the margin',
       ...text(s.note),
@@ -647,7 +653,7 @@ function drawerView(id) {
                 label('Appears in'),
                 ...places.map((place) =>
                   place.term
-                    ? termButton(place.term, place.name)
+                    ? termButton(place.term, el('span', '', ...han(place.name)))
                     : route(place.key, place.name + '  →'),
                 ),
               ),
@@ -690,6 +696,7 @@ let visit
 // when the reader has gone Back or on in the meantime.
 let pending
 let restoring = false
+let restored = null // { at, y }: where this page was scrolled to, and the place it was meant to reach
 // Browsers limit replaceState calls (WebKit: 100 in 10 s) and throw past that; the place in memory still holds.
 function keep(state) {
   try {
@@ -753,10 +760,18 @@ function render() {
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
   main.replaceChildren(...nodes)
-  if (main.querySelector('button.term, .chips-slot')) {
+  restored = null
+  if (books.glossary) settleTerms()
+  else if (main.querySelector('button.term, .chips-slot')) {
     const shown = main.firstChild
     loadGlossary().then(
-      () => main.firstChild === shown && settleTerms(),
+      () => {
+        if (main.firstChild !== shown) return
+        const y = scrollY
+        settleTerms()
+        // The chips came after the place was restored. If the reader has not moved, go to the place again.
+        if (restored && y === restored.at && restored.y !== y) window.scrollTo(0, restored.y)
+      },
       () => {},
     )
   }
@@ -788,6 +803,7 @@ function render() {
       d.open = !!previous.open[i]
     })
     window.scrollTo(0, previous.y)
+    restored = { at: scrollY, y: previous.y }
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
     if (!inMemory && document.fonts && document.fonts.status !== 'loaded') {
       restoring = true
@@ -840,7 +856,17 @@ try {
         if (knownTerm(term.dataset.term)) openSheet(drawerView(term.dataset.term), term)
       },
       () => {
-        if (termWanted === term) termWanted = null
+        if (termWanted !== term || !term.isConnected) return
+        termWanted = null
+        // Something to see, not a dead tap. Tapping again tries the load again.
+        openSheet(
+          () => ({
+            kind: 'Note',
+            title: 'This note did not load',
+            nodes: [el('p', '', 'Check the connection, close this, and tap the word again.')],
+          }),
+          term,
+        )
       },
     )
   })

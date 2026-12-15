@@ -60,7 +60,10 @@ test('every entry is complete and sourced', () => {
   for (const [id, g] of Object.entries(glossary)) {
     assert.match(id, /^[a-z0-9-]+$/)
     assert.ok(g.title && KINDS.includes(g.kind), id)
-    assert.ok(g.body && words(plainText(g.body)) <= 90, `${id} body has ${words(g.body)} words`)
+    assert.ok(
+      g.body && words(plainText(g.body)) <= 90,
+      `${id} body has ${words(plainText(g.body))} words`,
+    )
     if (g.more) assert.ok(words(plainText(g.more)) <= 250, `${id} more is too long`)
     assert.ok(g.sources?.length, id + ' has a source')
     for (const s of g.sources) assert.ok(s.title && new URL(s.url).protocol === 'https:', id)
