@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Release R1 of the playful reader: a salākā ticket draw with an animated basket, a journal history of draws, the two short practices with step-by-step breathing, and stable practice ids.
+**Goal:** Release R1 of the playful reader: a salākā ticket draw with an animated basket, a journal history of draws, three short practices with step-by-step breathing, and stable practice ids.
 
 **Architecture:** Two new ES modules beside `app/reader.js`: `app/draw.js` (pure draw logic plus the basket SVG view) and `app/store.js` (the storage helpers and the draw history, moved out of `reader.js`). `reader.js` keeps routing and pages. `scripts/portable.mjs` concatenates every module into one script, so every top-level name is unique across modules, and its `export` stripping covers `export const` too.
 
@@ -91,7 +91,7 @@
 - [ ] **Step 5: Run** `npm test`. Expected: PASS.
 - [ ] **Step 6: Commit** `The draw: salākā tickets in a basket, 1/32 each, result kept for Back; cover and recent draws`.
 
-### Task 4: Stable practice ids and the two short practices
+### Task 4: Stable practice ids and the short practices (a third, "Looking into my phone", was added during R1)
 
 **Files:**
 - Modify: `app/data/practice.json`, `app/plates.js`, `app/reader.js`, `app/book.css`, `tests/content.test.js`
