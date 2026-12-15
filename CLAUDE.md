@@ -31,10 +31,16 @@ any change to the reader. Run `npm run library` after any change to
   - `markup.js`: drawer links `[[shown text|id]]` in `en`, `note`, `question` and chapter bodies; `plainText()`
     gives the words a reader sees (the journal download, previews and the Library export use it).
   - `sheet.js`: the drawer sheet. The whole sheet is one history entry (`sheet: true`); Back closes it.
+  - `map.js`: maps as SVG from `data/map.json` (built once by `scripts/build-map.py` from Natural Earth 1:50m:
+    land, lakes, rivers, no borders). Place buttons sit over the drawing; close places share one button.
+  - `time.js`: `yearText()` and centuries for the timeline.
   - `landscape.js` (the cover) and `plates.js` (the line illustrations) draw on canvas.
   - `data/sections.json`, `practice.json`, `history.json`: the content. `data/glossary.json`: the drawers
     (`id → { title, kind, zh?, sa?, pi?, dates?, place?, body ≤ 90 words, more? ≤ 250, sources }`), loaded on
-    first use, never with the cover.
+    first use, never with the cover. Also on first use: `timeline.json` (sorted by `from`, BCE negative, four lanes),
+    `routes.json` (stages between place drawers, each with a certainty and a source), `map.json`, and `art.json`
+    with `app/art/*.jpg`. `loadData(name)` loads each once; a route's page waits for its files (`needs()`), then
+    renders and restores its place once. History chapters carry `era: [from, to]` and `art: [id]`.
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.
@@ -56,6 +62,10 @@ any change to the reader. Run `npm run library` after any change to
 - **Drawers.** Markup changes no word: `tests/glossary.test.js` holds a hash of the plain text. Link a term in a
   section's English only where it first appears in the book or is central there (at most 6). Never mark up `zh`.
   Every drawer states only what its sources support, and hedges legends ("the Platform Sutra tells").
+- **Art.** Public domain or CC0 only, from Commons file pages, The Met, Cleveland, the Art Institute of Chicago,
+  or the British Library where it says public domain. For a 3D object the photo's own license counts. At most
+  260 KB a file, with `width` and `height` set. `tests/art.test.js` holds these rules. The offline copy has no
+  images: it shows the caption and the link.
 - **Content.** The English, notes, questions, meditations and history chapters are new writing.
   Thích Nhất Hạnh's teaching inspired the meditations; do not copy his text or any modern translation.
   History chapters link to their sources.
