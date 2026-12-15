@@ -1,6 +1,6 @@
 # Journal saving and passkey sync — design
 
-Date: 2026-12-15. Status: draft, waiting for Billy's approval. Revised after a builder check and a
+Date: 2026-12-15. Status: approved by Billy on 2026-12-15, with the five differences from Tao as written. Revised after a builder check and a
 five-seat deep panel (Astra, Opus, Fable, Neon for Kimi, Flash).
 
 ## Intent
