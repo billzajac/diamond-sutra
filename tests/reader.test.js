@@ -128,3 +128,40 @@ test('a reload or a discarded tab returns to the same place', async (t) => {
   assert.equal(again.window.scrollY, 640)
   assert.ok(again.window.document.querySelector('details').open)
 })
+test('a save that waits keeps its own visit after a navigation, and a focused editor takes newer text', async (t) => {
+  const open = (state, place) =>
+    new JSDOM(portable(), {
+      url: 'https://diamond.windupworkshop.com/#/p/2',
+      runScripts: 'dangerously',
+      beforeParse(w) {
+        w.scrollTo = (_, y) => {
+          w.scrollY = y
+        }
+        w.HTMLElement.prototype.scrollIntoView = () => {}
+        w.HTMLCanvasElement.prototype.getContext = () => null
+        if (state) w.history.replaceState(state, '')
+        if (place) w.sessionStorage.setItem('diamond:place:' + state.visit, JSON.stringify(place))
+      },
+    })
+  const first = open()
+  t.after(() => first.window.close())
+  const w = first.window
+  const token = w.history.state.visit
+  w.scrollTo(0, 640)
+  w.dispatchEvent(new w.Event('scroll'))
+  // No click: the reader leaves before the 300 ms save runs.
+  w.history.pushState(null, '', '#/p/3')
+  w.dispatchEvent(new w.Event('hashchange'))
+  assert.equal(JSON.parse(w.sessionStorage.getItem('diamond:place:' + token)).y, 640)
+  const note = w.document.querySelector('textarea')
+  note.focus()
+  note.value = 'mine'
+  note.dispatchEvent(new w.Event('input'))
+  w.localStorage.setItem('diamond:reflection:3', 'from the other window')
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:reflection:3' }))
+  assert.equal(note.value, 'from the other window')
+  // A discarded tab: history.state has only the token; the place comes from sessionStorage.
+  const again = open({ visit: token }, { y: 640, open: [] })
+  t.after(() => again.window.close())
+  assert.equal(again.window.scrollY, 640)
+})

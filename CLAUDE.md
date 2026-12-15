@@ -39,7 +39,7 @@ any change to the reader. Run `npm run library` after any change to
 - **CSP** (`app/_headers`): same origin only. No inline scripts or styles, no external fonts or CDNs.
 - **Journal.** Reflections live in `localStorage` (`diamond:reflection:N`) in the reader's browser only.
   Without storage, the reader keeps them in memory and says so.
-- **Back.** Each visit keeps its scroll place and open `<details>` in memory and in `history.state`,
+- **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place.
 - **Content.** The English, notes, questions, meditations and history chapters are new writing.
   Thích Nhất Hạnh's teaching inspired the meditations; do not copy his text or any modern translation.

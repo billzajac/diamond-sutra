@@ -315,7 +315,9 @@ function about() {
 history.scrollRestoration = 'manual'
 const visits = new Map()
 let visit
-// The place is also kept in history.state, so a reload or a tab the phone discarded opens at the same place.
+// The place is also kept in sessionStorage under the visit's token, and in history.state, so a reload or a tab the
+// phone discarded opens at the same place. A save that waits writes under its own visit's token, so it stays right
+// when the reader has gone Back or on in the meantime.
 let pending
 let restoring = false
 // Browsers limit replaceState calls (WebKit: 100 in 10 s) and throw past that; the place in memory still holds.
@@ -324,10 +326,24 @@ function keep(state) {
     history.replaceState(state, '')
   } catch {}
 }
+const placeKey = (token) => 'diamond:place:' + token
+function placeOf(token) {
+  try {
+    const place = JSON.parse(sessionStorage.getItem(placeKey(token)))
+    if (Number.isFinite(place?.y)) return place
+  } catch {}
+  const kept = history.state
+  return kept?.visit === token && Number.isFinite(kept.y) ? kept : null
+}
 function store() {
   clearTimeout(pending)
   pending = undefined
-  if (visit && !restoring) keep({ ...history.state, y: visit.y, open: visit.open })
+  if (!visit || restoring) return
+  const place = { y: visit.y, open: visit.open }
+  try {
+    sessionStorage.setItem(placeKey(visit.token), JSON.stringify(place))
+  } catch {}
+  if (history.state?.visit === visit.token) keep({ ...history.state, ...place })
 }
 function remember() {
   if (!visit || restoring) return
@@ -367,18 +383,16 @@ function render() {
     if (a.hash !== part) a.removeAttribute('aria-current')
     else a.setAttribute('aria-current', location.hash === part ? 'page' : 'true')
   }
-  clearTimeout(pending)
-  pending = undefined
+  store()
   let token = history.state?.visit
   if (!token) {
     token = location.hash + '-' + Date.now().toString(36) + '-' + (visits.size + 1)
     keep({ visit: token })
   }
-  const kept = history.state
   const inMemory = visits.get(token)
-  const previous =
-    inMemory || (Number.isFinite(kept?.y) ? { y: kept.y, open: kept.open || [] } : null)
-  visit = previous || { y: 0, open: [] }
+  const saved = inMemory ? null : placeOf(token)
+  const previous = inMemory || (saved && { token, y: saved.y, open: saved.open || [] })
+  visit = previous || { token, y: 0, open: [] }
   visits.set(token, visit)
   main.focus({ preventScroll: true })
   if (previous) {
@@ -426,7 +440,12 @@ try {
     if (location.hash === '#/journal') return render()
     const note = main.querySelector('textarea')
     if (!note || (event.key !== null && note.dataset.key !== event.key)) return
-    if (document.hidden || document.activeElement !== note) note.value = read(note.dataset.key)
+    // Each keystroke saves at once, so this editor holds no unsaved text: it takes the newer text even with focus.
+    const text = read(note.dataset.key)
+    if (note.value === text) return
+    const [start, end] = [note.selectionStart, note.selectionEnd]
+    note.value = text
+    if (document.activeElement === note) note.setSelectionRange(start, end)
   })
   render()
 } catch (error) {
