@@ -1006,3 +1006,8 @@ button.about-art {
   min-height: 44px;
   padding: 0;
 }
+.event-more {
+  display: block;
+  color: var(--muted);
+  font: 0.9rem var(--sans);
+}

@@ -755,7 +755,14 @@ function eventItem(e) {
     el('span', 'when', yearText(e.from, e.to, e.approx)),
     ' ' + e.text,
     ...(e.id && knownTerm(e.id)
-      ? [' ', termButton(e.id, el('span', '', ...han(plainText(books.glossary[e.id].title))))]
+      ? [
+          el(
+            'span',
+            'event-more',
+            'More: ',
+            termButton(e.id, el('span', '', ...han(plainText(books.glossary[e.id].title)))),
+          ),
+        ]
       : []),
     ...(e.chapter
       ? [' ', route('history/' + e.chapter, 'Chapter ' + e.chapter + '  →', 'inline-source')]
