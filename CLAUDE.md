@@ -25,19 +25,26 @@ any change to the reader. Run `npm run library` after any change to
 
 - `app/` is the whole site. No bundler, no framework, no service worker.
   - `index.html`, `book.css`, `reader.js` (hash router: `#/`, `#/contents`, `#/p/N`, `#/p/N/note`,
-    `#/p/N/question`, `#/all`, `#/practice[/N]`, `#/history[/N]`, `#/journal`, `#/about`).
+    `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`).
+  - `store.js`: localStorage with a memory fallback; reflections and the draw history (`diamond:draws`).
+  - `draw.js`: the salākā draw (1 to 32, chosen with `crypto` before the basket moves) and its basket.
   - `landscape.js` (the cover) and `plates.js` (the line illustrations) draw on canvas.
   - `data/sections.json`, `practice.json`, `history.json`: the content.
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.
-- `scripts/portable.mjs`: the offline copy. `tests/reader.test.js` runs it in jsdom.
+- `scripts/portable.mjs`: the offline copy. It joins every module into one script, so top-level names
+  must be unique across modules; `tests/modules.test.js` checks that, and that each module imports what it uses.
+  `tests/reader.test.js` runs the offline copy in jsdom.
 
 ## Rules
 
 - **DOM.** Text goes in through `textContent` and `append()` only. No `innerHTML`.
 - **CSP** (`app/_headers`): same origin only. No inline scripts or styles, no external fonts or CDNs.
+- **Practices.** Each has a stable `id` (`#/practice/mirror`). The first six keep their old numbers
+  (`#/practice/6`), so append new practices; `group: "short"` lists one under "Short practices".
 - **Journal.** Reflections live in `localStorage` (`diamond:reflection:N`) in the reader's browser only.
+  Draws live in `diamond:draws` (the last 1,000).
   Without storage, the reader keeps them in memory and says so.
 - **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place.
