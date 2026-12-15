@@ -199,6 +199,7 @@ button {
 }
 .cover .secondary {
   color: #f4d79b;
+  background: #0c2930cc;
 }
 .recent {
   margin-top: 2rem;
@@ -523,4 +524,7 @@ a.label {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+[hidden] {
+  display: none !important;
 }

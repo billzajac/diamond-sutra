@@ -64,7 +64,7 @@ export function basket({ onDraw, done, shown = 0 }) {
     g.style.transform = ticketTransform(t)
     return g
   })
-  const number = svgNode('text', { class: 'ticket-number', x: 0, y: -66, 'text-anchor': 'middle' })
+  const number = svgNode('text', { class: 'ticket-number', x: 18, y: -74, 'text-anchor': 'start' })
   const weave = []
   for (let k = 1; k <= 4; k++)
     weave.push(
@@ -130,6 +130,7 @@ export function basket({ onDraw, done, shown = 0 }) {
     const rest = tickets.filter((g) => g !== ticket)
     const finish = () => {
       number.textContent = String(drawn)
+      go.hidden = true
       done(drawn)
     }
     if (quiet() || !ticket.animate) {
