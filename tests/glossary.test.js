@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { parseMarkup, plainText } from '../app/markup.js'
 
 const read = (name) => JSON.parse(readFileSync('app/data/' + name + '.json', 'utf8'))
@@ -87,6 +87,14 @@ test('every drawer can be reached from the book or from another drawer', () => {
     scan(e.body)
     scan(e.more)
   }
+  // Map routes and timeline events open drawers by id.
+  const optional = (name) =>
+    existsSync('app/data/' + name + '.json')
+      ? JSON.parse(readFileSync('app/data/' + name + '.json', 'utf8'))
+      : []
+  for (const r of optional('routes'))
+    for (const id of [r.who, ...r.stages.flatMap((st) => [st.from, st.to])]) if (id) ids.add(id)
+  for (const e of optional('timeline')) if (e.id) ids.add(e.id)
   // Characters and words also open from the chips under a section's Chinese.
   const chips = Object.keys(glossary).filter((id) =>
     sections.some((s) => glossary[id].zh && s.zh.includes(glossary[id].zh)),

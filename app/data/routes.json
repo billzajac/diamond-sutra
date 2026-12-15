@@ -1,0 +1,105 @@
+[
+  {
+    "id": "kumarajiva",
+    "title": "Kumārajīva’s way east",
+    "who": "kumarajiva",
+    "stages": [
+      {
+        "from": "kucha",
+        "to": "liangzhou",
+        "year": [
+          384,
+          385
+        ],
+        "approx": true,
+        "certainty": "known",
+        "text": "An army takes Kucha and carries Kumārajīva away as a captive to Liangzhou.",
+        "source": {
+          "title": "Wikipedia · Kum%C4%81raj%C4%ABva",
+          "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+        }
+      },
+      {
+        "from": "liangzhou",
+        "to": "changan",
+        "year": [
+          401
+        ],
+        "certainty": "known",
+        "text": "The Later Qin state takes Liangzhou, and its ruler brings him to Chang’an to lead a team of translators.",
+        "source": {
+          "title": "Wikipedia · Kum%C4%81raj%C4%ABva",
+          "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+        }
+      }
+    ]
+  },
+  {
+    "id": "scroll-868",
+    "title": "The scroll of 868",
+    "who": "diamond-sutra-868",
+    "stages": [
+      {
+        "from": null,
+        "to": "cave-17",
+        "year": [
+          868
+        ],
+        "certainty": "unknown",
+        "text": "Printed for Wang Jie in 868. Where it was printed, and how it came to Dunhuang, is not known.",
+        "source": {
+          "title": "British Library · The Diamond Sutra",
+          "url": "https://www.bl.uk/collection-items/the-diamond-sutra"
+        }
+      },
+      {
+        "from": "cave-17",
+        "to": "london",
+        "year": [
+          1907,
+          1909
+        ],
+        "certainty": "known",
+        "text": "Aurel Stein buys it with thousands of papers from Cave 17; they reach London.",
+        "source": {
+          "title": "Wikipedia · Diamond Sutra",
+          "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+        }
+      }
+    ]
+  },
+  {
+    "id": "thich-nhat-hanh",
+    "title": "Thích Nhất Hạnh’s exile and return",
+    "who": "thich-nhat-hanh",
+    "stages": [
+      {
+        "from": "hue",
+        "to": "plum-village",
+        "year": [
+          1966,
+          1982
+        ],
+        "certainty": "known",
+        "text": "He leaves Vietnam in 1966 to speak for peace and cannot return. In 1982 he and Sister Chân Không start Plum Village in France.",
+        "source": {
+          "title": "Wikipedia · Th%C3%ADch Nh%E1%BA%A5t H%E1%BA%A1nh",
+          "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+        }
+      },
+      {
+        "from": "plum-village",
+        "to": "hue",
+        "year": [
+          2018
+        ],
+        "certainty": "known",
+        "text": "He returns to Từ Hiếu temple in Huế, where he dies in 2022.",
+        "source": {
+          "title": "Wikipedia · Th%C3%ADch Nh%E1%BA%A5t H%E1%BA%A1nh",
+          "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+        }
+      }
+    ]
+  }
+]

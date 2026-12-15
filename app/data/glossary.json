@@ -622,6 +622,29 @@
       }
     ]
   },
+  "hue": {
+    "title": "Huế",
+    "kind": "place",
+    "place": {
+      "lat": 16.46,
+      "lon": 107.59
+    },
+    "body": "Huế is a city in central Vietnam. [[Thích Nhất Hạnh|thich-nhat-hanh]] became a novice monk at Từ Hiếu temple there in 1942, at sixteen. In 1966 he left Vietnam to speak for peace, and he could not return for almost forty years. In 2018 he came back to Từ Hiếu to live his last years. He died there in January 2022.",
+    "sources": [
+      {
+        "title": "Wikipedia · Th%C3%ADch Nh%E1%BA%A5t H%E1%BA%A1nh",
+        "url": "https://en.wikipedia.org/wiki/Th%C3%ADch_Nh%E1%BA%A5t_H%E1%BA%A1nh"
+      },
+      {
+        "title": "Wikipedia · T%E1%BB%AB Hi%E1%BA%BFu Temple",
+        "url": "https://en.wikipedia.org/wiki/T%E1%BB%AB_Hi%E1%BA%BFu_Temple"
+      },
+      {
+        "title": "Plum Village · Thich Nhat Hanh",
+        "url": "https://plumvillage.org/about/thich-nhat-hanh"
+      }
+    ]
+  },
   "huineng": {
     "title": "Huineng",
     "kind": "person",
@@ -835,6 +858,54 @@
       {
         "title": "Wikipedia · Diamond Sutra, Chinese translations",
         "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      }
+    ]
+  },
+  "liangzhou": {
+    "title": "Liangzhou",
+    "kind": "place",
+    "zh": "涼州",
+    "place": {
+      "lat": 37.93,
+      "lon": 102.64
+    },
+    "body": "Liangzhou is the old name of Wuwei, a town in the Gansu corridor, the narrow way between the mountains and the desert that joins China to the Silk Road. [[Kumārajīva|kumarajiva]] lived here for about seventeen years as a captive of the general Lü Guang, who founded a small state here. He likely learned Chinese here.",
+    "more": "In 401 the Later Qin state took Liangzhou. Its ruler brought Kumārajīva east to [[Chang’an|changan]], where his team made the Chinese text in this reader.",
+    "sources": [
+      {
+        "title": "Wikipedia · Wuwei, Gansu",
+        "url": "https://en.wikipedia.org/wiki/Wuwei,_Gansu"
+      },
+      {
+        "title": "Wikipedia · Kum%C4%81raj%C4%ABva",
+        "url": "https://en.wikipedia.org/wiki/Kum%C4%81raj%C4%ABva"
+      },
+      {
+        "title": "Wikipedia · Later Liang (Sixteen Kingdoms)",
+        "url": "https://en.wikipedia.org/wiki/Later_Liang_(Sixteen_Kingdoms)"
+      }
+    ]
+  },
+  "london": {
+    "title": "London",
+    "kind": "place",
+    "place": {
+      "lat": 51.53,
+      "lon": -0.13
+    },
+    "body": "The [[Diamond Sutra of 868|diamond-sutra-868]] lives in London, at the British Library. [[Aurel Stein|aurel-stein]] brought it there from [[Cave 17|cave-17]] with thousands of other papers. They went first to the British Museum. The British Library took the manuscripts when it opened in 1973. Many of them can now be seen online.",
+    "sources": [
+      {
+        "title": "British Library · The Diamond Sutra",
+        "url": "https://www.bl.uk/collection-items/the-diamond-sutra"
+      },
+      {
+        "title": "Wikipedia · Diamond Sutra",
+        "url": "https://en.wikipedia.org/wiki/Diamond_Sutra"
+      },
+      {
+        "title": "Wikipedia · British Library",
+        "url": "https://en.wikipedia.org/wiki/British_Library"
       }
     ]
   },

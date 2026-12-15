@@ -30,3 +30,18 @@ test('viewFor picks Asia for the Silk Road and the wide view for Europe', () => 
   assert.equal(viewFor(map, [at('kucha'), at('changan')]), 'asia')
   assert.equal(viewFor(map, [at('plum-village')]), 'world')
 })
+
+test('every route stage joins drawer places, with a certainty, a year and a source', () => {
+  const routes = JSON.parse(readFileSync('app/data/routes.json', 'utf8'))
+  for (const r of routes) {
+    assert.ok(r.id && r.title && (!r.who || glossary[r.who]), r.id)
+    for (const st of r.stages) {
+      for (const end of [st.from, st.to])
+        assert.ok(end === null || glossary[end]?.place, `${r.id}: ${end} is not a place drawer`)
+      assert.ok(st.from || st.to, r.id)
+      assert.ok(['known', 'likely', 'unknown'].includes(st.certainty), r.id)
+      assert.ok(Array.isArray(st.year) && st.year.every(Number.isInteger), r.id)
+      assert.ok(st.text && /^https:\/\//.test(st.source.url), r.id)
+    }
+  }
+})
