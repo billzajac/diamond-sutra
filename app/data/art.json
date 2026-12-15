@@ -238,7 +238,7 @@
     "w": 1200,
     "h": 1073,
     "alt": "The decorated back of a round bronze mirror, silvery gray with patches of green corrosion. Six round flowers circle a central knob, and a band of Chinese characters runs inside the rim.",
-    "story": "This picture shows the back of a Tang bronze mirror. Its inscription says the mirror’s clarity and luster put the pearl to shame and the moon to pale. The museum’s photo of the other side shows the reflecting face, now crusted with green. Shenxiu’s verse pictures the heart as a mirror wiped clean again and again.",
+    "story": "This picture shows the back of a Tang bronze mirror. Its inscription says the mirror’s clarity and luster put the pearl to shame and the moon to pale. The polished face that held a reflection is on the other side.",
     "storySource": {
       "title": "Cleveland Museum of Art · Mirror with Six Circular Flowers, inscription and second view",
       "url": "https://www.clevelandart.org/art/1995.341"
@@ -272,10 +272,27 @@
     "w": 1179,
     "h": 763,
     "alt": "A detail of a painting in soft gold and brown: the Buddha sits cross-legged on a stone platform and holds up a small golden flower. At the left, a crowned figure holds a bowl of flowers. At the right edge, an old monk looks up at him.",
-    "story": "Tradition says the Buddha once held up a flower and said nothing. Only Mahākāśyapa smiled. Chan and Zen tell this as the first transmission of the teaching, outside the scriptures. The earliest known version of the tale dates from 1036. In 1897 Hishida Shunsō painted the moment.",
+    "story": "Tradition says the Buddha once held up a flower and said nothing. Only Mahākāśyapa smiled. Chan and Zen tell this as the first transmission of the teaching, outside the scriptures. The oldest known telling, from 1036, is simpler: the Buddha took up a flower, and Mahākāśyapa faintly smiled. In 1897 Hishida Shunsō painted the moment.",
     "storySource": {
-      "title": "Wikipedia · Flower Sermon",
-      "url": "https://en.wikipedia.org/wiki/Flower_Sermon"
+      "title": "Albert Welter, “Mahākāśyapa’s Smile: Silent Transmission and the Kung-an (Kōan) Tradition,” in Heine and Wright (eds.), The Kōan (Oxford University Press, 2000), pp. 75–109",
+      "url": "https://doi.org/10.1093/oso/9780195117486.003.0004"
+    }
+  },
+  "tang-mirror-face": {
+    "file": "art/tang-mirror-face.jpg",
+    "title": "Mirror with Six Circular Flowers: the reflecting face",
+    "creator": "Unknown bronze casters",
+    "date": "Tang dynasty, 600s",
+    "collection": "Cleveland Museum of Art (1995.341)",
+    "license": "CC0",
+    "source": "https://www.clevelandart.org/art/1995.341",
+    "w": 1200,
+    "h": 1070,
+    "alt": "The plain front of a round bronze mirror, gray metal crusted over much of its surface with bright green corrosion, on a gray backdrop. The museum’s number 1995.341 is written in red near the top edge, beside a small paper label.",
+    "story": "This is the other side of the Tang mirror with six flowers. It is the face that once held a reflection. Over more than thirteen centuries, green corrosion has crusted much of it. Shenxiu’s verse asks the reader to wipe the dust from a mirror like this one, again and again.",
+    "storySource": {
+      "title": "Cleveland Museum of Art · Mirror with Six Circular Flowers, second view (reflecting face)",
+      "url": "https://www.clevelandart.org/art/1995.341"
     }
   }
 }
