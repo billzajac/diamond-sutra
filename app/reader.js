@@ -218,6 +218,7 @@ function loadData(name) {
     })
     .then((data) => {
       backlinks = undefined // "Appears in" is built again with the new file
+      failedExtras.delete(name)
       return (books[name] = data)
     })
     .catch((error) => {
@@ -738,8 +739,14 @@ function figure(id) {
       'figure',
       'art',
       ...(books.offline ? [] : [artImage(a, true)]),
-      caption,
-      books.offline ? link(a.source, 'See the image  ↗', 'source') : more,
+      // The figcaption comes last, so the button or link goes inside it.
+      el(
+        'figcaption',
+        '',
+        ...caption.childNodes,
+        el('br'),
+        books.offline ? link(a.source, 'See the image  ↗', 'source') : more,
+      ),
     ),
   ]
 }
@@ -822,7 +829,11 @@ function timelinePage() {
       switchGroup('Show', choose('all', 'All'), ...LANES.map(([l, name]) => choose(l, name))),
       ...centuries.map((c) => {
         const here = shown.filter((e) => centuryOf(e.from) === c)
-        const pins = chapters.filter((ch) => centuryOf(ch.h.era[0]) === c)
+        // A chapter pins to the first century on the page that its years reach.
+        const pins = chapters.filter(
+          (ch) =>
+            centuries.find((k) => k >= centuryOf(ch.h.era[0]) && k <= centuryOf(ch.h.era[1])) === c,
+        )
         return el(
           'section',
           'century',
@@ -857,11 +868,12 @@ function timelinePage() {
   ]
 }
 // Places from the drawers, as the map draws them.
-const placeOfTerm = (id) => ({
-  id,
-  name: plainText(books.glossary[id].title),
-  ...books.glossary[id].place,
-})
+const placeOfTerm = (id) =>
+  books.glossary[id]?.place && {
+    id,
+    name: plainText(books.glossary[id].title),
+    ...books.glossary[id].place,
+  }
 const allPlaces = () =>
   Object.keys(books.glossary)
     .filter((id) => books.glossary[id].place)
@@ -907,7 +919,14 @@ function untangle(frame) {
       if (side) dot.classList.add(side)
       if (side === 'hide') break
       const r = tag.getBoundingClientRect()
-      if (clear(r) && r.left >= box.left && r.right <= box.right) break
+      if (
+        clear(r) &&
+        r.left >= box.left &&
+        r.right <= box.right &&
+        r.top >= box.top &&
+        r.bottom <= box.bottom
+      )
+        break
     }
     if (side !== 'hide') placed.push(tag.getBoundingClientRect())
   }
@@ -917,7 +936,7 @@ function mapPage() {
   const name = history.state?.view === 'world' ? 'world' : 'asia'
   const view = books.map.views[name]
   const [w0, e0, s0, n0] = view.window
-  const inView = (p) => p.lon >= w0 && p.lon <= e0 && p.lat >= s0 && p.lat <= n0
+  const inView = (p) => !!p && p.lon >= w0 && p.lon <= e0 && p.lat >= s0 && p.lat <= n0
   const places = allPlaces().filter(inView)
   const at = (id) => placeOfTerm(id)
   const lines = books.routes.map((r) => ({
@@ -963,7 +982,11 @@ function mapPage() {
     tag.setAttribute('aria-hidden', 'true')
     const dot = el('button', g.places.length > 1 ? 'dot' : 'term dot', tag)
     dot.type = 'button'
-    dot.setAttribute('aria-label', names)
+    // The spoken name starts with the label a sighted reader sees, so voice control can use it.
+    dot.setAttribute(
+      'aria-label',
+      names.startsWith(tag.textContent) ? names : tag.textContent + ': ' + names,
+    )
     dot.setAttribute('aria-haspopup', 'dialog')
     dot.style.setProperty('--x', g.x + '%')
     dot.style.setProperty('--y', g.y + '%')
@@ -1027,7 +1050,9 @@ function mapPage() {
       el(
         'p',
         'legend',
-        'Tap a place for its drawer. Solid lines are journeys the sources tell; dashed lines are likely or not known.',
+        lines.some((l) => l.stages.some((st) => st.certainty !== 'known'))
+          ? 'Tap a place for its drawer. Solid lines are journeys the sources tell; dashed lines are likely or not known.'
+          : 'Tap a place for its drawer. The lines are journeys the sources tell.',
       ),
       ...books.routes.map((r) =>
         el(
@@ -1127,6 +1152,10 @@ document.addEventListener('click', (event) => {
   }
 })
 window.addEventListener('pagehide', store)
+// Back means the reader moved on: a drawer still loading does not open after it.
+window.addEventListener('popstate', () => {
+  termWanted = null
+})
 // The files a page needs before it can show and restore its place in one go. `required` files are the page's own
 // content; the others are extras (lanes, art), and the page shows without them when they do not load.
 function needs(type, id) {
@@ -1136,18 +1165,23 @@ function needs(type, id) {
   return {}
 }
 let waitedFor = '' // the hash whose data was waited for once, so a failed load does not wait again
+const failedExtras = new Set() // extras that did not load: a filter tap does not wait for them again
 function render() {
   const [type, id, target] = location.hash.slice(2).split('/')
   const n = Number(id)
   const { required = [], extras = [] } = needs(type, id)
-  const missing = [...required, ...extras].filter((name) => !books[name])
+  const missing = [...required, ...extras.filter((name) => !failedExtras.has(name))].filter(
+    (name) => !books[name],
+  )
   if (missing.length && !books.offline && waitedFor !== location.hash) {
     const hash = (waitedFor = location.hash)
     // The page on screen waits too: nothing on it can be tapped until the next one is ready.
     main.inert = true
     main.setAttribute('aria-busy', 'true')
     Promise.allSettled(missing.map(loadData)).then(() => {
-      if (location.hash === hash) render()
+      for (const name of extras) if (!books[name]) failedExtras.add(name)
+      // Only the newest wait for this page renders it.
+      if (location.hash === hash && waitedFor === hash) render()
     })
     return
   }
@@ -1216,7 +1250,13 @@ function render() {
     ' · ' +
     (h1 === 'The Diamond Sutra' ? 'Where do I end?' : 'The Diamond Sutra')
   for (const a of document.querySelectorAll('header nav a')) {
-    const part = '#/' + (['p', 'all', ''].includes(type) ? 'contents' : type)
+    const part =
+      '#/' +
+      (['p', 'all', ''].includes(type)
+        ? 'contents'
+        : ['map', 'timeline'].includes(type)
+          ? 'history'
+          : type)
     if (a.hash !== part) a.removeAttribute('aria-current')
     else a.setAttribute('aria-current', location.hash === part ? 'page' : 'true')
   }
@@ -1288,7 +1328,7 @@ try {
       Promise.allSettled(['timeline', 'routes', 'art'].map(loadData)),
     ]).then(
       () => {
-        if (termWanted !== term || !term.isConnected) return
+        if (termWanted !== term || !term.isConnected || term.closest('[hidden]')) return
         termWanted = null
         settleTerms()
         if (knownTerm(term.dataset.term)) openSheet(drawerView(term.dataset.term), term)

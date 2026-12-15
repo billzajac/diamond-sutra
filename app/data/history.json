@@ -48,7 +48,7 @@
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
     ],
-    "era": [-110, 0],
+    "era": [-110, -1],
     "art": ["zhang-jizhi-diamond-sutra", "perfection-of-wisdom-1119"]
   },
   {
@@ -64,7 +64,7 @@
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
     ],
-    "era": [0, 200],
+    "era": [1, 200],
     "art": ["gift-of-anathapindada", "bharhut-jetavana"]
   },
   {

@@ -920,7 +920,6 @@ svg.map.small {
   color: var(--ink);
   font: 600 12px/1.2 var(--sans);
   white-space: nowrap;
-  pointer-events: none;
 }
 .map-frame button.dot.left .dot-name {
   left: auto;

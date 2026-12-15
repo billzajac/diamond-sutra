@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { yearText } from '../app/time.js'
+import { yearText, centuryOf } from '../app/time.js'
 
 test('yearText writes years the way a reader says them', () => {
   assert.equal(yearText(-480, -400, true), 'c. 480–400 BCE')
@@ -44,6 +44,25 @@ test('the timeline: known lanes, short sentences, real sources, drawers that exi
     const [from, to] = h.era
     const here = timeline.filter((e) => e.from <= to && (e.to ?? e.from) >= from)
     for (const lane of ['india', 'china', 'asia', 'world'])
-      assert.ok(here.some((e) => e.region === lane), `chapter ${i + 1} has no ${lane}`)
+      assert.ok(
+        here.some((e) => e.region === lane),
+        `chapter ${i + 1} has no ${lane}`,
+      )
   }
+})
+
+test('no year 0, and every chapter era reaches a century with events', () => {
+  const history = JSON.parse(readFileSync(new URL('../app/data/history.json', import.meta.url)))
+  const timeline = JSON.parse(readFileSync(new URL('../app/data/timeline.json', import.meta.url)))
+  const centuries = new Set(timeline.map((e) => centuryOf(e.from)))
+  for (const e of timeline) assert.ok(e.from !== 0 && e.to !== 0, 'year 0 in ' + e.text)
+  history.forEach((h, i) => {
+    if (!h.era) return
+    assert.ok(!h.era.includes(0), 'chapter ' + (i + 1) + ' uses year 0')
+    const [a, b] = h.era.map(centuryOf)
+    assert.ok(
+      [...centuries].some((c) => c >= a && c <= b),
+      'chapter ' + (i + 1) + ' has no century to pin to',
+    )
+  })
 })
