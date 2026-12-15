@@ -17,16 +17,29 @@ const route = (path, label, cls) => link('#/' + path, label, cls)
 const numbered = (n) => String(n).padStart(2, '0')
 const label = (text) => el('div', 'label', text)
 const heading = (tag, title) => el(tag, '', title)
-const text = (body) => body.split('\n\n').map((p) => el('p', p.includes('\n') ? 'verse' : '', p))
+// Han characters inside English text get their own language, for screen readers and font choice.
+const han = (p) =>
+  p
+    .split(/(\p{Script=Han}+)/u)
+    .map((t, i) => (i % 2 ? Object.assign(el('span', '', t), { lang: 'zh-Hant' }) : t))
+const text = (body) =>
+  body.split('\n\n').map((p) => el('p', p.includes('\n') ? 'verse' : '', ...han(p)))
+const named = (node, name) => {
+  node.setAttribute('aria-label', name)
+  return node
+}
 const details = (name, ...body) => el('details', '', el('summary', '', name), ...body)
 const button = (title, action) => Object.assign(el('button', '', title), { onclick: action })
 const key = (n) => 'diamond:reflection:' + n
 const fallback = new Map()
+// True once a read or a write of localStorage has failed: the reader is told before typing.
+let blocked = false
 function read(k) {
   if (fallback.has(k)) return fallback.get(k)
   try {
     return localStorage.getItem(k) || ''
   } catch {
+    blocked = true
     return ''
   }
 }
@@ -37,6 +50,7 @@ function save(k, v) {
     fallback.delete(k)
     return true
   } catch {
+    blocked = true
     fallback.set(k, v)
     return false
   }
@@ -46,20 +60,19 @@ const warning =
 function editor(s) {
   const note = el('textarea')
   note.rows = 5
+  note.dataset.key = key(s.n)
   note.value = read(key(s.n))
   note.placeholder = 'Write a reflection…'
   const status = el(
     'small',
     '',
-    fallback.has(key(s.n))
-      ? warning
-      : 'Saved only in this browser. Clearing site data removes entries.',
+    blocked ? warning : 'Saved only in this browser. Clearing site data removes entries.',
   )
   status.role = 'status'
   const update = () => {
     const message = save(key(s.n), note.value)
       ? note.value
-        ? 'Saved in this browser.'
+        ? 'Saved in this browser. Find it in your journal.'
         : 'Entry cleared.'
       : warning
     if (status.textContent !== message) status.textContent = message
@@ -100,7 +113,7 @@ function home() {
     el(
       'div',
       'cover',
-      label('金 剛 般 若 波 羅 蜜 經'),
+      Object.assign(label('金 剛 般 若 波 羅 蜜 經'), { lang: 'zh-Hant' }),
       heading('h1', 'The Diamond Sutra'),
       el('i', '', 'Where do I end?'),
       route(
@@ -200,13 +213,16 @@ function page(type, n) {
       )
   }
   body.append(
-    el(
-      'nav',
-      'steps',
-      n > 1 ? route(type + '/' + (n - 1), '←  Previous') : route(index(type), '←  Contents'),
-      n < data.length
-        ? route(type + '/' + (n + 1), 'Next  →', 'primary')
-        : route(index(type), 'Contents  ↑', 'primary'),
+    named(
+      el(
+        'nav',
+        'steps',
+        n > 1 ? route(type + '/' + (n - 1), '←  Previous') : route(index(type), '←  Contents'),
+        n < data.length
+          ? route(type + '/' + (n + 1), 'Next  →', 'primary')
+          : route(index(type), 'Contents  ↑', 'primary'),
+      ),
+      'Pages',
     ),
   )
   return [body]
@@ -236,7 +252,7 @@ function journal() {
       'These reflections stay in this browser. Anyone using this browser profile can read them. Download a copy before clearing site data.',
     ),
   )
-  if (books.p.some((s) => fallback.has(key(s.n)))) body.append(el('p', '', warning))
+  if (blocked) body.append(el('p', '', warning))
   const entries = books.p.filter((s) => read(key(s.n)))
   if (!entries.length)
     body.append(
@@ -249,9 +265,13 @@ function journal() {
         const words = entries
           .map((s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + read(key(s.n)))
           .join('\n\n')
-        const a = link(URL.createObjectURL(new Blob([words], { type: 'text/plain' })), '')
+        const blob = new Blob([words], { type: 'text/plain;charset=utf-8' })
+        const a = link(URL.createObjectURL(blob), '')
         a.download = 'diamond-journal.txt'
+        a.hidden = true
+        document.body.append(a)
         a.click()
+        a.remove()
         setTimeout(() => URL.revokeObjectURL(a.href), 30000)
       }),
     )
@@ -296,13 +316,20 @@ const visits = new Map()
 let visit
 // The place is also kept in history.state, so a reload or a tab the phone discarded opens at the same place.
 let pending
+let restoring = false
+// Browsers limit replaceState calls (WebKit: 100 in 10 s) and throw past that; the place in memory still holds.
+function keep(state) {
+  try {
+    history.replaceState(state, '')
+  } catch {}
+}
 function store() {
   clearTimeout(pending)
   pending = undefined
-  if (visit) history.replaceState({ ...history.state, y: visit.y, open: visit.open }, '')
+  if (visit && !restoring) keep({ ...history.state, y: visit.y, open: visit.open })
 }
 function remember() {
-  if (!visit) return
+  if (!visit || restoring) return
   visit.y = window.scrollY
   visit.open = Array.from(main.querySelectorAll('details'), (d) => d.open)
   if (pending === undefined) pending = setTimeout(store, 300)
@@ -328,23 +355,28 @@ function render() {
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
   main.replaceChildren(...nodes)
+  const h1 = main.querySelector('h1').textContent
   document.title =
-    main.querySelector('h1').textContent + ' · ' + (type ? 'The Diamond Sutra' : 'Where do I end?')
+    (type === 'p' && nodes[0].tagName === 'ARTICLE' ? numbered(n) + ' · ' : '') +
+    h1 +
+    ' · ' +
+    (h1 === 'The Diamond Sutra' ? 'Where do I end?' : 'The Diamond Sutra')
   for (const a of document.querySelectorAll('header nav a')) {
-    if (a.hash === '#/' + (['p', 'all', ''].includes(type) ? 'contents' : type))
-      a.setAttribute('aria-current', 'page')
-    else a.removeAttribute('aria-current')
+    const part = '#/' + (['p', 'all', ''].includes(type) ? 'contents' : type)
+    if (a.hash !== part) a.removeAttribute('aria-current')
+    else a.setAttribute('aria-current', location.hash === part ? 'page' : 'true')
   }
   clearTimeout(pending)
   pending = undefined
   let token = history.state?.visit
   if (!token) {
     token = location.hash + '-' + Date.now().toString(36) + '-' + (visits.size + 1)
-    history.replaceState({ visit: token }, '')
+    keep({ visit: token })
   }
   const kept = history.state
+  const inMemory = visits.get(token)
   const previous =
-    visits.get(token) || (Number.isFinite(kept.y) ? { y: kept.y, open: kept.open || [] } : null)
+    inMemory || (Number.isFinite(kept?.y) ? { y: kept.y, open: kept.open || [] } : null)
   visit = previous || { y: 0, open: [] }
   visits.set(token, visit)
   main.focus({ preventScroll: true })
@@ -353,6 +385,15 @@ function render() {
       d.open = !!previous.open[i]
     })
     window.scrollTo(0, previous.y)
+    // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
+    if (!inMemory && document.fonts && document.fonts.status !== 'loaded') {
+      restoring = true
+      const page = main.firstChild
+      document.fonts.ready.then(() => {
+        restoring = false
+        if (main.firstChild === page) window.scrollTo(0, previous.y)
+      })
+    }
   } else if (
     type === 'p' &&
     ['note', 'question'].includes(target) &&
@@ -377,8 +418,14 @@ try {
       }),
     )
   window.addEventListener('hashchange', render)
-  window.addEventListener('storage', () => {
-    if (location.hash === '#/journal') render()
+  // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a
+  // later keystroke here cannot write the older text over it.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== null && !event.key.startsWith('diamond:reflection:')) return
+    if (location.hash === '#/journal') return render()
+    const note = main.querySelector('textarea')
+    if (!note || (event.key !== null && note.dataset.key !== event.key)) return
+    if (document.hidden || document.activeElement !== note) note.value = read(note.dataset.key)
   })
   render()
 } catch (error) {

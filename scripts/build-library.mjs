@@ -39,6 +39,11 @@ const book = {
   origin: 'https://diamond.windupworkshop.com',
 }
 const plain = (s) => s.replace(/\s+/g, ' ').trim()
+// At most 170 characters, cut at a word; a shorter text stays whole (as tao-of-power's build-search.mjs).
+const snip = (s, n = 170) => {
+  const t = plain(s)
+  return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t
+}
 const entries = sections.flatMap(({ n, title, en, note, question, zh }) => [
   { n, title, type: 'section', body: en, zh },
   { n, title, type: 'note', body: note },
@@ -48,7 +53,7 @@ const docs = entries.map(({ n, title, type, body }) => ({
   type,
   key: [n, type],
   title,
-  snippet: plain(body).replace(/^(.{1,170})\s.+$/, '$1…'),
+  snippet: snip(body),
 }))
 const text = entries.map(({ title, body, zh }) =>
   plain([title, body, zh].join(' '))

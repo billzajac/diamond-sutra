@@ -52,12 +52,17 @@ test('read, navigate, return and write with and without storage', async (t) => {
   assert.equal(d.querySelectorAll('.chapter').length, 32)
   go('#/p/3')
   assert.equal(d.querySelector('textarea').value, note.value)
+  assert.equal(d.title, '03 · Every last one of us · The Diamond Sutra')
+  w.localStorage.setItem('diamond:reflection:3', 'from another tab')
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:reflection:3' }))
+  assert.equal(d.querySelector('textarea').value, 'from another tab')
   Object.defineProperty(w, 'localStorage', {
     get() {
       throw Error('blocked')
     },
   })
   go('#/p/1')
+  assert.match(d.querySelector('small').textContent, /unavailable/, 'told before typing')
   d.querySelector('textarea').value = 'keep'
   d.querySelector('textarea').dispatchEvent(new w.Event('input'))
   assert.match(d.querySelector('small').textContent, /unavailable/)
@@ -112,7 +117,9 @@ test('a reload or a discarded tab returns to the same place', async (t) => {
   w.document.querySelector('main').dispatchEvent(new w.Event('toggle'))
   w.scrollTo(0, 640)
   w.dispatchEvent(new w.Event('scroll'))
-  w.document.querySelector('nav.steps a').dispatchEvent(new w.MouseEvent('click', { bubbles: true }))
+  w.document
+    .querySelector('nav.steps a')
+    .dispatchEvent(new w.MouseEvent('click', { bubbles: true }))
   const saved = w.history.state
   assert.equal(saved.y, 640)
   assert.equal(saved.open[0], true)

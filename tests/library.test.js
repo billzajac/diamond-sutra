@@ -31,6 +31,19 @@ test('Library search, excerpts and section links match the current text', () => 
     deep.units,
     entries.map((s) => s.n),
   )
+  ix.docs.forEach((doc, i) => {
+    const whole = ex.excerpts[i].replace(/\s+/g, ' ').trim()
+    if (whole.length <= 170) assert.equal(doc.snippet, whole, 'a short text keeps every word')
+    else assert.ok(doc.snippet.endsWith('…') && whole.startsWith(doc.snippet.slice(0, -1)))
+  })
+  // The Library checks the bytes it fetches against these hashes (FNV-1a, 32 bits).
+  const fnv = (buf) => {
+    let x = 0x811c9dc5
+    for (const b of buf) x = Math.imul(x ^ b, 0x01000193) >>> 0
+    return x.toString(16).padStart(8, '0')
+  }
+  assert.equal(fnv(read('search/vecs.bin')), ix.vecsHash, 'vecs.bin is from another build')
+  assert.equal(fnv(read('search/deep.bin')), deep.deepHash, 'deep.bin is from another build')
   for (const data of [ex, lib, deep]) assert.equal(data.vecsHash, ix.vecsHash)
   for (const [file, info] of [
     ['vecs', ix],

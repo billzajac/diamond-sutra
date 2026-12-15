@@ -5,6 +5,8 @@ export function landscape() {
   canvas.height = 900
   canvas.setAttribute('aria-hidden', 'true')
   const c = canvas.getContext('2d')
+  // The cover is decoration: without a 2D context the book still opens.
+  if (!c) return canvas
   c.scale(2, 2)
   let seed = 292
   function rand() {
