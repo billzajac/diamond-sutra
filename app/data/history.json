@@ -11,7 +11,8 @@
         "title": "International Dunhuang Project · Inside Cave 17",
         "url": "https://idp.bl.uk/discover/learning/dunhuang/collection-items/cave-17-the-library-cave/"
       }
-    ]
+    ],
+    "era": [836, 900]
   },
   {
     "title": "Who gets to say the words?",
@@ -25,7 +26,8 @@
         "title": "Cambridge University Press · Theravāda Buddhist literature",
         "url": "https://assets.cambridge.org/97805213/64287/sample/9780521364287ws.pdf#page=6"
       }
-    ]
+    ],
+    "era": [-560, -400]
   },
   {
     "title": "What if we forget?",
@@ -43,7 +45,8 @@
         "title": "The Diamond Sutra in Chinese · Taishō 235",
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
-    ]
+    ],
+    "era": [-110, 0]
   },
   {
     "title": "How long does a question live?",
@@ -57,7 +60,8 @@
         "title": "The Diamond Sutra in Chinese · Taishō 235",
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
-    ]
+    ],
+    "era": [0, 200]
   },
   {
     "title": "A room full of translators",
@@ -71,7 +75,8 @@
         "title": "International Dunhuang Project · The Diamond Sutra, History and Transmission",
         "url": "https://idp.bl.uk/wp-content/uploads/2023/08/IDPNews38.pdf#page=2"
       }
-    ]
+    ],
+    "era": [340, 420]
   },
   {
     "title": "Someone buying firewood",
@@ -89,7 +94,8 @@
         "title": "Internet Encyclopedia of Philosophy · Huineng and the history of Chan",
         "url": "https://iep.utm.edu/huineng/"
       }
-    ]
+    ],
+    "era": [600, 720]
   },
   {
     "title": "By candlelight",
@@ -103,7 +109,8 @@
         "title": "Internet Encyclopedia of Philosophy · Huineng and the history of Chan",
         "url": "https://iep.utm.edu/huineng/"
       }
-    ]
+    ],
+    "era": [600, 720]
   },
   {
     "title": "How many mirrors?",
@@ -121,7 +128,8 @@
         "title": "The later Platform Sutra in Chinese · Chapter 1",
         "url": "https://zh.wikisource.org/zh-hant/%E5%A3%87%E7%B6%93/%E8%A1%8C%E7%94%B1%E5%93%81%E7%AC%AC%E4%B8%80"
       }
-    ]
+    ],
+    "era": [650, 860]
   },
   {
     "title": "Who inherits a teaching?",
@@ -143,7 +151,8 @@
         "title": "The Diamond Sutra in Chinese · Taishō 235",
         "url": "https://tripitaka.zensoul.org/T/T0235/1"
       }
-    ]
+    ],
+    "era": [700, 860]
   },
   {
     "title": "A little word I brought with me",
@@ -161,7 +170,8 @@
         "title": "William Gemmell · Preface dated September 6, 1912",
         "url": "https://www.gutenberg.org/files/64623/64623-h/64623-h.htm"
       }
-    ]
+    ],
+    "era": [1850, 1915]
   },
   {
     "title": "A door in the wall",
@@ -179,7 +189,8 @@
         "title": "British Library · The paper, printing and dedication of the Diamond Sutra",
         "url": "https://idp.bl.uk/discover/learning/buddhism-on-the-silk-roads/articles/buddhism-on-the-ground/buddhist-texts-the-diamond-sutra/"
       }
-    ]
+    ],
+    "era": [1900, 1910]
   },
   {
     "title": "Who taught me to smile?",
@@ -197,6 +208,7 @@
         "title": "Thích Nhất Hạnh · Touching the Earth, selected passages",
         "url": "https://plumvillage.org/book-excerpts"
       }
-    ]
+    ],
+    "era": [1926, 2022]
   }
 ]

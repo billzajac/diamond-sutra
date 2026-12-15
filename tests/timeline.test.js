@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { yearText } from '../app/time.js'
 
 test('yearText writes years the way a reader says them', () => {
@@ -21,4 +22,28 @@ test('centuries read the usual way', async () => {
   assert.equal(centuryText(centuryOf(1907)), '20th century')
   assert.equal(centuryText(centuryOf(2022)), '21st century')
   assert.equal(centuryText(centuryOf(1111)), '12th century')
+})
+
+test('the timeline: known lanes, short sentences, real sources, drawers that exist', () => {
+  const read = (name) => JSON.parse(readFileSync('app/data/' + name + '.json', 'utf8'))
+  const timeline = read('timeline')
+  const glossary = read('glossary')
+  const history = read('history')
+  assert.ok(timeline.length >= 50)
+  for (const [i, e] of timeline.entries()) {
+    assert.ok(['india', 'china', 'asia', 'world'].includes(e.region), e.text)
+    assert.ok(Number.isInteger(e.from) && (e.to === undefined || e.to >= e.from), e.text)
+    assert.ok(e.text.split(/\s+/).length <= 26, e.text)
+    assert.ok(e.sources.length && e.sources.every((s) => /^https:\/\//.test(s.url)), e.text)
+    if (e.id) assert.ok(glossary[e.id], e.id)
+    if (e.chapter) assert.ok(history[e.chapter - 1], e.text)
+    if (i) assert.ok(timeline[i - 1].from <= e.from, 'sorted: ' + e.text)
+  }
+  // Each chapter's years hold at least one event in every lane.
+  for (const [i, h] of history.entries()) {
+    const [from, to] = h.era
+    const here = timeline.filter((e) => e.from <= to && (e.to ?? e.from) >= from)
+    for (const lane of ['india', 'china', 'asia', 'world'])
+      assert.ok(here.some((e) => e.region === lane), `chapter ${i + 1} has no ${lane}`)
+  }
 })

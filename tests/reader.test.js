@@ -581,3 +581,26 @@ test('a place drawer shows a small map', async (t) => {
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.ok(d.querySelector('.sheet .locator svg.map.small'))
 })
+
+test('a chapter shows what else was happening, and the timeline keeps its filter through Back', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/history/5')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const block = [...d.querySelectorAll('details summary')].find((s) =>
+    /Elsewhere/.test(s.textContent),
+  )
+  assert.ok(block)
+  assert.equal(block.parentElement.querySelectorAll('.lane').length, 4)
+  goTo(w, '#/timeline')
+  assert.ok(d.querySelectorAll('.century').length >= 8)
+  assert.ok(d.querySelector('.pins a[href="#/history/5"]'))
+  ;[...d.querySelectorAll('.switch button')].find((b) => b.textContent === 'China').click()
+  assert.ok(d.querySelectorAll('.lane').length > 0)
+  assert.ok([...d.querySelectorAll('.lane .label')].every((l) => l.textContent === 'China'))
+  goTo(w, '#/about')
+  w.history.back()
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const china = [...d.querySelectorAll('.switch button')].find((b) => b.textContent === 'China')
+  assert.equal(china.getAttribute('aria-pressed'), 'true')
+})
