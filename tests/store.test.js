@@ -54,3 +54,24 @@ test('blocked storage keeps draws in memory and says so', async () => {
   assert.equal(s.storageBlocked(), true)
   assert.match(s.STORAGE_WARNING, /unavailable/)
 })
+
+test('only whole draws of sections 1 to 32 are read', async () => {
+  for (const value of ['{}', 'null', '5']) {
+    const storage = memory()
+    storage.setItem('diamond:draws', value)
+    assert.deepEqual((await fresh(storage)).readDraws(), [], value)
+  }
+  const storage = memory()
+  storage.setItem(
+    'diamond:draws',
+    JSON.stringify([
+      null,
+      { n: 99, at: 'a' },
+      { n: 2.5, at: 'b' },
+      { n: 0, at: 'c' },
+      { n: 4 },
+      { n: 32, at: 'd' },
+    ]),
+  )
+  assert.deepEqual((await fresh(storage)).readDraws(), [{ n: 32, at: 'd' }])
+})

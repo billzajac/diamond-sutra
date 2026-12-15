@@ -39,7 +39,10 @@ const DRAWS_KEPT = 1000
 export function readDraws() {
   try {
     const draws = JSON.parse(storeRead(DRAWS_KEY) || '[]')
-    return Array.isArray(draws) ? draws.filter((d) => Number.isInteger(d?.n)) : []
+    if (!Array.isArray(draws)) return []
+    return draws
+      .filter((d) => Number.isInteger(d?.n) && d.n >= 1 && d.n <= 32 && typeof d.at === 'string')
+      .slice(-DRAWS_KEPT)
   } catch {
     return []
   }

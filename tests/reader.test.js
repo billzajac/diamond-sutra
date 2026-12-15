@@ -215,7 +215,7 @@ test('journal lists draws, clears them, and downloads them', async (t) => {
   download.click()
   const words = await blobs[0].text()
   assert.match(words, /My draws/)
-  assert.match(words, /2026-12-15 {2}10\. Let the heart arise/)
+  assert.match(words, /\d{4}-\d\d-\d\d {2}10\. Let the heart arise/)
   const clear = () =>
     [...d.querySelectorAll('button')].find((b) => b.textContent === 'Clear draw history').click()
   w.confirm = () => false
@@ -274,4 +274,26 @@ test('draw from the cover, record it, and come back to the result', async (t) =>
   goTo(w, '#/draw/how')
   assert.equal(d.querySelector('h1').textContent, 'How the draw works')
   assert.match(main.textContent, /one chance in thirty-two/)
+  assert.match(main.textContent, /starting with the eldest monk/)
+  const sources = [...main.querySelectorAll('a.source')].map((a) => a.href)
+  assert.ok(sources.includes('https://epitaka.org/en/book/Sp-iv/sal%C4%81kabhattakath%C4%81-450'))
+})
+
+test('a second tap during the animation draws nothing more', async (t) => {
+  let finish
+  const dom = openBook('https://diamond.windupworkshop.com/#/draw', (w) => {
+    w.Element.prototype.animate = () => ({ finished: new Promise((resolve) => (finish = resolve)) })
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const draw = d.querySelector('button.draw-go')
+  draw.click()
+  draw.click()
+  assert.equal(JSON.parse(w.localStorage.getItem('diamond:draws')).length, 1)
+  assert.equal(d.querySelector('.draw-result').textContent, '', 'no result while the ticket rises')
+  finish()
+  await new Promise((resolve) => setTimeout(resolve))
+  assert.match(d.querySelector('.draw-result').textContent, /Section/)
+  assert.ok(draw.hidden)
 })

@@ -247,6 +247,14 @@ function continuous() {
   book.append(route('practice', 'Touching the earth  →', 'primary'))
   return [book]
 }
+// YYYY-MM-DD in the reader's own time zone, so the download agrees with the page.
+function localDay(at) {
+  const day = new Date(at)
+  if (isNaN(day)) return ''
+  return [day.getFullYear(), day.getMonth() + 1, day.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-')
+}
 function downloadJournal(entries, draws) {
   const parts = entries.map(
     (s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + storeRead(reflectionKey(s.n)),
@@ -254,9 +262,7 @@ function downloadJournal(entries, draws) {
   if (draws.length)
     parts.push(
       'My draws\n\n' +
-        draws
-          .map((d) => String(d.at).slice(0, 10) + '  ' + d.n + '. ' + books.p[d.n - 1].title)
-          .join('\n'),
+        draws.map((d) => localDay(d.at) + '  ' + d.n + '. ' + books.p[d.n - 1].title).join('\n'),
     )
   const blob = new Blob([parts.join('\n\n')], { type: 'text/plain;charset=utf-8' })
   const a = link(URL.createObjectURL(blob), '')
@@ -369,7 +375,7 @@ function drawPage() {
       label('Salākā · a meal ticket'),
       heading('h1', 'Draw a section'),
       ...text(
-        'Like the meal tickets monks once drew from a basket. Each of the thirty-two sections has the same chance.',
+        'Like the meal tickets an early monastery stirred in a basket and handed out. Each of the thirty-two sections has the same chance.',
       ),
       figure,
       result,
@@ -385,7 +391,7 @@ function drawHow() {
       route('draw', 'Draw a section', 'label'),
       heading('h1', 'How the draw works'),
       ...text(
-        'In the monasteries of early India, a lay supporter sometimes offered a meal to a few monks rather than to all of them. Tradition says the meals were then given out by lot: slips of wood, bamboo or palm leaf, each marked with the meal it stood for, stirred in a basket or a fold of a robe. Buddhaghosa’s commentary on the Vinaya describes this.\n\nThe draw here borrows that picture. Nothing says the Buddha or the monks chose teachings this way. The thirty-two sections are later reading aids.\n\nThere’s a gentle irony I like. In Section 1 the Buddha goes for food from house to house in order, 次第, the opposite of a lottery. A meal by ticket and a meal in order: two ways of not choosing who feeds you.\n\nYour browser picks the section with its secure random numbers, before the basket moves. Each section has exactly one chance in thirty-two. The tickets go back after every draw.',
+        'In the monasteries of early India, lay supporters sometimes offered a meal to a few monks rather than to all of them. The commentary on the monastic rules, the Samantapāsādikā, tells how such meals were shared out. The giver’s name went on a stick of heartwood or a slip of bamboo or palm leaf. A distributor put all the tickets in a basket or a fold of his robe and stirred them again and again, from the bottom to the top. Then he handed them out, starting with the eldest monk. No monk chose which household would feed him.\n\nThe draw here borrows that picture: the stirred basket, and a ticket nobody chose. Nothing says anyone chose teachings this way. The thirty-two sections are later reading aids.\n\nThere’s a gentle irony I like. In Section 1 the Buddha goes for food from house to house in order, 次第. A meal by ticket and a meal in order: two ways of not choosing who feeds you.\n\nYour browser picks the section with its secure random numbers, before the basket moves. Each section has exactly one chance in thirty-two. The tickets go back after every draw.',
       ),
       link(
         'https://www.wisdomlib.org/buddhism/book/vinaya-3-the-cullavagga/d/doc370293.html',
