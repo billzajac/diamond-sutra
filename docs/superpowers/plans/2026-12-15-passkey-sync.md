@@ -172,3 +172,49 @@
 - [ ] **Step 2:** Rebase on main if it moved. Check main's uncommitted diff applies (`git apply --check --3way` in a scratch checkout). Fast-forward main (stash and pop Billy's changes only when the check passed; otherwise push `HEAD:main` from the worktree and leave the checkout alone). Push.
 - [ ] **Step 3:** `wrangler d1 create diamond-sync`; id into `wrangler.jsonc`; commit; `wrangler d1 execute diamond-sync --remote --file worker/sync-schema.sql`; `npm run deploy` from the worktree.
 - [ ] **Step 4:** Live curl: `/api/session` → `{"account":null}`; `POST /api/auth/register/options` with `Origin: https://diamond.windupworkshop.com` → 200; `/` CSP; `/data/search/*` CORS.
+
+---
+
+## Panel revisions (plan panel, deep tier, 2026-12-15; these win over the tasks above)
+
+Seats: Astra, Opus, Fable, Neon (for Kimi), Flash. Each item was checked against the code.
+
+**Upgrade (Task 3)**
+- R1. The candidate starts from `journalStore.load(storage)` (the stored journal, not this tab's memory). After the save, `state.journal = merge(state.journal, load(storage))`. Both the start run and the storage-event run go through `syncer.guardWrite`. The event run then dispatches `SYNC_EVENT` `{ changed: true }` and calls `syncNow()`.
+- R2. Compare and remove: just before `removeItem`, read the key again; remove it only when the value is the one that was upgraded. Otherwise it stays for the next run.
+- R3. Only `diamond:reflection:N` with N 1–32 is an old key; other keys stay untouched.
+- R4. `diamond:draws` that is not JSON or not an array, or holds a non-object: the key stays as it is; the reflections still upgrade. `upgradeNow()` never throws.
+- R5. A `diamond:draws` key with bad draws is written back with only the bad draws (so its good draws cannot come back into another account's journal after "Use only this account's journal").
+- R6. An upgrade that adds an item sets `lastExportAt` to null: the new item is not in any Export.
+- R7. Entry ids carry the section: `old-r-NN-<hash>` (NN zero-padded), so equal times sort by section.
+- R8. The storage-event run waits 2 s after the last old-key event, and runs only while this tab is visible (else at the next `visibilitychange` to visible). Reason: removing a key empties the box of an old tab (old `reader.js` sets its textarea to the stored value, `''`). Residual: two visible windows on one computer, one old, one new; a pause of 2 s in the old one makes one entry per pause. No text is lost.
+- R9. "Remove it from this browser": Diamond's `wipe` removes only the old keys whose every item was in the journal held just before the removal (captured when `setJournal` gets `{ replace: true }`). An old key with text not in that journal stays, and upgrades at the next start. Rule 7 holds for every key that the server holds.
+
+**Storage (call 1, Task 3)**
+- R10. Memory mode starts when a read (or the `localStorage` getter) throws, and stays on for the life of the page. `storeSave` on readable storage that refuses a write returns false, keeps no memory copy, and does not start memory mode. A draft write that fails shows `STORAGE_WARNING` in the box's status line. Diamond supplies `onFail: (e) => toast('Could not save: ' + e + '. Export your journal now.', { warn: true, ms: 8000 })` (the core has no toast of its own).
+- R11. Known core limit (not changed here; it is book-of-changes code): with storage full, `adopt()` can say "Sync is on" while its record was not saved. Reported to Billy.
+
+**Start order and wiring (Task 4)**
+- R12. `visibilitychange`, `online` and `pageshow` listeners are added whenever `syncOffered()`. Only `syncer.check()` waits for a record or a pending sign-out. `onSaved` calls `syncNow()` only when `syncOffered()`.
+- R13. `syncOffered()`: `(protocol 'https:' || (protocol 'http:' && hostname 'localhost')) && !storageBlocked()`.
+- R14. The wiring adds, from Marcus: `onChange` dispatching `SYNC_EVENT` (and the expired toast), `onDefer`, `onRefused`, `onPending` (beforeunload), `afterWipeDrafts` with `onWipedElsewhere`, the journal-key listener through `syncer.reloadJournal()` (also for `key === null`). `fetch: (...a) => globalThis.fetch(...a)`, `locks: globalThis.navigator?.locks ?? null`: nothing reads `window` at import time.
+- R15. `<div id="toast" role="status" hidden>` moves to Task 4 (toasts are used from Task 5 on).
+
+**Pages (Tasks 5–7)**
+- R16. Every editor, confirm box and the Import confirm captures `syncer.stamp()` when it opens and passes it to `state.change`. Mutators use block bodies (`addEntry` returns the entry).
+- R17. Save that resolves false keeps the text and the draft. Test it with a full storage.
+- R18. The section list redraw that was skipped while its editor was open runs when the editor closes.
+- R19. One date helper for both pages: an entry with `createdAt === OLD_TIME` shows "Before this journal".
+- R20. Blocked storage on the site gets its own line: "Sync is off while this browser's storage is unavailable. Export keeps a copy." The backup line leaves out "Turn on sync, or" where sync is not offered.
+- R21. `<details>` names: `data-name` where set; the others by their place among unnamed ones (on `#/all` the summaries repeat).
+- R22. The draw result is built with core `fill()` (native `replaceChildren` prints `null`).
+
+**Linker (Task 2, done)**
+- R23. Each module function starts with `'use strict'`; `export let` fails the build (imports are copies, not live bindings). Non-entry modules run as plain functions (already so), so the reader still renders before the first await.
+
+**Tests to add**
+- R24. https start with no record: zero `fetch`. With a record: one `GET /api/session`, after the upgrade. With a pending sign-out: the logout goes, nothing resumes. Debounced old-key events (fake timers): one entry. "Remove it from this browser" removes covered old keys and keeps `diamond:last`. Edit of a removed entry → a new entry. Kept-journal restore. Journal-page Edit and Delete; backup line before and after Export. `tests/pack.test.js`: missing `ORIGIN` → 403.
+
+**Landing (Task 10)**
+- R25. No stash on Billy's checkout. Push `HEAD:main` from the worktree; leave the main checkout and its uncommitted work alone. The D1 database is created and its id is committed (done in Task 8).
+- R26. `engines.node` follows jsdom: `^22.22.2 || ^24.15.0 || >=26.0.0`.

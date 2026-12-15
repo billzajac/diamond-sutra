@@ -36,7 +36,7 @@ test('each module runs once, and two modules may share a top-level name', async 
 test('a multi-line import and the entry keeps its top-level await', async () => {
   const out = await run({
     'main.js': "import {\n  a,\n  b,\n} from './x.js'\nconst v = await Promise.resolve(a + b)\nglobalThis.out = v\n",
-    'x.js': "export const a = 1\nexport let b = 2\n",
+    'x.js': "export const a = 1\nexport const b = 2\n",
   })
   assert.equal(out, 3)
 })
@@ -57,6 +57,11 @@ test('top-level await outside the entry fails the build', () => {
 
 test('a name that is imported but not exported fails the build', () => {
   assert.throws(() => link('main.js', files({ 'main.js': "import { nope } from './a.js'\n", 'a.js': 'export const a = 1\n' })), /nope/)
+})
+
+test('modules run in strict mode, and export let fails the build', async () => {
+  assert.equal(await run({ 'main.js': 'globalThis.out = (function () { return this })() === undefined\n' }), true)
+  assert.throws(() => link('main.js', files({ 'main.js': 'export let a = 1\n' })), /export let/)
 })
 
 test('other import or export forms fail the build', () => {

@@ -44,6 +44,8 @@ export function link(entry, readFile) {
     })
     const exports = []
     body = body.replace(EXPORT, (_, kind, name) => {
+      // An import is a copy of the value at link time, not a live binding: a changing export would be wrong.
+      if (kind === 'let') throw Error(`${path}: export let ${name} is not supported (imports are copies)`)
       exports.push(name)
       return kind + ' ' + name
     })
@@ -64,7 +66,7 @@ export function link(entry, readFile) {
     const bind = m.imports
       .map((i) => 'const { ' + i.names.map(([n, l]) => (n === l ? n : n + ': ' + l)).join(', ') + ' } = ' + modules.get(i.from).id + ';\n')
       .join('')
-    const fn = (path === entry ? 'async ' : '') + '() => {\n' + bind + m.body + '\nreturn { ' + m.exports.join(', ') + ' };\n}'
+    const fn = (path === entry ? 'async ' : '') + '() => {\n\'use strict\';\n' + bind + m.body + '\nreturn { ' + m.exports.join(', ') + ' };\n}'
     try {
       new vm.Script('(' + fn + ')')
     } catch (error) {
