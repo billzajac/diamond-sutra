@@ -218,6 +218,26 @@ function continuous() {
   book.append(route('practice', 'Touching the earth  →', 'primary'))
   return [book]
 }
+function downloadJournal(entries, draws) {
+  const parts = entries.map(
+    (s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + storeRead(reflectionKey(s.n)),
+  )
+  if (draws.length)
+    parts.push(
+      'My draws\n\n' +
+        draws
+          .map((d) => String(d.at).slice(0, 10) + '  ' + d.n + '. ' + books.p[d.n - 1].title)
+          .join('\n'),
+    )
+  const blob = new Blob([parts.join('\n\n')], { type: 'text/plain;charset=utf-8' })
+  const a = link(URL.createObjectURL(blob), '')
+  a.download = 'diamond-journal.txt'
+  a.hidden = true
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
 function journal() {
   const body = el(
     'article',
@@ -230,39 +250,54 @@ function journal() {
   )
   if (storageBlocked()) body.append(el('p', '', STORAGE_WARNING))
   const entries = books.p.filter((s) => storeRead(reflectionKey(s.n)))
-  if (!entries.length)
+  const draws = readDraws()
+    .filter((d) => books.p[d.n - 1])
+    .reverse()
+  if (!entries.length && !draws.length)
     body.append(
       ...text('Write under a question at the end of any section. Your words will appear here.'),
       route('contents', 'Choose a section  →', 'primary'),
     )
-  else {
+  else body.append(button('Download journal', () => downloadJournal(entries, draws)))
+  for (const s of entries)
     body.append(
-      button('Download journal', () => {
-        const words = entries
-          .map(
-            (s) =>
-              s.n + '. ' + s.title + '\n' + s.question + '\n\n' + storeRead(reflectionKey(s.n)),
-          )
-          .join('\n\n')
-        const blob = new Blob([words], { type: 'text/plain;charset=utf-8' })
-        const a = link(URL.createObjectURL(blob), '')
-        a.download = 'diamond-journal.txt'
-        a.hidden = true
-        document.body.append(a)
-        a.click()
-        a.remove()
-        setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-      }),
+      el(
+        'section',
+        'chapter',
+        route('p/' + s.n, numbered(s.n) + ' · ' + s.title + '  →'),
+        el('p', 'entry', storeRead(reflectionKey(s.n))),
+      ),
     )
-    for (const s of entries)
-      body.append(
+  if (draws.length) {
+    const list = el('ol', 'draws')
+    for (const d of draws) {
+      const when = new Date(d.at)
+      list.append(
         el(
-          'section',
-          'chapter',
-          route('p/' + s.n, numbered(s.n) + ' · ' + s.title + '  →'),
-          el('p', 'entry', storeRead(reflectionKey(s.n))),
+          'li',
+          'draw-entry',
+          el(
+            'span',
+            'when',
+            isNaN(when) ? '' : when.toLocaleDateString(undefined, { dateStyle: 'medium' }),
+          ),
+          route('p/' + d.n, numbered(d.n) + ' · ' + books.p[d.n - 1].title + '  →'),
         ),
       )
+    }
+    body.append(
+      el(
+        'section',
+        'chapter',
+        heading('h2', 'My draws'),
+        list,
+        button('Clear draw history', () => {
+          if (!confirm('Clear the draw history? Your reflections stay.')) return
+          clearDraws()
+          render()
+        }),
+      ),
+    )
   }
   return [body]
 }
@@ -414,8 +449,11 @@ try {
   // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a
   // later keystroke here cannot write the older text over it.
   window.addEventListener('storage', (event) => {
-    if (event.key !== null && !event.key.startsWith('diamond:reflection:')) return
+    const draws = event.key === 'diamond:draws'
+    if (event.key !== null && !draws && !event.key.startsWith('diamond:reflection:')) return
+    // The Journal shows both; the cover shows recent draws. A draw page in the middle of a draw is left alone.
     if (location.hash === '#/journal') return render()
+    if (draws) return ['#/', ''].includes(location.hash) ? render() : undefined
     const note = main.querySelector('textarea')
     if (!note || (event.key !== null && note.dataset.key !== event.key)) return
     // Each keystroke saves at once, so this editor holds no unsaved text: it takes the newer text even with focus.

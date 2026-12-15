@@ -165,3 +165,67 @@ test('a save that waits keeps its own visit after a navigation, and a focused ed
   t.after(() => again.window.close())
   assert.equal(again.window.scrollY, 640)
 })
+
+// A book in jsdom at url, with stubs a browser would have. setup(w) runs before the scripts.
+function openBook(url, setup = () => {}) {
+  return new JSDOM(portable(), {
+    url,
+    runScripts: 'dangerously',
+    beforeParse(w) {
+      w.scrollTo = (_, y) => {
+        w.scrollY = y
+      }
+      w.HTMLElement.prototype.scrollIntoView = () => {}
+      w.HTMLCanvasElement.prototype.getContext = () => null
+      setup(w)
+    },
+  })
+}
+const goTo = (w, hash) => {
+  w.history.pushState(null, '', hash)
+  w.dispatchEvent(new w.Event('hashchange'))
+}
+
+test('journal lists draws, clears them, and downloads them', async (t) => {
+  const blobs = []
+  const dom = openBook('https://diamond.windupworkshop.com/#/journal', (w) => {
+    w.localStorage.setItem(
+      'diamond:draws',
+      JSON.stringify([
+        { n: 3, at: '2026-12-14T09:00:00Z' },
+        { n: 10, at: '2026-12-15T09:00:00Z' },
+      ]),
+    )
+    w.URL.createObjectURL = (blob) => (blobs.push(blob), 'blob:x')
+    w.URL.revokeObjectURL = () => {}
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.ok([...d.querySelectorAll('h2')].some((h) => h.textContent === 'My draws'))
+  const rows = d.querySelectorAll('.draw-entry')
+  assert.equal(rows.length, 2)
+  assert.ok(rows[0].querySelector('a').href.endsWith('#/p/10'))
+  assert.match(rows[0].textContent, /10/)
+  assert.match(rows[0].textContent, /Let the heart arise/)
+  const download = [...d.querySelectorAll('button')].find(
+    (b) => b.textContent === 'Download journal',
+  )
+  assert.ok(download, 'draws alone can be downloaded')
+  download.click()
+  const words = await blobs[0].text()
+  assert.match(words, /My draws/)
+  assert.match(words, /2026-12-15 {2}10\. Let the heart arise/)
+  const clear = () =>
+    [...d.querySelectorAll('button')].find((b) => b.textContent === 'Clear draw history').click()
+  w.confirm = () => false
+  clear()
+  assert.equal(d.querySelectorAll('.draw-entry').length, 2)
+  w.confirm = () => true
+  clear()
+  assert.equal(d.querySelectorAll('.draw-entry').length, 0)
+  // Another tab draws: the open Journal shows it.
+  w.localStorage.setItem('diamond:draws', JSON.stringify([{ n: 1, at: '2026-12-15T11:00:00Z' }]))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond:draws' }))
+  assert.equal(d.querySelectorAll('.draw-entry').length, 1)
+})
