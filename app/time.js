@@ -9,3 +9,13 @@ export function yearText(from, to, approx) {
   if (from < 0) return c + one(from) + '–' + to + ' CE'
   return c + from + '–' + to
 }
+
+/** The century a year falls in: 1 for 1–100, 0 never, -1 for 100–1 BCE. */
+export function centuryOf(year) {
+  return year < 0 ? -Math.ceil(-year / 100) : Math.floor((year - 1) / 100) + 1
+}
+const ordinal = (n) =>
+  n + ([11, 12, 13].includes(n % 100) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th')
+export function centuryText(c) {
+  return c < 0 ? ordinal(-c) + ' century BCE' : ordinal(c) + ' century'
+}

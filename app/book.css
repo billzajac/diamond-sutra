@@ -941,3 +941,44 @@ svg.map.small {
 .map-frame button.dot.hide .dot-name {
   display: none;
 }
+.lane .label {
+  margin-top: 1rem;
+}
+.events {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.event {
+  margin: 0 0 0.7rem;
+  line-height: 1.45;
+}
+.event .when {
+  display: block;
+  color: var(--gold);
+  font: 600 0.85rem var(--sans);
+}
+.century {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+.pins a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 1rem;
+  font: 500 0.95rem var(--sans);
+}
+.lane.empty {
+  display: none;
+}
+@media (min-width: 900px) {
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .lane.empty {
+    display: block;
+  }
+}

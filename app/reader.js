@@ -3,7 +3,7 @@ import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
 import { parseMarkup, plainText } from './markup.js'
 import { openSheet, sheetOpen } from './sheet.js'
-import { yearText } from './time.js'
+import { centuryOf, centuryText, yearText } from './time.js'
 import { drawMap, mapSpot, viewFor } from './map.js'
 import {
   STORAGE_WARNING,
@@ -364,6 +364,7 @@ function page(type, n) {
     if (type === 'practice' && s.sources)
       body.append(...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source')))
     if (type === 'history') {
+      if (books.timeline && s.era) body.append(elsewhere(s.era))
       body.append(
         details('Sources', ...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
       )
@@ -685,6 +686,104 @@ function drawerView(id) {
     }
   }
 }
+const LANES = [
+  ['india', 'India'],
+  ['china', 'China'],
+  ['asia', 'Asia'],
+  ['world', 'The wider world'],
+]
+// One event: its years, its sentence, and its drawer or chapter when it has one.
+function eventItem(e) {
+  return el(
+    'li',
+    'event',
+    el('span', 'when', yearText(e.from, e.to, e.approx)),
+    ' ' + e.text,
+    ...(e.id && knownTerm(e.id)
+      ? [' ', termButton(e.id, el('span', '', ...han(plainText(books.glossary[e.id].title))))]
+      : []),
+    ...(e.chapter
+      ? [' ', route('history/' + e.chapter, 'Chapter ' + e.chapter + '  →', 'inline-source')]
+      : []),
+  )
+}
+const during = ([from, to]) =>
+  books.timeline.filter((e) => e.from <= to && (e.to ?? e.from) >= from)
+// What else was happening in the chapter's years, lane by lane.
+function elsewhere(era) {
+  const events = during(era)
+  return details(
+    'Elsewhere at this time · ' + yearText(era[0], era[1]),
+    ...LANES.flatMap(([lane, name]) => {
+      const here = events.filter((e) => e.region === lane)
+      return here.length
+        ? [el('div', 'lane', label(name), el('ul', 'events', ...here.map(eventItem)))]
+        : []
+    }),
+    route('timeline', 'The whole timeline  →', 'source'),
+  )
+}
+function timelinePage() {
+  const lane = LANES.some(([l]) => l === history.state?.lane) ? history.state.lane : 'all'
+  const choose = (value, text) => {
+    const b = button(text, () => {
+      keep({ ...history.state, lane: value })
+      render()
+    })
+    b.setAttribute('aria-pressed', String(value === lane))
+    return b
+  }
+  const shown = books.timeline.filter((e) => lane === 'all' || e.region === lane)
+  const centuries = [...new Set(shown.map((e) => centuryOf(e.from)))]
+  const chapters = books.history.map((h, i) => ({ n: i + 1, h })).filter((c) => c.h.era)
+  return [
+    el(
+      'article',
+      'page wide-page timeline',
+      route('history', 'A history of the sutra  /  Timeline', 'label'),
+      heading('h1', 'Elsewhere, at the same time'),
+      el(
+        'p',
+        '',
+        'What was happening in India, China, the rest of Asia and the wider world while the sutra was heard, copied, printed and found. Dates before the modern era are often debated; “c.” marks a range scholars give.',
+      ),
+      el('div', 'switch', choose('all', 'All'), ...LANES.map(([l, name]) => choose(l, name))),
+      ...centuries.map((c) => {
+        const here = shown.filter((e) => centuryOf(e.from) === c)
+        const pins = chapters.filter((ch) => centuryOf(ch.h.era[0]) === c)
+        return el(
+          'section',
+          'century',
+          heading('h2', centuryText(c)),
+          ...(pins.length
+            ? [
+                el(
+                  'p',
+                  'pins',
+                  ...pins.map((ch) =>
+                    route('history/' + ch.n, 'Chapter ' + ch.n + ' · ' + ch.h.title + '  →'),
+                  ),
+                ),
+              ]
+            : []),
+          el(
+            'div',
+            'lanes',
+            ...LANES.filter(([l]) => lane === 'all' || l === lane).map(([l, name]) => {
+              const items = here.filter((e) => e.region === l)
+              return el(
+                'div',
+                'lane' + (items.length ? '' : ' empty'),
+                label(name),
+                el('ul', 'events', ...items.map(eventItem)),
+              )
+            }),
+          ),
+        )
+      }),
+    ),
+  ]
+}
 // Places from the drawers, as the map draws them.
 const placeOfTerm = (id) => ({
   id,
@@ -981,6 +1080,7 @@ function render() {
     about,
     draw: () => (id === 'how' ? drawHow() : drawPage()),
     map: mapPage,
+    timeline: timelinePage,
   }
   const group = Object.hasOwn(types, type)
   let nodes
