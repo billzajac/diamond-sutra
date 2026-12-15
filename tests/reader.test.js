@@ -39,7 +39,14 @@ test('read, navigate, return and write with and without storage', async (t) => {
       go('#/' + type + '/' + i)
       assert.ok(d.querySelector('article h1'))
       assert.ok(d.querySelectorAll('article p').length >= 1)
-      if (type === 'p') assert.ok(d.querySelector('.chinese').textContent)
+      assert.equal(d.querySelectorAll('nav.steps').length, 1)
+      if (type === 'p') {
+        assert.ok(d.querySelector('.chinese').textContent)
+        assert.ok(d.querySelector('article > details + nav.steps + .reflection'))
+        const [previous, next] = d.querySelectorAll('nav.steps a')
+        assert.equal(previous.hash, i === 1 ? '#/contents' : '#/p/' + (i - 1))
+        assert.equal(next.hash, i === count ? '#/contents' : '#/p/' + (i + 1))
+      }
     }
   go('#/p/3')
   const note = d.querySelector('textarea')
@@ -50,6 +57,7 @@ test('read, navigate, return and write with and without storage', async (t) => {
   assert.equal(d.querySelector('b'), null)
   go('#/all')
   assert.equal(d.querySelectorAll('.chapter').length, 32)
+  assert.equal(d.querySelector('nav.steps'), null)
   go('#/p/3')
   assert.equal(d.querySelector('textarea').value, note.value)
   assert.equal(d.title, '03 · Every last one of us · The Diamond Sutra')

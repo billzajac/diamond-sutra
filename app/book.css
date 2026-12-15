@@ -409,6 +409,10 @@ small {
   margin: 2rem 0;
   padding-top: 2rem;
 }
+.steps:has(+ .reflection) {
+  margin: 0 0 1rem;
+  padding-top: 1rem;
+}
 .source {
   display: block;
   padding: 12px 0;

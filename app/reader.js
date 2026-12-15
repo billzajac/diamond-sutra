@@ -289,19 +289,18 @@ function page(type, n) {
   const [before, after] = [siblings[at - 1], siblings[at + 1]].map((x) =>
     x ? data.indexOf(x) + 1 : 0,
   )
-  body.append(
-    named(
-      el(
-        'nav',
-        'steps',
-        before ? route(hrefOf(type, before), '←  Previous') : route(index(type), '←  Contents'),
-        after
-          ? route(hrefOf(type, after), 'Next  →', 'primary')
-          : route(index(type), 'Contents  ↑', 'primary'),
-      ),
-      'Pages',
+  const pages = named(
+    el(
+      'nav',
+      'steps',
+      before ? route(hrefOf(type, before), '←  Previous') : route(index(type), '←  Contents'),
+      after
+        ? route(hrefOf(type, after), 'Next  →', 'primary')
+        : route(index(type), 'Contents  ↑', 'primary'),
     ),
+    'Pages',
   )
+  body.insertBefore(pages, body.querySelector('.reflection'))
   return [body]
 }
 function continuous() {
