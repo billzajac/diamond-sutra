@@ -197,6 +197,10 @@ function openBook(url, setup = () => {}) {
     },
   })
 }
+// Waits for a condition (Back and its render are asynchronous), up to two seconds.
+const until = async (check) => {
+  for (let i = 0; i < 200 && !check(); i++) await new Promise((resolve) => setTimeout(resolve, 10))
+}
 const goTo = (w, hash) => {
   w.history.pushState(null, '', hash)
   w.dispatchEvent(new w.Event('hashchange'))
@@ -562,7 +566,7 @@ test('the map page has a button for every place, groups close ones, and keeps it
   assert.equal(pressed(), 'true')
   goTo(w, '#/about')
   w.history.back()
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await until(() => w.location.hash !== '#/about' && d.querySelector('.switch'))
   assert.equal(w.location.hash, '#/map')
   assert.equal(
     [...d.querySelectorAll('.switch button')]
@@ -600,7 +604,7 @@ test('a chapter shows what else was happening, and the timeline keeps its filter
   assert.ok([...d.querySelectorAll('.lane .label')].every((l) => l.textContent === 'China'))
   goTo(w, '#/about')
   w.history.back()
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await until(() => w.location.hash !== '#/about' && d.querySelector('.switch'))
   const china = [...d.querySelectorAll('.switch button')].find((b) => b.textContent === 'China')
   assert.equal(china.getAttribute('aria-pressed'), 'true')
 })
