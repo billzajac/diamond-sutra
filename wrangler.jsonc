@@ -1,14 +1,32 @@
 {
   "name": "diamond-sutra",
   "account_id": "cb08826ea543ac8c950a73d3a0b982b2",
-  "compatibility_date": "2026-06-01",
-  // A static site: every request is a file from ./app. No Worker code.
+  "compatibility_date": "2026-11-01",
+  // worker/pack.js (Diamond) calls makeWorker() from worker/index.js (core, copied from book-of-changes): the
+  // optional passkey journal sync (/api/auth/*, /api/session, /api/journal/sync, /api/account). Every file in
+  // ./app is served first, with the headers of app/_headers; only other requests reach the Worker.
   // Hash router: no SPA fallback, so a missing JSON or font is a real 404.
-  "assets": { "directory": "./app" },
+  "main": "worker/pack.js",
+  "assets": { "directory": "./app", "binding": "ASSETS" },
+  // The synced journals, for readers who turn on sync. Schema: worker/sync-schema.sql (`npm run serve` applies it
+  // to the local copy; the live copy got it once with `wrangler d1 execute diamond-sync --remote`).
+  "d1_databases": [
+    { "binding": "SYNC_DB", "database_name": "diamond-sync", "database_id": "e333cfa5-14c9-4fe0-95ce-dd4a3a2ac5d0" }
+  ],
+  // Passkeys are bound to this RP ID and origin. `.dev.vars` (not committed) sets localhost for `npm run serve`.
+  "vars": { "RP_ID": "diamond.windupworkshop.com", "ORIGIN": "https://diamond.windupworkshop.com" },
+  // Per-IP request limits (the IP is used for counting only, never stored). Namespace ids are per Cloudflare
+  // account: 4401-4403 belong to this app (Tao 41xx, Book of Changes 42xx, Meditations 43xx).
+  "ratelimits": [
+    { "name": "AUTH_LIMIT", "namespace_id": "4401", "simple": { "limit": 20, "period": 60 } },
+    { "name": "SYNC_LIMIT", "namespace_id": "4402", "simple": { "limit": 60, "period": 60 } },
+    { "name": "SIGNUP_LIMIT", "namespace_id": "4403", "simple": { "limit": 3, "period": 60 } }
+  ],
   "routes": [
     { "pattern": "diamond.windupworkshop.com", "custom_domain": true }
   ],
-  // Only the production domain.
+  // Only the production domain: passkeys fail on a *.workers.dev or preview origin, and such a copy of the site
+  // would keep a separate journal in the browser.
   "workers_dev": false,
   "preview_urls": false
 }
