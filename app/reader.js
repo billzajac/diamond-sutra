@@ -1,6 +1,8 @@
 import { landscape } from './landscape.js'
 import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
+import { parseMarkup, plainText } from './markup.js'
+import { openSheet, sheetOpen } from './sheet.js'
 import {
   STORAGE_WARNING,
   addDraw,
@@ -34,8 +36,20 @@ const han = (p) =>
   p
     .split(/(\p{Script=Han}+)/u)
     .map((t, i) => (i % 2 ? Object.assign(el('span', '', t), { lang: 'zh-Hant' }) : t))
+// A drawer link is a button that names its glossary entry; an id the glossary lacks shows as plain words.
+const inline = (s) =>
+  parseMarkup(s).flatMap((part) => {
+    if (typeof part === 'string') return han(part)
+    // Before the glossary loads, every link is a button; settleTerms() turns unknown ones back into words.
+    if (books.glossary && !Object.hasOwn(books.glossary, part.id)) return han(part.text)
+    const term = el('button', 'term', ...han(part.text))
+    term.type = 'button'
+    term.setAttribute('aria-haspopup', 'dialog')
+    term.dataset.term = part.id
+    return [term]
+  })
 const text = (body) =>
-  body.split('\n\n').map((p) => el('p', p.includes('\n') ? 'verse' : '', ...han(p)))
+  body.split('\n\n').map((p) => el('p', p.includes('\n') ? 'verse' : '', ...inline(p)))
 const named = (node, name) => {
   node.setAttribute('aria-label', name)
   return node
@@ -65,13 +79,15 @@ function editor(s) {
     if (status.textContent !== message) status.textContent = message
   }
   note.oninput = update
-  return el(
-    'section',
-    'reflection',
-    label('A question to sit with'),
-    el('label', '', s.question, note),
-    status,
-  )
+  // The question names the box, and may hold drawer links, so it sits outside any <label>.
+  const question = el('p', 'question', ...inline(s.question))
+  question.id = 'question-' + s.n
+  // As a <label> did: a tap on the question's words goes to the box.
+  question.onclick = (event) => {
+    if (!event.target.closest('button')) note.focus()
+  }
+  note.setAttribute('aria-labelledby', question.id)
+  return el('section', 'reflection', label('A question to sit with'), question, note, status)
 }
 // A practice has a stable id in its address; sections and chapters use their number.
 const hrefOf = (type, i) => type + '/' + (type === 'practice' ? books.practice[i - 1].id : i)
@@ -180,6 +196,60 @@ function contents(type) {
     list(rest, type),
   ]
 }
+// "Words in this section": glossary characters and words whose Chinese occurs in this section's Chinese.
+// Longer words come first (次第 before 第). The Chinese itself carries no buttons: it stays the witness.
+// The glossary loads on first use (a page with drawer links or Chinese), never with the cover.
+let glossaryLoad
+let termWanted = null // the drawer link tapped last, until its glossary arrives
+function loadGlossary() {
+  if (books.glossary) return Promise.resolve(books.glossary)
+  glossaryLoad ||= fetch('/data/glossary.json')
+    .then((res) => {
+      if (!res.ok) throw Error(res.status)
+      return res.json()
+    })
+    .then((glossary) => (books.glossary = glossary))
+    .catch((error) => {
+      glossaryLoad = undefined
+      throw error
+    })
+  return glossaryLoad
+}
+const knownTerm = (id) => Boolean(books.glossary && Object.hasOwn(books.glossary, id))
+// Once the glossary is here: links to unknown ids become plain words, and each section gets its chips.
+function settleTerms() {
+  for (const term of main.querySelectorAll('button.term'))
+    if (!knownTerm(term.dataset.term)) term.replaceWith(...term.childNodes)
+  for (const slot of main.querySelectorAll('.chips-slot'))
+    slot.replaceWith(...chips(books.p[slot.dataset.n - 1]))
+}
+// Where a section's chips go once the glossary has loaded.
+function chipsSlot(n) {
+  const slot = el('div', 'chips-slot')
+  slot.hidden = true
+  slot.dataset.n = n
+  return slot
+}
+function chips(s) {
+  const found = Object.entries(books.glossary || {})
+    .filter(([, g]) => ['character', 'word'].includes(g.kind) && g.zh && s.zh.includes(g.zh))
+    .sort((a, b) => b[1].zh.length - a[1].zh.length)
+  if (!found.length) return []
+  return [
+    el(
+      'div',
+      'chips',
+      label('Words in this section'),
+      ...found.map(([id, g]) => {
+        const chip = termButton(id, Object.assign(el('span', 'zh', g.zh), { lang: 'zh-Hant' }))
+        chip.className = 'term chip'
+        const gloss = g.title.split(' · ')[1]
+        if (gloss) chip.append(' ' + gloss)
+        return chip
+      }),
+    ),
+  ]
+}
 function reading(s, continuous = false) {
   const zh = el('div', 'chinese', ...text(s.zh))
   zh.lang = 'zh-Hant'
@@ -200,7 +270,13 @@ function reading(s, continuous = false) {
     : []
   return [
     ...text(s.en),
-    details('Read the Chinese', zh, route('about', 'About the source  →')),
+    details(
+      'Read the Chinese',
+      zh,
+      // With the glossary here already, the chips go in now, before the place is restored.
+      ...(books.glossary ? chips(s) : [chipsSlot(s.n)]),
+      route('about', 'About the source  →'),
+    ),
     details(
       'In the margin',
       ...text(s.note),
@@ -229,7 +305,9 @@ function breaths(steps) {
   // How many are shown is part of the reader's place: Back and reload return to it.
   const kept = Number(history.state?.breaths)
   let shown = Math.min(Math.max(Number.isInteger(kept) ? kept : 1, 1), steps.length)
-  const lines = steps.map((line, i) => Object.assign(el('li', '', line), { hidden: i >= shown }))
+  const lines = steps.map((line, i) =>
+    Object.assign(el('li', '', ...inline(line)), { hidden: i >= shown }),
+  )
   const list = el('ol', 'breaths', ...lines)
   list.setAttribute('aria-live', 'polite')
   // Each new breath is announced while focus stays on "Next breath". When the buttons go, focus moves to
@@ -328,7 +406,8 @@ function localDay(at) {
 }
 function downloadJournal(entries, draws) {
   const parts = entries.map(
-    (s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + storeRead(reflectionKey(s.n)),
+    (s) =>
+      s.n + '. ' + s.title + '\n' + plainText(s.question) + '\n\n' + storeRead(reflectionKey(s.n)),
   )
   if (draws.length)
     parts.push(
@@ -422,7 +501,7 @@ function drawPage() {
       ...(storageBlocked() ? [el('p', '', STORAGE_WARNING)] : []),
       label('Section ' + numbered(n)),
       title,
-      el('p', 'first-line', s.en.split('\n\n')[0]),
+      el('p', 'first-line', plainText(s.en.split('\n\n')[0])),
       el(
         'div',
         'actions',
@@ -495,6 +574,95 @@ function drawHow() {
     ),
   ]
 }
+const KINDS = {
+  person: 'Person',
+  place: 'Place',
+  idea: 'Idea',
+  word: 'Word',
+  character: 'Chinese character',
+  deity: 'Gods and beings',
+  story: 'Story',
+  text: 'Text',
+  event: 'Event',
+  art: 'Art',
+}
+// Where each drawer is linked from: sections, chapters, practices and other drawers. Built once, on first use.
+let backlinks
+function appearsIn(id) {
+  if (!backlinks) {
+    backlinks = new Map()
+    const add = (field, place) => {
+      for (const part of parseMarkup(field || '')) {
+        if (typeof part === 'string') continue
+        const list = backlinks.get(part.id) || []
+        if (!list.some((x) => x.key === place.key)) list.push(place)
+        backlinks.set(part.id, list)
+      }
+    }
+    for (const s of books.p)
+      for (const field of [s.en, s.note, s.question])
+        add(field, { key: 'p/' + s.n, name: 'Section ' + s.n + ' · ' + s.title })
+    books.history.forEach((h, i) =>
+      add(h.body, { key: 'history/' + (i + 1), name: 'Chapter ' + (i + 1) + ' · ' + h.title }),
+    )
+    books.practice.forEach((p, i) => {
+      for (const field of [p.body, p.note, ...(p.steps || [])])
+        add(field, { key: hrefOf('practice', i + 1), name: p.title })
+    })
+    for (const [term, g] of Object.entries(books.glossary || {}))
+      for (const field of [g.body, g.more]) add(field, { key: 'term:' + term, name: g.title, term })
+  }
+  return (backlinks.get(id) || []).filter((place) => place.term !== id)
+}
+function termButton(id, name) {
+  const term = el('button', 'term', name)
+  term.type = 'button'
+  term.setAttribute('aria-haspopup', 'dialog')
+  term.dataset.term = id
+  return term
+}
+// A drawer: what the glossary knows about one person, place, idea, being, story or character.
+function drawerView(id) {
+  return () => {
+    const g = books.glossary[id]
+    const forms = []
+    // A character's title already starts with it.
+    if (g.zh && !g.title.startsWith(g.zh))
+      forms.push(Object.assign(el('span', 'zh', g.zh), { lang: 'zh-Hant' }))
+    if (g.sa)
+      forms.push(el('span', '', 'Sanskrit ', Object.assign(el('i', '', g.sa), { lang: 'sa-Latn' })))
+    if (g.pi)
+      forms.push(el('span', '', 'Pāli ', Object.assign(el('i', '', g.pi), { lang: 'pi-Latn' })))
+    // The page under the sheet is where the reader already is: it is left out.
+    const here = location.hash.slice(2).split('/').slice(0, 2).join('/')
+    const places = appearsIn(id).filter((place) => place.key !== here)
+    return {
+      kind: KINDS[g.kind] || 'Note',
+      title: el('span', '', ...han(g.title)),
+      nodes: [
+        ...(forms.length ? [el('p', 'forms', ...forms)] : []),
+        ...(g.dates ? [el('p', 'dates', g.dates)] : []),
+        ...text(g.body),
+        ...(g.more ? [details('More', ...text(g.more))] : []),
+        ...(places.length
+          ? [
+              el(
+                'div',
+                'appears',
+                label('Appears in'),
+                ...places.map((place) =>
+                  place.term
+                    ? termButton(place.term, el('span', '', ...han(place.name)))
+                    : route(place.key, place.name + '  →'),
+                ),
+              ),
+            ]
+          : []),
+        details('Sources', ...g.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
+      ],
+    }
+  }
+}
 function about() {
   return [
     el(
@@ -527,6 +695,7 @@ let visit
 // when the reader has gone Back or on in the meantime.
 let pending
 let restoring = false
+let restored = null // { at, y }: where this page was scrolled to, and the place it was meant to reach
 // Browsers limit replaceState calls (WebKit: 100 in 10 s) and throw past that; the place in memory still holds.
 function keep(state) {
   try {
@@ -553,7 +722,7 @@ function store() {
   if (history.state?.visit === visit.token) keep({ ...history.state, ...place })
 }
 function remember() {
-  if (!visit || restoring) return
+  if (!visit || restoring || sheetOpen()) return
   visit.y = window.scrollY
   visit.open = Array.from(main.querySelectorAll('details'), (d) => d.open)
   if (pending === undefined) pending = setTimeout(store, 300)
@@ -561,7 +730,7 @@ function remember() {
 window.addEventListener('scroll', remember, { passive: true })
 main.addEventListener('toggle', remember, true)
 document.addEventListener('click', (event) => {
-  if (event.target.closest('a')) {
+  if (event.target.closest('a') && !sheetOpen()) {
     remember()
     store()
   }
@@ -590,6 +759,21 @@ function render() {
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
   main.replaceChildren(...nodes)
+  restored = null
+  if (books.glossary) settleTerms()
+  else if (main.querySelector('button.term, .chips-slot')) {
+    const shown = main.firstChild
+    loadGlossary().then(
+      () => {
+        if (main.firstChild !== shown) return
+        const y = scrollY
+        settleTerms()
+        // The chips came after the place was restored. If the reader has not moved, go to the place again.
+        if (restored && y === restored.at && restored.y !== y) window.scrollTo(0, restored.y)
+      },
+      () => {},
+    )
+  }
   const h1 = main.querySelector('h1').textContent
   document.title =
     (type === 'p' && nodes[0].tagName === 'ARTICLE' ? numbered(n) + ' · ' : '') +
@@ -618,6 +802,7 @@ function render() {
       d.open = !!previous.open[i]
     })
     window.scrollTo(0, previous.y)
+    restored = { at: scrollY, y: previous.y }
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
     if (!inMemory && document.fonts && document.fonts.status !== 'loaded') {
       restoring = true
@@ -651,6 +836,39 @@ try {
       }),
     )
   window.addEventListener('hashchange', render)
+  // A tap on a drawer link, in the page or in an open drawer, opens that drawer.
+  document.addEventListener('click', (event) => {
+    const term = event.target.closest?.('button.term')
+    if (!term) return
+    // The page's place goes into its history entry before the sheet's entry is added on top.
+    if (!sheetOpen()) {
+      remember()
+      store()
+    }
+    // The last tap wins. A tap made while the glossary loads opens nothing if the reader has moved on.
+    termWanted = term
+    loadGlossary().then(
+      () => {
+        if (termWanted !== term || !term.isConnected) return
+        termWanted = null
+        settleTerms()
+        if (knownTerm(term.dataset.term)) openSheet(drawerView(term.dataset.term), term)
+      },
+      () => {
+        if (termWanted !== term || !term.isConnected) return
+        termWanted = null
+        // Something to see, not a dead tap. Tapping again tries the load again.
+        openSheet(
+          () => ({
+            kind: 'Note',
+            title: 'This note did not load',
+            nodes: [el('p', '', 'Check the connection, close this, and tap the word again.')],
+          }),
+          term,
+        )
+      },
+    )
+  })
   // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a
   // later keystroke here cannot write the older text over it.
   window.addEventListener('storage', (event) => {

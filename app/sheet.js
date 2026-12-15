@@ -1,0 +1,219 @@
+// A bottom sheet for drawers. The whole sheet is one history entry: the phone's Back closes it, and moving from
+// drawer to drawer happens inside it (its own "←"). The page under it keeps its visit token and scroll place.
+// The portable copy joins every module into one script, so each top-level name here is unique.
+
+let sheetViews = [] // functions that each give { kind, title, nodes }
+let sheetRoot, sheetPanel, sheetKind, sheetTitle, sheetBody, sheetBackButton, sheetOpener
+let sheetLeaveTo = '' // a page to open once the sheet's history entry is gone
+let sheetClosing = false // a close waits for its popstate; a second close in that time does nothing
+
+const sheetEl = (tag, cls, ...children) => {
+  const node = document.createElement(tag)
+  if (cls) node.className = cls
+  node.append(...children)
+  return node
+}
+const sheetButton = (text, name, action) => {
+  const b = sheetEl('button', 'icon', text)
+  b.type = 'button'
+  b.setAttribute('aria-label', name)
+  b.onclick = action
+  return b
+}
+
+export function sheetOpen() {
+  return sheetViews.length > 0
+}
+
+function buildSheet() {
+  if (sheetRoot) return
+  sheetKind = sheetEl('span', 'sheet-kind')
+  sheetTitle = sheetEl('h2', '')
+  sheetTitle.id = 'sheet-title'
+  sheetTitle.tabIndex = -1
+  sheetBackButton = sheetButton('←', 'Back', () => {
+    sheetViews.pop()
+    showSheetTop()
+  })
+  sheetBody = sheetEl('div', 'sheet-body')
+  sheetBody.onclick = leaveFromSheet
+  const grab = sheetEl('div', 'grab')
+  grab.setAttribute('aria-hidden', 'true')
+  sheetPanel = sheetEl(
+    'section',
+    'sheet',
+    grab,
+    sheetEl(
+      'header',
+      '',
+      sheetBackButton,
+      sheetEl('div', 'sheet-name', sheetKind, sheetTitle),
+      sheetButton('×', 'Close', closeSheet),
+    ),
+    sheetBody,
+  )
+  sheetPanel.setAttribute('role', 'dialog')
+  sheetPanel.setAttribute('aria-modal', 'true')
+  sheetPanel.setAttribute('aria-labelledby', 'sheet-title')
+  const scrim = sheetEl('div', 'scrim')
+  scrim.onclick = closeSheet
+  sheetRoot = sheetEl('div', 'sheet-root', scrim, sheetPanel)
+  sheetRoot.hidden = true
+  document.body.append(sheetRoot)
+  pullToClose()
+  document.addEventListener('keydown', (event) => {
+    if (!sheetOpen()) return
+    if (event.key === 'Escape') closeSheet()
+    if (event.key === 'Tab') keepFocusIn(event)
+  })
+}
+
+function showSheetTop() {
+  const view = sheetViews.at(-1)()
+  sheetKind.textContent = view.kind
+  sheetTitle.replaceChildren(view.title)
+  sheetBody.replaceChildren(...view.nodes)
+  sheetBody.scrollTop = 0
+  sheetBackButton.hidden = sheetViews.length < 2
+  sheetTitle.focus({ preventScroll: true })
+}
+
+// Everything but the sheet is inert while it is open, so a screen reader and Tab stay in it.
+function setPageInert(on) {
+  for (const node of document.body.children) if (node !== sheetRoot) node.inert = on
+}
+
+/** Opens the sheet with one view, or adds the view on top when the sheet is already open. */
+export function openSheet(view, opener = document.activeElement) {
+  buildSheet()
+  if (sheetOpen()) return pushSheet(view)
+  sheetViews = [view]
+  sheetOpener = opener
+  sheetClosing = false
+  // Without a history entry (a browser that refuses one), × and Escape still close the sheet.
+  try {
+    history.pushState({ ...history.state, sheet: true }, '')
+  } catch {}
+  setPageInert(true)
+  document.documentElement.classList.add('sheet-open')
+  sheetRoot.hidden = false
+  showSheetTop()
+}
+
+export function pushSheet(view) {
+  sheetViews.push(view)
+  showSheetTop()
+}
+
+/** Closes the whole sheet through history, so the sheet's entry is gone and Back finds the page. */
+export function closeSheet() {
+  if (!sheetOpen() || sheetClosing) return
+  if (history.state?.sheet) {
+    sheetClosing = true
+    history.back()
+  } else hideSheet()
+}
+
+function hideSheet() {
+  sheetViews = []
+  sheetClosing = false
+  sheetRoot.hidden = true
+  setPageInert(false)
+  document.documentElement.classList.remove('sheet-open')
+  sheetPanel.style.transform = ''
+  const leaveTo = sheetLeaveTo
+  sheetLeaveTo = ''
+  // A link to the page already open needs no navigation: focus goes back as on a plain close.
+  if (leaveTo && leaveTo !== location.hash) location.hash = leaveTo
+  else if (sheetOpener?.isConnected) sheetOpener.focus({ preventScroll: true })
+  else document.querySelector('main')?.focus({ preventScroll: true })
+}
+
+// A link to another page in this book: the sheet's history entry goes first, then the page opens.
+function leaveFromSheet(event) {
+  const a = event.target.closest?.('a[href^="#"]')
+  if (!a || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return
+  event.preventDefault()
+  sheetLeaveTo = a.getAttribute('href')
+  closeSheet()
+}
+
+function keepFocusIn(event) {
+  // Only what can take focus now: links inside a closed <details> cannot.
+  const stops = [...sheetPanel.querySelectorAll('button, a[href], summary')].filter(
+    (node) =>
+      !node.hidden &&
+      !node.closest('[hidden]') &&
+      (node.tagName === 'SUMMARY' || !node.closest('details:not([open])')),
+  )
+  if (!stops.length) return
+  const [first, last] = [stops[0], stops.at(-1)]
+  // From the title, Shift+Tab reaches "←" on its own when it shows; otherwise it wraps to the end.
+  const atStart =
+    document.activeElement === first ||
+    (document.activeElement === sheetTitle && sheetBackButton.hidden)
+  if (event.shiftKey && atStart) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
+// Pull down from the handle, or from the body when it is scrolled to the top, to close.
+function pullToClose() {
+  let startY = null
+  let moved = 0
+  sheetPanel.addEventListener(
+    'touchstart',
+    (event) => {
+      const onBody = sheetBody.contains(event.target)
+      startY =
+        event.touches.length === 1 && (!onBody || sheetBody.scrollTop <= 0)
+          ? event.touches[0].clientY
+          : null
+      moved = 0
+    },
+    { passive: true },
+  )
+  sheetPanel.addEventListener(
+    'touchmove',
+    (event) => {
+      if (startY === null) return
+      moved = event.touches[0].clientY - startY
+      if (moved < 0) {
+        startY = null
+        sheetPanel.classList.remove('dragging')
+        sheetPanel.style.transform = ''
+        return
+      }
+      sheetPanel.classList.add('dragging')
+      sheetPanel.style.transform = 'translateY(' + moved + 'px)'
+    },
+    { passive: true },
+  )
+  // The phone can take a drag over (a system gesture): the sheet goes back to its place.
+  sheetPanel.addEventListener('touchcancel', () => {
+    sheetPanel.classList.remove('dragging')
+    sheetPanel.style.transform = ''
+    startY = null
+  })
+  sheetPanel.addEventListener('touchend', () => {
+    sheetPanel.classList.remove('dragging')
+    if (startY !== null && moved > 90) closeSheet()
+    else sheetPanel.style.transform = ''
+    startY = null
+  })
+}
+
+if (typeof window !== 'undefined') {
+  // A reload (or a return from a source link) lands on the sheet's entry with no sheet on screen. Step back
+  // onto the page's own entry, so the next Back leaves the page and does not stop on a twin of it.
+  if (history.state?.sheet) history.back()
+  window.addEventListener('popstate', () => {
+    if (sheetOpen() && !history.state?.sheet) hideSheet()
+    // Forward onto an old sheet entry: there is no sheet to show, so step back over it.
+    else if (!sheetOpen() && history.state?.sheet) history.back()
+  })
+}

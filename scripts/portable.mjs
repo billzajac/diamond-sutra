@@ -9,12 +9,12 @@ const css = read('book.css').replace(
   (_, name) => 'url(' + uri(name, 'font/woff2') + ')',
 )
 const book = {}
-for (const name of ['sections', 'history', 'practice']) {
+for (const name of ['sections', 'history', 'practice', 'glossary']) {
   book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
 }
 // Every module goes into one script: imports go (multi-line ones too), exports become plain declarations, so every
 // top-level name must be unique across modules.
-const script = ['store', 'landscape', 'plates', 'draw', 'reader']
+const script = ['store', 'markup', 'sheet', 'landscape', 'plates', 'draw', 'reader']
   .map((name) =>
     read(name + '.js')
       .replace(/^import [^;]*?from '[^']+'\n?/gms, '')

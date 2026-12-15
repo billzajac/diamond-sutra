@@ -1,6 +1,7 @@
 import { JSDOM } from 'jsdom'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import { portable } from '../scripts/portable.mjs'
 test('read, navigate, return and write with and without storage', async (t) => {
   const dom = new JSDOM(portable(), {
@@ -87,6 +88,13 @@ test('read, navigate, return and write with and without storage', async (t) => {
   assert.ok(d.querySelectorAll('details')[1].open)
   go('#/p/7/question')
   assert.equal(d.activeElement.className, 'reflection')
+  const box = d.querySelector('textarea')
+  assert.equal(box.closest('label'), null, 'the question is not a <label>, so it can hold links')
+  const question = d.getElementById(box.getAttribute('aria-labelledby'))
+  assert.equal(
+    question.textContent,
+    JSON.parse(readFileSync('app/data/sections.json', 'utf8'))[6].question,
+  )
   go('#/all')
   d.querySelector('details').open = true
   w.scrollTo(0, 1234)
@@ -402,4 +410,125 @@ test('the draw page warns when storage is blocked; the cover forgets cleared dra
   d.querySelector('button.draw-go').click()
   assert.match(d.querySelector('main').textContent, /Storage unavailable/)
   assert.match(d.querySelector('.draw-result').textContent, /Section/)
+})
+
+test('a drawer is one history entry: open, go deeper, Back closes it all, links leave cleanly', async (t) => {
+  const glossary = {
+    huineng: {
+      title: 'Huineng',
+      kind: 'person',
+      body: 'He sold firewood. He met [[Hongren|hongren]].',
+      sources: [{ title: 'S', url: 'https://example.org/' }],
+    },
+    hongren: {
+      title: 'Hongren',
+      kind: 'person',
+      body: 'A teacher at Huangmei.',
+      sources: [{ title: 'S', url: 'https://example.org/' }],
+    },
+  }
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  // The reader reads the glossary when a term is tapped, so test entries can join the loaded book.
+  w.diamondBook.glossary = { ...w.diamondBook.glossary, ...glossary }
+  const back = () =>
+    new Promise((resolve) => {
+      w.addEventListener('popstate', () => setTimeout(resolve), { once: true })
+      w.history.back()
+    })
+  // A term in the page (added here, as the real data gets its links later in this release).
+  const term = d.createElement('button')
+  term.className = 'term'
+  term.dataset.term = 'huineng'
+  d.querySelector('article p').append(term)
+  term.focus()
+  const tick = () => new Promise((resolve) => setTimeout(resolve))
+  term.click()
+  await tick()
+  const dialog = () => d.querySelector('[role="dialog"]')
+  assert.ok(dialog() && !dialog().closest('[hidden]'))
+  assert.equal(dialog().querySelector('h2').textContent, 'Huineng')
+  assert.equal(w.history.state.sheet, true)
+  assert.equal(w.location.hash, '#/p/1')
+  assert.ok(d.querySelector('main').inert, 'the page under the sheet is inert')
+  dialog().querySelector('button.term[data-term="hongren"]').click()
+  await tick()
+  assert.equal(dialog().querySelector('h2').textContent, 'Hongren')
+  const backButton = dialog().querySelector('button[aria-label="Back"]')
+  assert.ok(!backButton.hidden)
+  backButton.click()
+  assert.equal(dialog().querySelector('h2').textContent, 'Huineng')
+  assert.ok(backButton.hidden)
+  await back()
+  assert.ok(dialog().closest('[hidden]'), 'Back closes the whole sheet')
+  assert.ok(!w.history.state?.sheet)
+  assert.equal(d.activeElement, term, 'focus returns to the term')
+  assert.ok(!d.querySelector('main').inert)
+  // Escape closes too.
+  term.click()
+  await tick()
+  d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }))
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.ok(dialog().closest('[hidden]'))
+  assert.ok(!w.history.state?.sheet)
+  // A link that leaves the page: the sheet's entry goes first, so Back finds the page with no sheet.
+  term.click()
+  await tick()
+  const leave = d.createElement('a')
+  leave.href = '#/p/2'
+  dialog().querySelector('.sheet-body').append(leave)
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    leave.click()
+  })
+  assert.equal(w.location.hash, '#/p/2')
+  assert.ok(dialog().closest('[hidden]'))
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.history.back()
+  })
+  assert.equal(w.location.hash, '#/p/1')
+  assert.ok(!w.history.state?.sheet)
+})
+
+test('a reload on a sheet entry steps back onto the page entry, with no sheet', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1', (w) => {
+    w.history.replaceState({ visit: 'x' }, '')
+    w.history.pushState({ visit: 'x', sheet: true }, '')
+  })
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await new Promise((resolve) => dom.window.addEventListener('popstate', resolve, { once: true }))
+  assert.equal(dom.window.history.state.sheet, undefined)
+  assert.equal(dom.window.history.state.visit, 'x')
+  assert.ok(
+    !d.querySelector('[role="dialog"]') || d.querySelector('[role="dialog"]').closest('[hidden]'),
+  )
+})
+
+test('Section 32 shows its words under the Chinese, longest first', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const entry = (zh, title) => ({
+    title,
+    kind: zh.length > 1 ? 'word' : 'character',
+    zh,
+    body: 'x',
+    sources: [{ title: 'S', url: 'https://example.org/' }],
+  })
+  w.diamondBook.glossary = {
+    lu: entry('露', '露 · dew'),
+    menghuan: entry('夢幻泡影', '夢幻泡影 · dream, illusion, bubble, shadow'),
+    cidi: entry('次第', '次第 · in order'),
+  }
+  goTo(w, '#/p/32')
+  await new Promise((resolve) => setTimeout(resolve))
+  const chips = [...d.querySelectorAll('.chips button.term')].map((b) => b.dataset.term)
+  assert.deepEqual(chips, ['menghuan', 'lu'])
+  assert.equal(d.querySelector('.chips .zh').lang, 'zh-Hant')
+  assert.ok(!d.querySelector('.chinese button'), 'no buttons inside the Chinese')
 })

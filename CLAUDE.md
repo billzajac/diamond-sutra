@@ -28,8 +28,13 @@ any change to the reader. Run `npm run library` after any change to
     `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`).
   - `store.js`: localStorage with a memory fallback; reflections and the draw history (`diamond:draws`).
   - `draw.js`: the salākā draw (1 to 32, chosen with `crypto` before the basket moves) and its basket.
+  - `markup.js`: drawer links `[[shown text|id]]` in `en`, `note`, `question` and chapter bodies; `plainText()`
+    gives the words a reader sees (the journal download, previews and the Library export use it).
+  - `sheet.js`: the drawer sheet. The whole sheet is one history entry (`sheet: true`); Back closes it.
   - `landscape.js` (the cover) and `plates.js` (the line illustrations) draw on canvas.
-  - `data/sections.json`, `practice.json`, `history.json`: the content.
+  - `data/sections.json`, `practice.json`, `history.json`: the content. `data/glossary.json`: the drawers
+    (`id → { title, kind, zh?, sa?, pi?, dates?, place?, body ≤ 90 words, more? ≤ 250, sources }`), loaded on
+    first use, never with the cover.
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.
@@ -48,6 +53,9 @@ any change to the reader. Run `npm run library` after any change to
   Without storage, the reader keeps them in memory and says so.
 - **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place.
+- **Drawers.** Markup changes no word: `tests/glossary.test.js` holds a hash of the plain text. Link a term in a
+  section's English only where it first appears in the book or is central there (at most 6). Never mark up `zh`.
+  Every drawer states only what its sources support, and hedges legends ("the Platform Sutra tells").
 - **Content.** The English, notes, questions, meditations and history chapters are new writing.
   Thích Nhất Hạnh's teaching inspired the meditations; do not copy his text or any modern translation.
   History chapters link to their sources.
