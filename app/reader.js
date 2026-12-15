@@ -192,7 +192,7 @@ function contents(type) {
         ? route('all', 'Read continuously  →', 'primary')
         : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
       ...(type === 'history'
-        ? [el('p', 'more-ways', route('timeline', 'Timeline  →'), route('map', 'Maps  →'))]
+        ? [el('p', 'more-ways', route('timeline', 'Timeline  →'), route('map', 'Map  →'))]
         : []),
     ),
     ...(short.length
@@ -372,7 +372,7 @@ function page(type, n) {
         details('Sources', ...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
       )
       // After Sources: a block that may arrive later never shifts which <details> a return opens.
-      if (books.timeline && s.era) body.append(elsewhere(s.era))
+      if (books.timeline && s.era) body.append(elsewhere(s.era, n))
       if (n === 8)
         body.append(route('practice/mirror', 'Practice · Cleaning the mirror  →', 'source'))
     } else
@@ -712,7 +712,8 @@ function artView(id) {
       kind: 'Art',
       title: a.title,
       nodes: [
-        ...(books.offline ? [] : [artImage(a, false)]),
+        // The words below describe the image, so the image itself is not read twice.
+        ...(books.offline ? [] : [Object.assign(artImage(a, false), { alt: '' })]),
         el('p', '', a.alt),
         el('p', 'dates', artCredit(a) + (a.collection ? ' · ' + a.collection : '')),
         el('p', 'dates', a.license),
@@ -749,7 +750,7 @@ const LANES = [
   ['world', 'The wider world'],
 ]
 // One event: its years, its sentence, and its drawer or chapter when it has one.
-function eventItem(e) {
+function eventItem(e, here = 0) {
   return el(
     'li',
     'event',
@@ -765,7 +766,7 @@ function eventItem(e) {
           ),
         ]
       : []),
-    ...(e.chapter
+    ...(e.chapter && e.chapter !== here
       ? [' ', route('history/' + e.chapter, 'Chapter ' + e.chapter + '  →', 'inline-source')]
       : []),
   )
@@ -773,14 +774,21 @@ function eventItem(e) {
 const during = ([from, to]) =>
   books.timeline.filter((e) => e.from <= to && (e.to ?? e.from) >= from)
 // What else was happening in the chapter's years, lane by lane.
-function elsewhere(era) {
+function elsewhere(era, chapter) {
   const events = during(era)
   return details(
     'Elsewhere at this time · ' + yearText(era[0], era[1]),
     ...LANES.flatMap(([lane, name]) => {
       const here = events.filter((e) => e.region === lane)
       return here.length
-        ? [el('div', 'lane', label(name), el('ul', 'events', ...here.map(eventItem)))]
+        ? [
+            el(
+              'div',
+              'lane',
+              label(name),
+              el('ul', 'events', ...here.map((e) => eventItem(e, chapter))),
+            ),
+          ]
         : []
     }),
     route('timeline', 'The whole timeline  →', 'source'),
@@ -792,6 +800,7 @@ function timelinePage() {
     const b = button(text, () => {
       keep({ ...history.state, lane: value })
       render()
+      main.querySelector('.switch [aria-pressed="true"]')?.focus()
     })
     b.setAttribute('aria-pressed', String(value === lane))
     return b
@@ -804,13 +813,13 @@ function timelinePage() {
       'article',
       'page wide-page timeline',
       route('history', 'A history of the sutra  /  Timeline', 'label'),
-      heading('h1', 'Elsewhere, at the same time'),
+      heading('h1', 'Timeline'),
       el(
         'p',
         '',
         'What was happening in India, China, the rest of Asia and the wider world while the sutra was heard, copied, printed and found. Dates before the modern era are often debated; “c.” marks a range scholars give.',
       ),
-      el('div', 'switch', choose('all', 'All'), ...LANES.map(([l, name]) => choose(l, name))),
+      switchGroup('Show', choose('all', 'All'), ...LANES.map(([l, name]) => choose(l, name))),
       ...centuries.map((c) => {
         const here = shown.filter((e) => centuryOf(e.from) === c)
         const pins = chapters.filter((ch) => centuryOf(ch.h.era[0]) === c)
@@ -868,8 +877,13 @@ function locator(id) {
   else loadData('map').then(fill, () => box.remove())
   return box
 }
-// Places that sit closer than this share one button: about 24 px on a 320 px wide map.
-const DOT_ROOM = 0.085
+// A row of toggle buttons with a name for screen readers.
+function switchGroup(name, ...buttons) {
+  const group = el('div', 'switch', ...buttons)
+  group.setAttribute('role', 'group')
+  group.setAttribute('aria-label', name)
+  return group
+}
 // A map label: the name before any comma or bracket ("Cave 17", "Jeta’s Grove").
 const shortName = (name) => name.split(/[,(]/)[0].trim()
 // Labels go right of their dot, or left, above or below: the first side that is clear of the labels before it.
@@ -912,30 +926,40 @@ function mapPage() {
       .filter((st) => st.from && st.to && inView(at(st.from)) && inView(at(st.to)))
       .map((st) => ({ from: at(st.from), to: at(st.to), certainty: st.certainty })),
   }))
-  // Group places that would crowd each other on a phone.
+  // Places closer than 24 px at the map's width share one button. Route stops come first, so each journey
+  // keeps its own dots; then plain names before numbered ones ("Dunhuang", not "Cave 17"), then shorter.
+  const stops = new Set(books.routes.flatMap((r) => r.stages.flatMap((st) => [st.from, st.to])))
+  // Places the sutra itself names (Śrāvastī, Jeta’s Grove) rank with the route stops.
+  for (const s of books.p) for (const part of parseMarkup(s.en)) if (part.id) stops.add(part.id)
+  const rank = (p) => [stops.has(p.id) ? 0 : 1, /\d/.test(p.name) ? 1 : 0, p.name.length]
+  const before = (a, b) => {
+    const [x, y] = [rank(a), rank(b)]
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
+  }
+  const room = 24 / Math.max(main.clientWidth || 0, 280)
   const groups = []
-  for (const p of places) {
+  for (const p of [...places].sort(before)) {
     const [x, y] = mapSpot(books.map, name, p.lon, p.lat)
     const near = groups.find(
-      (g) => Math.hypot((g.x - x) / 100, ((g.y - y) / 100) * (view.height / view.width)) < DOT_ROOM,
+      (g) => Math.hypot((g.x - x) / 100, ((g.y - y) / 100) * (view.height / view.width)) < room,
     )
     if (near) near.places.push(p)
     else groups.push({ x, y, places: [p] })
   }
+  // One dot per button, drawn where the button is: the place its label names.
   const frame = el(
     'div',
     'map-frame',
-    drawMap(books.map, name, { places, routes: lines, labels: false }),
+    drawMap(books.map, name, {
+      places: groups.map((g) => g.places[0]),
+      routes: lines,
+      labels: false,
+    }),
   )
   for (const g of groups) {
     const names = g.places.map((p) => p.name).join(', ')
-    // The label names the first place, and how many more share the button.
     const more = g.places.length > 1 ? ' +' + (g.places.length - 1) : ''
-    // A plain name before a numbered one ("Dunhuang", not "Cave 17"), then the shorter.
-    const first = g.places
-      .map((p) => shortName(p.name))
-      .sort((a, b) => /\d/.test(a) - /\d/.test(b) || a.length - b.length)[0]
-    const tag = el('span', 'dot-name', first + more)
+    const tag = el('span', 'dot-name', shortName(g.places[0].name) + more)
     tag.setAttribute('aria-hidden', 'true')
     const dot = el('button', g.places.length > 1 ? 'dot' : 'term dot', tag)
     dot.type = 'button'
@@ -962,15 +986,19 @@ function mapPage() {
   ;(globalThis.requestAnimationFrame || setTimeout)(() => frame.isConnected && untangle(frame))
   if (!untangleOnResize) {
     untangleOnResize = true
+    // A new width can join or split groups: the map page draws itself again (its place is kept).
+    let lastWidth = main.clientWidth
     addEventListener('resize', () => {
-      const now = main.querySelector('.map-frame')
-      if (now) untangle(now)
+      if (main.clientWidth === lastWidth) return
+      lastWidth = main.clientWidth
+      if (main.querySelector('.map-frame')) render()
     })
   }
   const choose = (value, text) => {
     const b = button(text, () => {
       keep({ ...history.state, view: value })
       render()
+      main.querySelector('.switch [aria-pressed="true"]')?.focus()
     })
     b.setAttribute('aria-pressed', String(value === name))
     return b
@@ -992,9 +1020,9 @@ function mapPage() {
     el(
       'article',
       'page wide-page',
-      route('history', 'A history of the sutra  /  Maps', 'label'),
+      route('history', 'A history of the sutra  /  Map', 'label'),
       heading('h1', 'Where the sutra went'),
-      el('div', 'switch', choose('asia', 'Asia'), choose('world', 'Asia and Europe')),
+      switchGroup('Map view', choose('asia', 'Asia'), choose('world', 'Asia and Europe')),
       frame,
       el(
         'p',

@@ -835,7 +835,7 @@ svg.map .place-name {
   stroke-width: 3px;
 }
 svg.map.small {
-  max-height: 160px;
+  height: 160px;
 }
 .map-frame button.dot {
   position: absolute;
@@ -1015,12 +1015,38 @@ button.about-art {
   font: 0.9rem var(--sans);
 }
 /* A page waiting for its data dims a little, after a moment, so a slow tap shows it was heard. */
-main[aria-busy='true'] {
+main[aria-busy="true"] {
   opacity: 0.55;
   transition: opacity 0.2s 0.3s;
 }
 @media (prefers-reduced-motion: reduce) {
-  main[aria-busy='true'] {
+  main[aria-busy="true"] {
     transition: none;
+  }
+}
+/* Links and drawer buttons on a line of their own get a full-size target. */
+.event-more button.term,
+.event a.inline-source,
+.stages a.inline-source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.sheet-body img {
+  max-height: 40vh;
+}
+.more-ways {
+  justify-content: center;
+}
+.lane.empty .events::before {
+  content: "—";
+  color: var(--muted);
+}
+@media (min-width: 900px) {
+  .timeline.wide-page {
+    max-width: 1100px;
+  }
+  .lanes .event {
+    font-size: 1rem;
   }
 }

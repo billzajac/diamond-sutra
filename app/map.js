@@ -40,6 +40,8 @@ export function drawMap(
   const svg = svgEl('svg', {
     viewBox: `0 0 ${view.width} ${view.height}`,
     class: 'map' + (small ? ' small' : ''),
+    // A small map fills its box; the edges it trims are far from the one place it shows.
+    ...(small ? { preserveAspectRatio: 'xMidYMid slice' } : {}),
     'aria-hidden': 'true',
     focusable: 'false',
   })
