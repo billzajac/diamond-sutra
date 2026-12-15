@@ -149,7 +149,7 @@ function contents(type) {
   const blurb = {
     p: 'A conversation between the Buddha and Subhūti in thirty-two sections.',
     practice:
-      'Two short practices, and six bows inspired by Thích Nhất Hạnh. Bow to the earth, sit with both feet on the floor, or rest a hand on your knee. Pause anywhere. Leave out anything you like.',
+      'Short practices, and six bows inspired by Thích Nhất Hạnh. Bow to the earth, sit with both feet on the floor, or rest a hand on your knee. Pause anywhere. Leave out anything you like.',
     history:
       'From a bowl in Śrāvastī to a cave at Dunhuang. A book travels through the hands of people who hear it, argue with it and give it away.',
   }

@@ -308,7 +308,7 @@ test('practices open by id or old number, and the short ones go one breath at a 
   const firstList = d.querySelector('main .list')
   assert.deepEqual(
     [...firstList.querySelectorAll('a')].map((a) => a.hash),
-    ['#/practice/one-minute', '#/practice/remembrances'],
+    ['#/practice/one-minute', '#/practice/remembrances', '#/practice/phone'],
   )
   assert.doesNotMatch(d.querySelector('main').textContent, /Six invitations/)
   for (const hash of ['#/practice/6', '#/practice/mirror']) {

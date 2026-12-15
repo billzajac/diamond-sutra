@@ -78,5 +78,29 @@
         "url": "https://www.dhammatalks.org/suttas/AN/AN5_57.html"
       }
     ]
+  },
+  {
+    "id": "phone",
+    "title": "Looking into my phone",
+    "n": 30,
+    "plate": "phone",
+    "group": "short",
+    "body": "Thích Nhất Hạnh taught people to look at a sheet of paper until they could see a cloud in it: no cloud, no rain; no rain, no tree; no tree, no paper. He called this interbeing. Here is the same looking, with the thing most likely in my hand.",
+    "steps": [
+      "Breathe in. Breathe out. Hold the phone and look at it as if for the first time.",
+      "The battery holds lithium. Much of it comes from salt flats in high deserts, where brine is pumped up and dried in the sun. I can see sun and water in this phone.",
+      "The battery holds cobalt too. Much of it is dug in the Congo, some of it by hand. Someone’s hands are in this phone.",
+      "Someone cooked the meal that fed those hands. Soil and rain grew that food. I can see a field in this phone.",
+      "The glass was once sand. A river carried that sand for a long time. I can see a river in this phone.",
+      "Take away the sun, the water, the field, the river and the hands, and there is no phone left.",
+      "Breathing in, I hold all of them. Breathing out, I thank them."
+    ],
+    "note": "Section 30 says the single whole is no single whole, and so we call it a single whole. A phone is not only a phone, and so we call it a phone.",
+    "sources": [
+      {
+        "title": "Thích Nhất Hạnh on interbeing (Plum Village)",
+        "url": "https://plumvillage.org/articles/interbeing"
+      }
+    ]
   }
 ]
