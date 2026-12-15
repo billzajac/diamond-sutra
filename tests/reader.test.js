@@ -1007,3 +1007,63 @@ test('review fixes: a stale row, a wipe with an open edit, the upgrade after an 
   confirm.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }))
   assert.equal(d.querySelector('.import-area .confirm'), null, 'Escape cancels')
 })
+
+test('review round 2: an edit opens the current text; a retry after leaving adds no copy; a wipe restarts an empty box; deletions import', async (t) => {
+  let full = false
+  const dom = openBook(SITE + '#/p/8', (w) => {
+    const set = w.Storage.prototype.setItem
+    w.Storage.prototype.setItem = function (k, v) {
+      if (full && k === KEY) throw new w.DOMException('full', 'QuotaExceededError')
+      return set.call(this, k, v)
+    }
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const note = () => d.querySelector('.reflection > textarea')
+  type(w, note(), 'only once')
+  full = true
+  button(d.querySelector('.save-row'), 'Save').click()
+  await tick()
+  goTo(w, '#/p/9')
+  goTo(w, '#/p/8')
+  full = false
+  button(d.querySelector('.save-row'), 'Save').click()
+  await tick()
+  assert.deepEqual(journalOf(w).entries.map((e) => e.text), ['only once'], 'leaving and coming back adds no copy')
+  // Another tab changes the text; this page has an editor open elsewhere, so the row is drawn with the old text.
+  type(w, note(), 'second')
+  button(d.querySelector('.save-row'), 'Save').click()
+  await tick()
+  const row = (text) => [...d.querySelectorAll('.reflection .entry-item')].find((li) => li.textContent.includes(text))
+  button(row('second'), 'Edit').click()
+  const j = journalOf(w)
+  j.entries.find((e) => e.text === 'only once').text = 'changed elsewhere'
+  j.entries.find((e) => e.text === 'changed elsewhere').updatedAt = new Date(Date.now() + 1000).toISOString()
+  w.localStorage.setItem(KEY, JSON.stringify(j))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: KEY }))
+  button(row('only once'), 'Edit').click()
+  const editors = [...d.querySelectorAll('.reflection .entries textarea')].map((x) => x.value)
+  assert.ok(editors.includes('changed elsewhere'), 'Edit opens the text as it is now')
+  for (const c of [...d.querySelectorAll('.reflection .entries button')].filter((b) => b.textContent === 'Cancel')) c.click()
+  // A removal in another tab while an editor holds text: the page stays, and the empty box keeps drafts again.
+  button(row('second'), 'Edit').click()
+  d.querySelector('.reflection .entries textarea').value = 'typing'
+  w.localStorage.setItem('diamond.sync.wiped', String(Date.now()))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond.sync.wiped' }))
+  await tick()
+  type(w, note(), 'after the removal')
+  await tick(1200)
+  assert.equal(w.localStorage.getItem('diamond.draft.8'), 'after the removal', 'a new draft writer')
+  // A file of deletions only can be imported.
+  goTo(w, '#/journal')
+  const input = d.querySelector('input[type=file]')
+  Object.defineProperty(input, 'files', {
+    configurable: true,
+    value: [new w.File([JSON.stringify({ version: 1, app: 'diamond', entries: [], draws: [], tombstones: [{ id: 'x', deletedAt: '2026-12-01T00:00:00.000Z' }] })], 'd.json')],
+  })
+  input.dispatchEvent(new w.Event('change'))
+  await tick(20)
+  assert.match(d.querySelector('.import-area .confirm').textContent, /1 deletion/)
+  assert.ok(button(d.querySelector('.import-area'), 'Merge'))
+})

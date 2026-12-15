@@ -126,6 +126,7 @@ function entryItem(e, { done, link = null, fallback = () => null }) {
   }
   const edit = () => {
     if (stale()) return
+    e = held() // the text as it is now: the row may have been drawn before a sync or an account change
     const stamp = syncer.stamp()
     const box = keepAboveKeyboard(h('textarea', { rows: 5, 'aria-label': 'Edit entry: ' + where() }))
     box.value = e.text
@@ -180,6 +181,7 @@ function entryItem(e, { done, link = null, fallback = () => null }) {
   }
   const ask = () => {
     if (stale()) return
+    e = held()
     const stamp = syncer.stamp()
     const keep = btn('Keep', 'quiet', () => close('delete:' + e.id))
     const yes = btn('Delete', 'danger', async () => {
@@ -226,15 +228,17 @@ export function reflectionBox(s, label, question) {
     storageBlocked() ? STORAGE_WARNING : 'Draft kept in this browser. Save adds it to your journal.'
   const status = h('small', { role: 'status', text: idle() })
   current?.release()
-  const writer = draftWriter({
-    load: () => journalStore.loadDraft(n, storage),
-    save: (v) => {
-      const ok = journalStore.saveDraft(n, v, storage)
-      if (!ok) status.textContent = STORAGE_WARNING
-      return ok
-    },
-    text: () => note.value,
-  })
+  const newWriter = () =>
+    draftWriter({
+      load: () => journalStore.loadDraft(n, storage),
+      save: (v) => {
+        const ok = journalStore.saveDraft(n, v, storage)
+        if (!ok) status.textContent = STORAGE_WARNING
+        return ok
+      },
+      text: () => note.value,
+    })
+  let writer = newWriter()
   current = writer
   note.addEventListener('input', () => {
     if (!note.value.trim()) stamp = null
@@ -274,6 +278,9 @@ export function reflectionBox(s, label, question) {
     let ok = false
     try {
       ok = await state.change((j) => {
+        // A copy that a refused Save left in memory (this visit or an earlier one) is reused, not added again.
+        const saved = new Set(journalStore.load(storage).entries.map((x) => x.id))
+        pending ??= j.entries.find((x) => x.unit === n && x.text === text && !saved.has(x.id))?.id ?? null
         if (pending && j.entries.some((x) => x.id === pending)) journalStore.updateEntry(j, pending, text)
         else pending = journalStore.addEntry(j, { unit: n, text }).id
       }, stamp ?? syncer.stamp())
@@ -301,6 +308,11 @@ export function reflectionBox(s, label, question) {
   const onNews = (e) => {
     if (!list.isConnected) return stop()
     if (e.type === 'storage' && e.key !== journalStore.KEY && e.key !== null) return
+    // A removal kept this page (another box held text) and ended this empty box's writer: start a new one.
+    if (e.detail?.wiped && !note.value.trim() && current === writer) {
+      writer = newWriter()
+      current = writer
+    }
     settle()
   }
   // Leaving the page takes the listeners away (checked after the new page is drawn).
@@ -441,7 +453,7 @@ export function journalPage({ sections, route }) {
       return
     }
     const cancel = btn('Cancel', 'quiet', () => closeImport('import'))
-    if (!r.journal.entries.length && !r.journal.draws.length) {
+    if (!r.journal.entries.length && !r.journal.draws.length && !r.journal.tombstones.length) {
       fill(
         importArea,
         confirmBox('Import a journal', 'This file holds no entries or draws.', null, cancel),
@@ -459,7 +471,7 @@ export function journalPage({ sections, route }) {
       importArea,
       confirmBox(
         'Import a journal',
-        `This file has ${plural(r.journal.entries.length, 'entry', 'entries')} and ${plural(r.journal.draws.length, 'draw', 'draws')}. Merge combines both journals; where they disagree, the newer edit or deletion wins.`,
+        `This file has ${plural(r.journal.entries.length, 'entry', 'entries')} and ${plural(r.journal.draws.length, 'draw', 'draws')}${r.journal.tombstones.length ? ` and ${plural(r.journal.tombstones.length, 'deletion', 'deletions')}` : ''}. Merge combines both journals; where they disagree, the newer edit or deletion wins.`,
         merge,
         cancel,
       ),

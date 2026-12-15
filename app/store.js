@@ -133,7 +133,9 @@ export const syncer = makeSyncer({
       const v = journalStore.validate(JSON.parse(storage.getItem(journalStore.SNAPSHOT_KEY) ?? 'null'))
       if (v.ok) prev = v.journal
     } catch {}
-    return journalStore.snapshot(prev ? journalStore.merge(prev, j) : j, storage)
+    // Without deletions: a deletion in one kept journal must not remove the other's text.
+    const bare = (x) => ({ ...x, tombstones: [] })
+    return journalStore.snapshot(prev ? journalStore.merge(bare(prev), bare(j)) : j, storage)
   },
   wipe: () => {
     journalStore.wipeLocal(storage)
@@ -199,6 +201,8 @@ function afterWipe({ here = false } = {}) {
         'The journal was removed from this browser in another tab. Your unsaved text is still here; Save keeps it.',
         { warn: true, ms: 10000 },
       )
+    // The page stays: its lists catch up, and an empty box starts a new draft writer. (Here, onChange sends it.)
+    if (!here) news({ changed: true, wiped: true })
     return
   }
   dispatchEvent(new HashChangeEvent('hashchange'))
@@ -216,6 +220,11 @@ export function upgradeNow({ told = false } = {}) {
       if (r.added && r.into === 'journal')
         state.journal = { ...journalStore.merge(state.journal, journalStore.load(storage)), lastExportAt: null }
       // Storage refused the save: the old keys stay, and memory holds the items, so the page and Export show them.
+      if (r.refused && !r.pending)
+        toast('Could not keep your old reflections with the journal set aside: storage is full. They stay in this browser.', {
+          warn: true,
+          ms: 8000,
+        })
       if (r.pending) {
         state.journal = journalStore.merge(state.journal, { ...journalStore.empty(), ...r.pending })
         toast('Could not move your old reflections into the journal: storage is full. Export your journal now.', {

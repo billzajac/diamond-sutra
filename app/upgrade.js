@@ -157,6 +157,7 @@ export function upgradeOld({ journal, storage }) {
       (aside ? journal.snapshot(candidate, storage) : journal.save(candidate, storage).ok)
     if (!saved) {
       result.kept = keys
+      result.refused = true
       if (!aside) result.pending = add
       return result
     }
