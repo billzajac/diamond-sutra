@@ -622,7 +622,7 @@ function drawerView(id) {
     const places = appearsIn(id)
     return {
       kind: KINDS[g.kind] || 'Note',
-      title: g.title,
+      title: el('span', '', ...han(g.title)),
       nodes: [
         ...(forms.length ? [el('p', 'forms', ...forms)] : []),
         ...(g.dates ? [el('p', 'dates', g.dates)] : []),
