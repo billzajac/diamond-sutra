@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+.DS_Store
+# Made by npm run portable (the offline copy); not committed.
+The Diamond Sutra.html
+# Applied in ../library and ../windupworkshop; those repos hold the result.
+integrations/

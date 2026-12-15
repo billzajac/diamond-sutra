@@ -1,0 +1,41 @@
+// One self-contained copy for reading without a web server.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+const file = (name) => readFileSync('app/' + name)
+const read = (name) => file(name).toString()
+const uri = (name, mime) => 'data:' + mime + ';base64,' + file(name).toString('base64')
+const css = read('book.css').replace(
+  /url\((fonts\/[^)]+)\)/g,
+  (_, name) => 'url(' + uri(name, 'font/woff2') + ')',
+)
+const book = {}
+for (const name of ['sections', 'history', 'practice']) {
+  book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
+}
+const script = ['landscape', 'plates', 'reader']
+  .map((name) =>
+    read(name + '.js')
+      .replace(/^import .*$/gm, '')
+      .replace(/^export function/gm, 'function'),
+  )
+  .join('\n')
+export const portable = () =>
+  read('index.html')
+    .replaceAll('/icon.svg', uri('icon.svg', 'image/svg+xml'))
+    .replace('<link rel="stylesheet" href="/book.css">', () => '<style>' + css + '</style>')
+    .replace('<script src="/reader.js" type="module"></script>', '')
+    .replace(
+      '</body>',
+      () =>
+        '<script>globalThis.diamondBook=' +
+        JSON.stringify(book).replaceAll('<', '\\u003c') +
+        ';\n(async()=>{\n' +
+        script +
+        '\n})();</script></body>',
+    )
+    .replace(
+      '</html>',
+      '<!-- ' + read('fonts/ebgaramond-OFL.txt').replaceAll('--', '—') + ' --></html>',
+    )
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  writeFileSync('The Diamond Sutra.html', portable())

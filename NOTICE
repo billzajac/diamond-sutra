@@ -1,0 +1,15 @@
+Third-party material in diamond-sutra
+
+The MIT License in LICENSE covers the code and the original writing in this
+repository (the English renderings, margin notes, questions, meditations,
+history chapters, and other text written for this project). The files below
+are not ours. They keep their own terms:
+
+- Chinese text (Kumārajīva's translation, received text as given on Chinese
+  Wikisource, spacing normalized; sources/zh.json and app/data/sections.json):
+  public domain.
+- Fonts (app/fonts/): EB Garamond, SIL Open Font License
+  (app/fonts/ebgaramond-OFL.txt).
+
+Thích Nhất Hạnh's teaching on the Diamond Sutra and his Touching the Earth
+practice inspired this project. His text is not included here.

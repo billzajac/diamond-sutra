@@ -1,0 +1,6 @@
+/*
+  Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+/data/search/*
+  Access-Control-Allow-Origin: https://library.windupworkshop.com

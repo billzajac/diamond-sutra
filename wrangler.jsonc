@@ -1,0 +1,14 @@
+{
+  "name": "diamond-sutra",
+  "account_id": "cb08826ea543ac8c950a73d3a0b982b2",
+  "compatibility_date": "2026-06-01",
+  // A static site: every request is a file from ./app. No Worker code.
+  // Hash router: no SPA fallback, so a missing JSON or font is a real 404.
+  "assets": { "directory": "./app" },
+  "routes": [
+    { "pattern": "diamond.windupworkshop.com", "custom_domain": true }
+  ],
+  // Only the production domain.
+  "workers_dev": false,
+  "preview_urls": false
+}
