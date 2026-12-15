@@ -15,9 +15,9 @@ SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parent.parent / 'app' / 'data' / 'map.json'
 VIEWS = {
     # India to Japan, with the Silk Road oases.
-    'asia': {'window': [60.0, 128.0, 6.0, 46.0], 'lat0': 28.0, 'scale': 11, 'tol': 0.05},
+    'asia': {'window': [60.0, 145.0, 6.0, 46.0], 'lat0': 28.0, 'scale': 11, 'tol': 0.05},
     # Wide enough for London, Paris and the Dordogne.
-    'world': {'window': [-12.0, 128.0, 4.0, 58.0], 'lat0': 32.0, 'scale': 5.6, 'tol': 0.12},
+    'world': {'window': [-12.0, 145.0, 4.0, 58.0], 'lat0': 32.0, 'scale': 5.6, 'tol': 0.12},
 }
 RIVERS = {'Ganges': 'Ganges', 'Yamuna': 'Yamuna', 'Indus': 'Indus', 'Tarim': 'Tarim', 'Huang': 'Yellow River',
           'Chang Jiang': 'Yangtze', 'Yangtze': 'Yangtze', 'Mekong': 'Mekong', 'Brahmaputra': 'Brahmaputra',

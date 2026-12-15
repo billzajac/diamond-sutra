@@ -27,6 +27,32 @@ are real 44 px targets that open drawers. The offline copy embeds every data fil
 - Back, reload and a discarded tab return to the same place, including the timeline filter and the map view.
 - Prose rules from CLAUDE.md; legends hedged; every timeline event and route stage has a source.
 
+## Plan panel changes (2026-12-15)
+
+The panel (Astra, Opus, Flash; Neon pending) agreed on four changes, all checked against the code:
+- **A page waits for its data, then renders and restores once.** Each route names the files it needs
+  (`history/N` → timeline, art; `timeline` → timeline, glossary; `map` → map, routes, glossary). `render()`
+  starts the loads, returns, and renders when they settle (only if the hash has not changed). An optional file
+  that fails is left out: the chapter shows without lanes or art. A page whose own data fails (`#/map`,
+  `#/timeline`) shows "This page did not load" and a link to try again. So no block arrives after the restore,
+  and the index of each `<details>` stays the same.
+- **Route places come with the routes (Task 4):** Liangzhou, London and Huế get drawers in Task 4. A stage may
+  have `from: null` and be text only: where the 868 scroll was printed is not known, and no line is drawn from
+  Chengdu. Thích Nhất Hạnh's exile is a text-only stage too.
+- **Art sources are the spec's list plus the Met:** Commons file pages, metmuseum.org (CC0), clevelandart.org,
+  artic.edu, and bl.uk where the record says public domain. No britishmuseum.org (mostly CC BY-NC-SA), no si.edu.
+  For a 3D object, the photo's own license must be CC0 or public domain.
+- **Map dots group when they sit close:** places closer than 32 px on a 320 px map share one button ("Śrāvastī,
+  Jeta’s Grove") that opens a small chooser. Buttons are at least 32 px. A text list of every place, as drawer
+  buttons, follows the map; the SVG is `aria-hidden`.
+
+Also: "Appears in" is rebuilt whenever a data file loads, and a drawer tap loads timeline and routes with the
+glossary (their failure is tolerated). The timeline groups events by century, and inside each century by lane
+(India, China, Asia, The wider world), so the reading order and the visual order match on every width; at
+≥ 900 px the four lanes sit side by side. Filter buttons wrap and are 44 px high. The Asia window goes east to
+145° E (Japan). The offline copy embeds every new file from Task 1 on; the sheet's art view shows no image offline.
+`yearText(-5, 30) === '5 BCE–30 CE'`. Task 7 also adds drawer links in the margin notes (spec §6).
+
 ## Review focus
 
 1. A reader returns (Back, reload) to a history chapter whose art and lanes load late: the place must hold.
