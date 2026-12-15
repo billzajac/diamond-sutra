@@ -2,6 +2,7 @@ import { landscape } from './landscape.js'
 import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
 import { parseMarkup, plainText } from './markup.js'
+import { openSheet } from './sheet.js'
 import {
   STORAGE_WARNING,
   addDraw,
@@ -506,6 +507,89 @@ function drawHow() {
     ),
   ]
 }
+const KINDS = {
+  person: 'Person',
+  place: 'Place',
+  idea: 'Idea',
+  word: 'Word',
+  character: 'Chinese character',
+  deity: 'Gods and beings',
+  story: 'Story',
+  text: 'Text',
+  event: 'Event',
+}
+// Where each drawer is linked from: sections, chapters, practices and other drawers. Built once, on first use.
+let backlinks
+function appearsIn(id) {
+  if (!backlinks) {
+    backlinks = new Map()
+    const add = (field, place) => {
+      for (const part of parseMarkup(field || '')) {
+        if (typeof part === 'string') continue
+        const list = backlinks.get(part.id) || []
+        if (!list.some((x) => x.key === place.key)) list.push(place)
+        backlinks.set(part.id, list)
+      }
+    }
+    for (const s of books.p)
+      for (const field of [s.en, s.note, s.question])
+        add(field, { key: 'p/' + s.n, name: 'Section ' + s.n + ' · ' + s.title })
+    books.history.forEach((h, i) =>
+      add(h.body, { key: 'history/' + (i + 1), name: 'Chapter ' + (i + 1) + ' · ' + h.title }),
+    )
+    books.practice.forEach((p, i) => {
+      for (const field of [p.body, p.note, ...(p.steps || [])])
+        add(field, { key: hrefOf('practice', i + 1), name: p.title })
+    })
+    for (const [term, g] of Object.entries(books.glossary || {}))
+      for (const field of [g.body, g.more]) add(field, { key: 'term:' + term, name: g.title, term })
+  }
+  return (backlinks.get(id) || []).filter((place) => place.term !== id)
+}
+function termButton(id, name) {
+  const term = el('button', 'term', name)
+  term.type = 'button'
+  term.dataset.term = id
+  return term
+}
+// A drawer: what the glossary knows about one person, place, idea, being, story or character.
+function drawerView(id) {
+  return () => {
+    const g = books.glossary[id]
+    const forms = []
+    if (g.zh) forms.push(Object.assign(el('span', 'zh', g.zh), { lang: 'zh-Hant' }))
+    if (g.sa)
+      forms.push(el('span', '', 'Sanskrit ', Object.assign(el('i', '', g.sa), { lang: 'sa-Latn' })))
+    if (g.pi)
+      forms.push(el('span', '', 'Pāli ', Object.assign(el('i', '', g.pi), { lang: 'pi-Latn' })))
+    const places = appearsIn(id)
+    return {
+      kind: KINDS[g.kind] || 'Note',
+      title: g.title,
+      nodes: [
+        ...(forms.length ? [el('p', 'forms', ...forms)] : []),
+        ...(g.dates ? [el('p', 'dates', g.dates)] : []),
+        ...text(g.body),
+        ...(g.more ? [details('More', ...text(g.more))] : []),
+        ...(places.length
+          ? [
+              el(
+                'div',
+                'appears',
+                label('Appears in'),
+                ...places.map((place) =>
+                  place.term
+                    ? termButton(place.term, place.name)
+                    : route(place.key, place.name + '  →'),
+                ),
+              ),
+            ]
+          : []),
+        details('Sources', ...g.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
+      ],
+    }
+  }
+}
 function about() {
   return [
     el(
@@ -655,13 +739,18 @@ function render() {
 try {
   if (!globalThis.diamondBook)
     await Promise.all(
-      Object.keys(types).map(async (type) => {
+      [...Object.keys(types), 'glossary'].map(async (type) => {
         const res = await fetch('/data/' + (type === 'p' ? 'sections' : type) + '.json')
         if (!res.ok) throw Error(res.status)
         books[type] = await res.json()
       }),
     )
   window.addEventListener('hashchange', render)
+  // A tap on a drawer link, in the page or in an open drawer, opens that drawer.
+  document.addEventListener('click', (event) => {
+    const term = event.target.closest?.('button.term')
+    if (term && books.glossary?.[term.dataset.term]) openSheet(drawerView(term.dataset.term), term)
+  })
   // Another tab wrote a reflection: the journal shows it, and an open editor for it takes the new text, so a
   // later keystroke here cannot write the older text over it.
   window.addEventListener('storage', (event) => {
