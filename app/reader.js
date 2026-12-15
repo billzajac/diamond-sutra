@@ -368,10 +368,11 @@ function page(type, n) {
     if (type === 'practice' && s.sources)
       body.append(...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source')))
     if (type === 'history') {
-      if (books.timeline && s.era) body.append(elsewhere(s.era))
       body.append(
         details('Sources', ...s.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
       )
+      // After Sources: a block that may arrive later never shifts which <details> a return opens.
+      if (books.timeline && s.era) body.append(elsewhere(s.era))
       if (n === 8)
         body.append(route('practice/mirror', 'Practice · Cleaning the mirror  →', 'source'))
     } else
@@ -613,7 +614,7 @@ function appearsIn(id) {
       for (const part of parseMarkup(field || '')) {
         if (typeof part === 'string') continue
         const list = backlinks.get(part.id) || []
-        if (!list.some((x) => x.key === place.key)) list.push(place)
+        if (!list.some((x) => x.key === place.key && x.name === place.name)) list.push(place)
         backlinks.set(part.id, list)
       }
     }
@@ -1101,7 +1102,7 @@ window.addEventListener('pagehide', store)
 // The files a page needs before it can show and restore its place in one go. `required` files are the page's own
 // content; the others are extras (lanes, art), and the page shows without them when they do not load.
 function needs(type, id) {
-  if (type === 'history' && id) return { extras: ['timeline', 'art'] }
+  if (type === 'history' && id) return { extras: ['timeline', 'art', 'glossary'] }
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
   return {}
@@ -1114,13 +1115,22 @@ function render() {
   const missing = [...required, ...extras].filter((name) => !books[name])
   if (missing.length && !books.offline && waitedFor !== location.hash) {
     const hash = (waitedFor = location.hash)
+    // The page on screen waits too: nothing on it can be tapped until the next one is ready.
+    main.inert = true
+    main.setAttribute('aria-busy', 'true')
     Promise.allSettled(missing.map(loadData)).then(() => {
       if (location.hash === hash) render()
     })
     return
   }
   waitedFor = ''
+  main.inert = false
+  main.removeAttribute('aria-busy')
   if (required.some((name) => !books[name])) {
+    // The page before keeps its place: it is saved now, and nothing on this short page writes over it.
+    remember()
+    store()
+    visit = undefined
     main.replaceChildren(
       el(
         'div',

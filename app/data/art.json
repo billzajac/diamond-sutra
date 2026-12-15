@@ -9,7 +9,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Jetvan_bharhut.JPG",
     "w": 497,
     "h": 548,
-    "alt": "A round stone carving: men unload a cart drawn by oxen and lay square coins over the ground. Above them are trees, two small shrines and a group of people, and one man pours water from a jug."
+    "alt": "A round stone carving: men lay square coins over the ground, beside a resting ox and a cart wheel. Above them are trees, two small shrines and a crowd of people, and one man holds a water jug."
   },
   "bodhidharma-facing-cliff": {
     "file": "art/bodhidharma-facing-cliff.jpg",
@@ -21,7 +21,7 @@
     "source": "https://www.clevelandart.org/art/1972.41",
     "w": 466,
     "h": 1200,
-    "alt": "An ink painting on brown silk: a monk in a hooded robe sits on a rock facing a cliff, with a small tree leaning out above him. A second monk sits lower down behind him."
+    "alt": "An ink painting on brown silk: a monk in a hooded robe sits on a rock and faces a cliff, with a small tree growing out above him. A second monk sits lower down, at the left."
   },
   "diamond-sutra-868": {
     "file": "art/diamond-sutra-868.jpg",
@@ -61,15 +61,15 @@
   },
   "gift-of-anathapindada": {
     "file": "art/gift-of-anathapindada.jpg",
-    "title": "Probably The Gift of Anathapindada",
+    "title": "The Gift of Anathapindada",
     "creator": "Unknown sculptor of Gandhāra",
-    "date": "2nd–3rd century",
+    "date": "Kushan period, 2nd–3rd century",
     "collection": "Metropolitan Museum of Art, New York (1987.142.1)",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:MET_DT8660_(cropped).jpg",
     "w": 1074,
     "h": 1200,
-    "alt": "A gray stone relief with traces of gold: the Buddha stands on the right with one hand raised. A man kneels before him with joined hands, and another man holds out a bowl."
+    "alt": "A gray stone relief with traces of gold: the Buddha stands right of center with one hand raised. A bald man kneels at his feet with joined hands, a man holds out a bowl, and others stand close around them."
   },
   "huineng-carrying-pole": {
     "file": "art/huineng-carrying-pole.jpg",
@@ -117,7 +117,7 @@
     "source": "https://commons.wikimedia.org/wiki/File:Nanda_the_cowherd,_Kizil,_Cave_of_the_Statues_(Cave_77),_406-425_AD,_wall_painting_-_Ethnological_Museum,_Berlin_-_DSC01776.JPG",
     "w": 1200,
     "h": 1021,
-    "alt": "A wall painting in red, green and blue: the Buddha sits cross-legged on a throne. A monk kneels at one side with joined hands, and on the other side a cowherd leans on a staff beside two resting cattle."
+    "alt": "A wall painting in red, green and blue: the Buddha sits cross-legged on a throne. On one side a monk kneels with joined hands and another monk sits above him; on the other side a cowherd leans on a staff beside two resting cattle."
   },
   "miracle-at-shravasti": {
     "file": "art/miracle-at-shravasti.jpg",
@@ -129,19 +129,19 @@
     "source": "https://www.clevelandart.org/art/1975.102",
     "w": 1200,
     "h": 979,
-    "alt": "A gray stone relief: the Buddha stands in the center with flame-like shapes rising behind him. Two monks kneel at his feet, and bearded and turbaned men stand on both sides."
+    "alt": "A gray stone relief: the Buddha stands in the center with flame-like shapes rising behind his shoulders. Two monks kneel at his feet, and bearded and turbaned men stand on both sides."
   },
   "pelliot-cave-17": {
     "file": "art/pelliot-cave-17.jpg",
     "title": "Paul Pelliot examining manuscripts in Cave 17",
     "creator": "Charles Nouette (1869–1910)",
     "date": "1908",
-    "collection": "Musée Guimet, Paris (photo archive)",
+    "collection": "Musée Guimet, Paris",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Paul_Pelliot_examining_manuscripts_in_Cave_17_at_Mogao_Caves_in_1908.jpg",
     "w": 520,
     "h": 720,
-    "alt": "A black-and-white photo: a man in a corduroy jacket crouches by candlelight in a small dark room and reads. Bundles and rolls of manuscripts are piled to the ceiling around him."
+    "alt": "A black-and-white photo: a man in a corduroy jacket kneels by candlelight in a small dark room and reads. Bundles and rolls of manuscripts are piled to the ceiling around him."
   },
   "perfection-of-wisdom-1119": {
     "file": "art/perfection-of-wisdom-1119.jpg",
@@ -157,7 +157,7 @@
   },
   "sumedha-dipankara": {
     "file": "art/sumedha-dipankara.jpg",
-    "title": "Sumedha and Dīpaṃkara",
+    "title": "Dipankara Jataka (The Story of the Ascetic Megha and the Buddha Dipankara)",
     "creator": "Unknown sculptor of Gandhāra (Swat Valley)",
     "date": "c. 2nd century",
     "collection": "Metropolitan Museum of Art, New York (1998.491)",
@@ -189,7 +189,7 @@
     "source": "https://www.clevelandart.org/art/1954.785",
     "w": 804,
     "h": 1200,
-    "alt": "A dark bronze ritual object: a short grip in the middle, with five curved prongs at each end."
+    "alt": "A dark bronze ritual object: a short grip in the middle, with a straight central prong and four curved prongs at each end."
   },
   "wang-yuanlu": {
     "file": "art/wang-yuanlu.jpg",
@@ -220,7 +220,7 @@
     "title": "The Diamond Sutra, copied by hand",
     "creator": "Zhang Jizhi (1186–1266)",
     "date": "Southern Song dynasty, 18 July 1253",
-    "collection": "National Palace Museum",
+    "collection": "National Palace Museum, Taipei",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Handwritten_diamond_sutra_zhang_jizhi_song_dynasty_1253.jpg",
     "w": 975,

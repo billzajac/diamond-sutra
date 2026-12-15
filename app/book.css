@@ -1014,3 +1014,13 @@ button.about-art {
   color: var(--muted);
   font: 0.9rem var(--sans);
 }
+/* A page waiting for its data dims a little, after a moment, so a slow tap shows it was heard. */
+main[aria-busy='true'] {
+  opacity: 0.55;
+  transition: opacity 0.2s 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  main[aria-busy='true'] {
+    transition: none;
+  }
+}
