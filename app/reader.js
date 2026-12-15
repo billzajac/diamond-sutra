@@ -639,8 +639,8 @@ function figure(id) {
         'figcaption',
         '',
         ...caption.childNodes,
-        ...(a.story ? [el('span', 'art-story', a.story)] : []),
-        el('br'),
+        // The story is a block of its own; without one, a line break puts the button on its own line.
+        ...(a.story ? [el('span', 'art-story', a.story)] : [el('br')]),
         books.offline ? link(a.source, 'See the image  ↗', 'source') : more,
       ),
     ),

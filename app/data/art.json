@@ -226,5 +226,56 @@
     "w": 975,
     "h": 604,
     "alt": "Bold handwritten Chinese characters in columns on lined paper, with red seals. They are the first lines of the Diamond Sutra."
+  },
+  "tang-mirror-clarity": {
+    "file": "art/tang-mirror-clarity.jpg",
+    "title": "Mirror with Six Circular Flowers",
+    "creator": "Unknown bronze casters",
+    "date": "Tang dynasty, 600s",
+    "collection": "Cleveland Museum of Art (1995.341)",
+    "license": "CC0",
+    "source": "https://www.clevelandart.org/art/1995.341",
+    "w": 1200,
+    "h": 1073,
+    "alt": "The decorated back of a round bronze mirror, silvery gray with patches of green corrosion. Six round flowers circle a central knob, and a band of Chinese characters runs inside the rim.",
+    "story": "This picture shows the back of a Tang bronze mirror. Its inscription says the mirror’s clarity and luster put the pearl to shame and the moon to pale. The museum’s photo of the other side shows the reflecting face, now crusted with green. Shenxiu’s verse pictures the heart as a mirror wiped clean again and again.",
+    "storySource": {
+      "title": "Cleveland Museum of Art · Mirror with Six Circular Flowers, inscription and second view",
+      "url": "https://www.clevelandart.org/art/1995.341"
+    }
+  },
+  "beal-sinful-heart": {
+    "file": "art/beal-sinful-heart.jpg",
+    "title": "“Vajra-chhediká, the ‘Kin Kong King,’ or Diamond Sútra,” page 3",
+    "creator": "Samuel Beal, translator",
+    "date": "Presented December 1863; published 1865",
+    "collection": "Journal of the Royal Asiatic Society of Great Britain and Ireland, new series, vol. 1 (scan from JSTOR via the Internet Archive)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Vajra-chhedik%C3%A1,_the_%22Kin_Kong_King,%22_or_Diamond_S%C3%BAtra_(IA_jstor-25207647).pdf?page=3",
+    "w": 720,
+    "h": 1200,
+    "alt": "A printed book page in English. Near the middle, a line ends with the words “this sinful heart” and a small 2. Footnote 2 at the bottom reads “That is, the natural heart.”",
+    "story": "This is page 3 of Samuel Beal’s Diamond Sutra, presented in December 1863. Subhūti asks how to subdue “the evil emotions of this sinful heart.” A small 2 sends us to the foot of the page. There Beal adds: “That is, the natural heart.” The word he brought and his own gloss share one page.",
+    "storySource": {
+      "title": "Samuel Beal · Journal of the Royal Asiatic Society, new series, vol. 1, pages 1 and 3",
+      "url": "https://commons.wikimedia.org/wiki/File:Vajra-chhedik%C3%A1,_the_%22Kin_Kong_King,%22_or_Diamond_S%C3%BAtra_(IA_jstor-25207647).pdf?page=3"
+    }
+  },
+  "flower-sermon-smile": {
+    "file": "art/flower-sermon-smile.jpg",
+    "title": "Holding Up a Flower, a Subtle Smile (Nenge mishō), detail",
+    "creator": "Hishida Shunsō (1874–1911)",
+    "date": "April 1897",
+    "collection": "Tokyo National Museum",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Mahakasyapa_smiling_at_the_lotus_flower.jpg",
+    "w": 1179,
+    "h": 763,
+    "alt": "A detail of a painting in soft gold and brown: the Buddha sits cross-legged on a stone platform and holds up a small golden flower. At the left, a crowned figure holds a bowl of flowers. At the right edge, an old monk looks up at him.",
+    "story": "Tradition says the Buddha once held up a flower and said nothing. Only Mahākāśyapa smiled. Chan and Zen tell this as the first transmission of the teaching, outside the scriptures. The earliest known version of the tale dates from 1036. In 1897 Hishida Shunsō painted the moment.",
+    "storySource": {
+      "title": "Wikipedia · Flower Sermon",
+      "url": "https://en.wikipedia.org/wiki/Flower_Sermon"
+    }
   }
 }

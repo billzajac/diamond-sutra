@@ -116,7 +116,8 @@
         "url": "https://iep.utm.edu/huineng/"
       }
     ],
-    "era": [600, 720]
+    "era": [600, 720],
+    "art": ["tang-mirror-clarity"]
   },
   {
     "title": "How many mirrors?",
@@ -179,7 +180,8 @@
         "url": "https://www.gutenberg.org/files/64623/64623-h/64623-h.htm"
       }
     ],
-    "era": [1850, 1915]
+    "era": [1850, 1915],
+    "art": ["beal-sinful-heart"]
   },
   {
     "title": "A door in the wall",
@@ -218,6 +220,7 @@
         "url": "https://plumvillage.org/book-excerpts"
       }
     ],
-    "era": [1926, 2022]
+    "era": [1926, 2022],
+    "art": ["flower-sermon-smile"]
   }
 ]
