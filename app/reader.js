@@ -277,7 +277,11 @@ function reading(s, continuous = false) {
     ...(continuous
       ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
       : [
-          reflectionBox(s, label('A question to sit with'), el('p', 'question', ...inline(s.question))),
+          reflectionBox(
+            s,
+            label('A question to sit with'),
+            el('p', 'question', ...inline(s.question)),
+          ),
           ...(practices.some((b) => b.id === 'one-minute')
             ? []
             : [route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
@@ -600,6 +604,12 @@ function artView(id) {
         // The words below describe the image, so the image itself is not read twice.
         ...(books.offline ? [] : [Object.assign(artImage(a, false), { alt: '' })]),
         el('p', '', a.alt),
+        ...(a.story
+          ? [
+              el('p', 'art-story', a.story),
+              link(a.storySource.url, a.storySource.title + '  ↗', 'source'),
+            ]
+          : []),
         el('p', 'dates', artCredit(a) + (a.collection ? ' · ' + a.collection : '')),
         el('p', 'dates', a.license),
         link(a.source, 'The image and its record  ↗', 'source'),
@@ -622,12 +632,14 @@ function figure(id) {
     el(
       'figure',
       'art',
+      // A tiny story: why this image sits here. It is part of the caption, so it is read with the image.
       ...(books.offline ? [] : [artImage(a, true)]),
       // The figcaption comes last, so the button or link goes inside it.
       el(
         'figcaption',
         '',
         ...caption.childNodes,
+        ...(a.story ? [el('span', 'art-story', a.story)] : []),
         el('br'),
         books.offline ? link(a.source, 'See the image  ↗', 'source') : more,
       ),

@@ -42,3 +42,14 @@ test('every art id in the chapters and drawers exists', () => {
   for (const [term, g] of Object.entries(glossary))
     for (const id of g.art || []) assert.ok(art[id], term + ': ' + id)
 })
+
+test('a tiny story is short and names its source', () => {
+  for (const [id, a] of Object.entries(art)) {
+    if (!a.story) continue
+    const words = a.story.split(/\s+/).length
+    assert.ok(words >= 15 && words <= 70, `${id}: story has ${words} words`)
+    assert.match(a.storySource?.url || '', /^https:\/\//, `${id}: story source`)
+    assert.ok(a.storySource.title, `${id}: story source title`)
+    assert.ok(!a.story.includes("'"), `${id}: straight apostrophe`)
+  }
+})
