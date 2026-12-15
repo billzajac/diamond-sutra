@@ -703,7 +703,7 @@ function timelinePage() {
     const b = button(text, () => {
       keep({ ...history.state, lane: value })
       render()
-      main.querySelector('.switch [aria-pressed="true"]')?.focus()
+      main.querySelector('.switch [aria-pressed="true"]')?.focus({ preventScroll: true })
     })
     b.setAttribute('aria-pressed', String(value === lane))
     return b
@@ -917,7 +917,7 @@ function mapPage() {
     const b = button(text, () => {
       keep({ ...history.state, view: value })
       render()
-      main.querySelector('.switch [aria-pressed="true"]')?.focus()
+      main.querySelector('.switch [aria-pressed="true"]')?.focus({ preventScroll: true })
     })
     b.setAttribute('aria-pressed', String(value === name))
     return b

@@ -716,9 +716,16 @@ button.term {
 .appears a {
   text-decoration: underline;
 }
+/* A phone needs no scroll lock: the scrim takes every touch (touch-action: none). Locking <html> with overflow
+   on Android, while the toolbar is hidden, can leave the page shifted up under the status bar after the sheet
+   closes. A mouse wheel still scrolls the page under the scrim, so the lock stays for fine pointers. */
 html.sheet-open {
-  overflow: hidden;
   overscroll-behavior: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.sheet-open {
+    overflow: hidden;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet {
