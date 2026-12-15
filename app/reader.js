@@ -199,22 +199,25 @@ function contents(type) {
 // "Words in this section": glossary characters and words whose Chinese occurs in this section's Chinese.
 // Longer words come first (次第 before 第). The Chinese itself carries no buttons: it stays the witness.
 // The glossary loads on first use (a page with drawer links or Chinese), never with the cover.
-let glossaryLoad
-let termWanted = null // the drawer link tapped last, until its glossary arrives
-function loadGlossary() {
-  if (books.glossary) return Promise.resolve(books.glossary)
-  glossaryLoad ||= fetch('/data/glossary.json')
+// The data files after the first three load on first use, never with the cover: one fetch each, and a failed
+// fetch is tried again at the next call.
+const dataLoads = {}
+function loadData(name) {
+  if (books[name]) return Promise.resolve(books[name])
+  dataLoads[name] ||= fetch('/data/' + name + '.json')
     .then((res) => {
       if (!res.ok) throw Error(res.status)
       return res.json()
     })
-    .then((glossary) => (books.glossary = glossary))
+    .then((data) => (books[name] = data))
     .catch((error) => {
-      glossaryLoad = undefined
+      delete dataLoads[name]
       throw error
     })
-  return glossaryLoad
+  return dataLoads[name]
 }
+let termWanted = null // the drawer link tapped last, until its glossary arrives
+const loadGlossary = () => loadData('glossary')
 const knownTerm = (id) => Boolean(books.glossary && Object.hasOwn(books.glossary, id))
 // Once the glossary is here: links to unknown ids become plain words, and each section gets its chips.
 function settleTerms() {
