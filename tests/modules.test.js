@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 
-// The offline copy joins every module into one scope, so a missing import passes the jsdom tests and only breaks
-// the site. Each module must import every name it uses from another module, and no two modules may share a name.
+// Each of Diamond's own modules (app/*.js; the core in app/js/core is checked against book-of-changes) must import
+// every name it uses from another of them. The offline copy links real module scopes, so a missing import also
+// fails there; this test names the file and the name.
 const modules = readdirSync('app').filter((f) => f.endsWith('.js'))
 const source = Object.fromEntries(modules.map((f) => [f, readFileSync('app/' + f, 'utf8')]))
 const exported = (f) =>
@@ -44,13 +45,4 @@ test('every module imports what it uses from the others', () => {
         )
           assert.ok(imported.has(name), `${f} uses ${name} from ${other} without importing it`)
   }
-})
-
-test('no two modules share a top-level name', () => {
-  const seen = new Map()
-  for (const f of modules)
-    for (const name of topLevel(f)) {
-      assert.ok(!seen.has(name), `${name} is in both ${seen.get(name)} and ${f}`)
-      seen.set(name, f)
-    }
 })
