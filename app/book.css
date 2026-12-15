@@ -372,7 +372,7 @@ details p {
   border-radius: 6px;
   margin: 1rem 0 2rem;
 }
-.reflection label {
+.reflection .question {
   display: block;
   margin-top: 0.55em;
 }

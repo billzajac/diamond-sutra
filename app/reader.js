@@ -1,6 +1,7 @@
 import { landscape } from './landscape.js'
 import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
+import { parseMarkup, plainText } from './markup.js'
 import {
   STORAGE_WARNING,
   addDraw,
@@ -34,8 +35,18 @@ const han = (p) =>
   p
     .split(/(\p{Script=Han}+)/u)
     .map((t, i) => (i % 2 ? Object.assign(el('span', '', t), { lang: 'zh-Hant' }) : t))
+// A drawer link is a button that names its glossary entry; an id the glossary lacks shows as plain words.
+const inline = (s) =>
+  parseMarkup(s).flatMap((part) => {
+    if (typeof part === 'string') return han(part)
+    if (!books.glossary?.[part.id]) return han(part.text)
+    const term = el('button', 'term', ...han(part.text))
+    term.type = 'button'
+    term.dataset.term = part.id
+    return [term]
+  })
 const text = (body) =>
-  body.split('\n\n').map((p) => el('p', p.includes('\n') ? 'verse' : '', ...han(p)))
+  body.split('\n\n').map((p) => el('p', p.includes('\n') ? 'verse' : '', ...inline(p)))
 const named = (node, name) => {
   node.setAttribute('aria-label', name)
   return node
@@ -65,13 +76,11 @@ function editor(s) {
     if (status.textContent !== message) status.textContent = message
   }
   note.oninput = update
-  return el(
-    'section',
-    'reflection',
-    label('A question to sit with'),
-    el('label', '', s.question, note),
-    status,
-  )
+  // The question names the box, and may hold drawer links, so it sits outside any <label>.
+  const question = el('p', 'question', ...inline(s.question))
+  question.id = 'question-' + s.n
+  note.setAttribute('aria-labelledby', question.id)
+  return el('section', 'reflection', label('A question to sit with'), question, note, status)
 }
 // A practice has a stable id in its address; sections and chapters use their number.
 const hrefOf = (type, i) => type + '/' + (type === 'practice' ? books.practice[i - 1].id : i)
@@ -329,7 +338,8 @@ function localDay(at) {
 }
 function downloadJournal(entries, draws) {
   const parts = entries.map(
-    (s) => s.n + '. ' + s.title + '\n' + s.question + '\n\n' + storeRead(reflectionKey(s.n)),
+    (s) =>
+      s.n + '. ' + s.title + '\n' + plainText(s.question) + '\n\n' + storeRead(reflectionKey(s.n)),
   )
   if (draws.length)
     parts.push(
@@ -423,7 +433,7 @@ function drawPage() {
       ...(storageBlocked() ? [el('p', '', STORAGE_WARNING)] : []),
       label('Section ' + numbered(n)),
       title,
-      el('p', 'first-line', s.en.split('\n\n')[0]),
+      el('p', 'first-line', plainText(s.en.split('\n\n')[0])),
       el(
         'div',
         'actions',

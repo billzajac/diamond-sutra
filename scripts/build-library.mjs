@@ -23,6 +23,7 @@ import {
   toInt8 as quantize,
 } from '../../library/site/search/deep.js'
 import { libraryEncoder } from '../../library/scripts/eval/deep-node.mjs'
+import { plainText } from '../app/markup.js'
 
 const library = new URL('../../library/', import.meta.url)
 const data = new URL('../app/data/', import.meta.url)
@@ -44,10 +45,11 @@ const snip = (s, n = 170) => {
   const t = plain(s)
   return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t
 }
+// The Library sees the words a reader sees: drawer markup ([[text|id]]) is removed first.
 const entries = sections.flatMap(({ n, title, en, note, question, zh }) => [
-  { n, title, type: 'section', body: en, zh },
-  { n, title, type: 'note', body: note },
-  { n, title, type: 'question', body: question },
+  { n, title, type: 'section', body: plainText(en), zh },
+  { n, title, type: 'note', body: plainText(note) },
+  { n, title, type: 'question', body: plainText(question) },
 ])
 const docs = entries.map(({ n, title, type, body }) => ({
   type,

@@ -14,7 +14,7 @@ for (const name of ['sections', 'history', 'practice']) {
 }
 // Every module goes into one script: imports go (multi-line ones too), exports become plain declarations, so every
 // top-level name must be unique across modules.
-const script = ['store', 'landscape', 'plates', 'draw', 'reader']
+const script = ['store', 'markup', 'landscape', 'plates', 'draw', 'reader']
   .map((name) =>
     read(name + '.js')
       .replace(/^import [^;]*?from '[^']+'\n?/gms, '')

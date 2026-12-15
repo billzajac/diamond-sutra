@@ -1,6 +1,7 @@
 import { JSDOM } from 'jsdom'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import { portable } from '../scripts/portable.mjs'
 test('read, navigate, return and write with and without storage', async (t) => {
   const dom = new JSDOM(portable(), {
@@ -79,6 +80,10 @@ test('read, navigate, return and write with and without storage', async (t) => {
   assert.ok(d.querySelectorAll('details')[1].open)
   go('#/p/7/question')
   assert.equal(d.activeElement.className, 'reflection')
+  const box = d.querySelector('textarea')
+  assert.equal(box.closest('label'), null, 'the question is not a <label>, so it can hold links')
+  const question = d.getElementById(box.getAttribute('aria-labelledby'))
+  assert.equal(question.textContent, JSON.parse(readFileSync('app/data/sections.json', 'utf8'))[6].question)
   go('#/all')
   d.querySelector('details').open = true
   w.scrollTo(0, 1234)
