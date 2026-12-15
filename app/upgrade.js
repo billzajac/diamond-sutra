@@ -3,7 +3,9 @@
 // - Ids are deterministic: the same old text or draw gets the same id on every run and every device.
 // - An item whose id the journal already has (also as a deletion) is skipped: a rerun undoes no edit and brings
 //   back no deleted entry.
-// - A draw with an unreadable time or section stays out of the journal; its key keeps it.
+// - A draw with an unreadable time or section stays out of the journal; its key keeps it (also on "Remove it
+//   from this browser").
+// - While a journal is kept aside ("Use only this account's journal"), the items go into that kept journal.
 // - An old key goes only after the journal read back from storage holds each of its items, and only while the key
 //   still holds the value that was upgraded (an old tab may have written meanwhile).
 // - Text that an old tab writes after the upgrade becomes one more entry at the next run: no text is lost.
@@ -105,18 +107,34 @@ const read = (storage, k) => {
   }
 }
 
+/** The journal that "Use only this account's journal" kept aside in this browser, or null. */
+function keptOf(journal, storage) {
+  try {
+    const v = journal.validate(JSON.parse(read(storage, journal.SNAPSHOT_KEY) ?? 'null'))
+    return v.ok ? v.journal : null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Move the old keys into the journal in storage. Starts from the stored journal (not a tab's memory: another tab
- * may have saved). Returns { added, removed, kept }: the number of new items, and the old keys removed and kept.
+ * may have saved). Returns { added, removed, kept, into, pending }: the number of new items, the old keys removed
+ * and kept, where the items went ('journal' or 'kept'), and the items a refused save could not store (for memory).
+ * While a journal is kept aside here ("Use only this account's journal"), the items go into that kept journal: old
+ * keys are this browser's text from before sync, and they reach the signed-in account only by Restore.
  * Never throws.
  * @param {{ journal: ReturnType<import('./js/core/journal.js').makeJournal>, storage: Storage }} o
  */
 export function upgradeOld({ journal, storage }) {
-  const result = { added: 0, removed: [], kept: [] }
+  const result = { added: 0, removed: [], kept: [], into: 'journal', pending: null }
   const keys = oldKeys(storage)
   if (!keys.length) return result
-  const base = journal.load(storage)
-  const known = idsOf(base)
+  const live = journal.load(storage)
+  const aside = keptOf(journal, storage)
+  if (aside) result.into = 'kept'
+  const base = aside ?? live
+  const known = new Set([...idsOf(live), ...(aside ? idsOf(aside) : [])])
   const plan = keys.map((key) => {
     const value = read(storage, key)
     return { key, value, ...itemsOf(key, value) }
@@ -133,37 +151,46 @@ export function upgradeOld({ journal, storage }) {
   if (adding.size) {
     const merged = journal.merge(base, { ...journal.empty(), ...add })
     // The new items are in no Export yet: the backup line counts them again.
-    const candidate = { ...merged, lastExportAt: null }
-    if (!journal.validate(candidate).ok || !journal.save(candidate, storage).ok) {
+    const candidate = { ...merged, lastExportAt: aside ? merged.lastExportAt : null }
+    const saved =
+      journal.validate(candidate).ok &&
+      (aside ? journal.snapshot(candidate, storage) : journal.save(candidate, storage).ok)
+    if (!saved) {
       result.kept = keys
+      if (!aside) result.pending = add
       return result
     }
     result.added = adding.size
   }
-  const back = idsOf(journal.load(storage))
+  const kept = aside ? keptOf(journal, storage) : null
+  const back = new Set([...idsOf(journal.load(storage)), ...(kept ? idsOf(kept) : [])])
   for (const p of plan) {
     const items = [...p.entries, ...p.draws]
-    const held = !p.unreadable && items.every((x) => back.has(x.id) || known.has(x.id))
+    const held = !p.unreadable && items.every((x) => back.has(x.id))
     // Only while the key still holds what was read: an old tab may have written new text meanwhile.
     if (!held || read(storage, p.key) !== p.value) {
       result.kept.push(p.key)
       continue
     }
-    try {
-      if (p.bad.length) {
-        // The bad draws stay; the good ones are in the journal, so they must not come back from here.
-        const rest = JSON.stringify(p.bad)
-        if (rest !== p.value) storage.setItem(p.key, rest)
-        result.kept.push(p.key)
-      } else {
-        storage.removeItem(p.key)
-        result.removed.push(p.key)
-      }
-    } catch {
-      result.kept.push(p.key)
-    }
+    keepOnlyBad(storage, p, result)
   }
   return result
+}
+
+/** Remove a key whose items are held; a key with bad draws is written again with only those, and stays. */
+function keepOnlyBad(storage, p, result = { removed: [], kept: [] }) {
+  try {
+    if (p.bad.length) {
+      const rest = JSON.stringify(p.bad)
+      if (rest !== p.value) storage.setItem(p.key, rest)
+      result.kept.push(p.key)
+    } else {
+      storage.removeItem(p.key)
+      result.removed.push(p.key)
+    }
+  } catch {
+    result.kept.push(p.key)
+  }
 }
 
 /**
@@ -174,11 +201,9 @@ export function upgradeOld({ journal, storage }) {
 export function removeCoveredOld(storage, held) {
   const ids = idsOf(held)
   for (const key of oldKeys(storage)) {
-    const p = itemsOf(key, read(storage, key))
-    if (p.unreadable) continue
-    if ([...p.entries, ...p.draws].every((x) => ids.has(x.id)))
-      try {
-        storage.removeItem(key)
-      } catch {}
+    const value = read(storage, key)
+    const p = { key, value, ...itemsOf(key, value) }
+    if (p.unreadable || ![...p.entries, ...p.draws].every((x) => ids.has(x.id))) continue
+    if (read(storage, key) === value) keepOnlyBad(storage, p)
   }
 }

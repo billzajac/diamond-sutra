@@ -862,8 +862,9 @@ details.more .row {
   margin-right: auto;
 }
 .page a.entry-link {
-  display: block;
-  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font: 500 0.96rem/1.45 var(--sans);
 }
 .reflection .save-row small {
@@ -919,11 +920,6 @@ details.more .row {
   :root {
     --danger: #f2a18f;
     --card: #193639;
-  }
-  .btn.danger,
-  .btn.red,
-  #toast.warn {
-    color: #102629;
   }
 }
 /* Maps: drawn in the theme's colors. Place buttons sit over the drawing. */

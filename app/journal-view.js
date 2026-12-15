@@ -27,22 +27,55 @@ const dayOf = (iso) =>
 const btn = (text, cls, onclick, focus) =>
   h('button', { class: 'btn ' + cls, type: 'button', text, onclick, 'data-focus': focus })
 
+/** The element whose data-focus is `key` (compared as a string: an id from a file may hold any character). */
+const byFocus = (root, key) =>
+  key ? [...root.querySelectorAll('[data-focus]')].find((el) => el.dataset.focus === key) ?? null : null
+
 /** Run fn, then give focus back to the element that had it (matched by data-focus), and keep the scroll. */
 function keepingFocus(root, fn) {
   const key = document.activeElement?.closest?.('[data-focus]')?.dataset.focus
   const y = window.scrollY
   fn()
   if (window.scrollY !== y) window.scrollTo(0, y)
-  if (key) root.querySelector(`[data-focus="${key}"]`)?.focus({ preventScroll: true })
+  byFocus(root, key)?.focus({ preventScroll: true })
+}
+
+/** What the core's sync news waits for (sync-ui.js BUSY): an open editor, a confirm box, a passkey ceremony. */
+export const BUSY = 'textarea, .confirm, [aria-busy="true"]'
+
+let confirmId = 0
+/** A confirm box: its question is read with it, and Escape does what `no` does. */
+function confirmBox(label, question, yes, no) {
+  const id = 'confirm-' + ++confirmId
+  return h(
+    'div',
+    {
+      class: 'confirm',
+      role: 'alertdialog',
+      'aria-label': label,
+      'aria-describedby': id,
+      onkeydown: (ev) => {
+        if (ev.key !== 'Escape') return
+        ev.preventDefault()
+        no.click()
+      },
+    },
+    h('span', { id, text: question }),
+    yes,
+    no,
+  )
 }
 
 /**
  * One saved entry, with Edit and Delete. Its editor and its confirm box live in memory only; each captures the
  * sync account at the time it opens (syncer.stamp()), so a save after another tab switched account is refused.
- * done() draws the list again. `link` is the section link on the Journal page (null on the section page).
+ * Closing the editor or the box draws this row again and then calls done(), which draws the list when no other
+ * row has a box open. `link` is the section link on the Journal page (null on the section page); `fallback()` is
+ * the element that takes focus when a deleted entry has no next entry.
  */
-function entryItem(e, { done, link = null }) {
+function entryItem(e, { done, link = null, fallback = () => null }) {
   const li = h('li', { class: 'entry-item' })
+  const where = () => `section ${e.unit}, ${dayOf(e.createdAt)}`
   const view = () =>
     fill(
       li,
@@ -52,16 +85,53 @@ function entryItem(e, { done, link = null }) {
         'div',
         { class: 'row' },
         h('small', { class: 'when', text: dayOf(e.createdAt) }),
-        btn('Edit', 'quiet', edit, 'edit:' + e.id),
-        btn('Delete', 'quiet', ask, 'delete:' + e.id),
+        h('button', {
+          class: 'btn quiet',
+          type: 'button',
+          text: 'Edit',
+          'aria-label': 'Edit entry: ' + where(),
+          'data-focus': 'edit:' + e.id,
+          onclick: edit,
+        }),
+        h('button', {
+          class: 'btn quiet',
+          type: 'button',
+          text: 'Delete',
+          'aria-label': 'Delete entry: ' + where(),
+          'data-focus': 'delete:' + e.id,
+          onclick: ask,
+        }),
       ),
     )
+  const held = () => state.journal.entries.find((x) => x.id === e.id)
+  /** Close this row's box, then let the list catch up; focus goes to `key` (or the next entry, or fallback()). */
+  const close = (key) => {
+    const now = held()
+    if (now) {
+      e = now
+      view()
+    }
+    const next = !now && li.nextElementSibling?.querySelector('[data-focus^="edit:"]')?.dataset.focus
+    if (!now) li.remove()
+    done()
+    const to = now ? byFocus(document, key) : byFocus(document, next) ?? fallback()
+    to?.focus()
+  }
+  // A row drawn before another tab, device or account changed the journal: its entry is not here any more.
+  const stale = () => {
+    if (held()) return false
+    toast('That entry is not in this journal any more.')
+    close()
+    return true
+  }
   const edit = () => {
+    if (stale()) return
     const stamp = syncer.stamp()
-    const box = keepAboveKeyboard(h('textarea', { rows: 5, 'aria-label': 'Edit the entry' }))
+    const box = keepAboveKeyboard(h('textarea', { rows: 5, 'aria-label': 'Edit entry: ' + where() }))
     box.value = e.text
     const msg = h('small', { role: 'status' })
     let saving = false
+    let added = null // the entry a failed save added in memory: a second try changes it, not a new copy
     const save = async () => {
       const text = box.value.trim()
       if (!text) {
@@ -70,43 +140,58 @@ function entryItem(e, { done, link = null }) {
       }
       if (saving) return
       saving = true
-      // An entry that another tab or device removed meanwhile is saved as a new entry: the text is not lost.
-      const ok = await state.change((j) => {
-        if (j.entries.some((x) => x.id === e.id)) journalStore.updateEntry(j, e.id, text)
-        else journalStore.addEntry(j, { unit: e.unit, text })
-      }, stamp)
-      saving = false
-      if (ok) done()
-      else msg.textContent = 'Not saved. Your words are still here.'
+      let ok = false
+      try {
+        // An entry that another tab or device removed meanwhile is saved as a new entry: the text is not lost.
+        ok = await state.change((j) => {
+          if (j.entries.some((x) => x.id === e.id)) journalStore.updateEntry(j, e.id, text)
+          else if (added && j.entries.some((x) => x.id === added)) journalStore.updateEntry(j, added, text)
+          else added = journalStore.addEntry(j, { unit: e.unit, text }).id
+        }, stamp)
+      } finally {
+        saving = false
+      }
+      if (!ok) {
+        msg.textContent = 'Not saved. Your words are still here.'
+        return
+      }
+      if (added && !held()) e = state.journal.entries.find((x) => x.id === added) ?? e
+      close('edit:' + e.id)
     }
+    const cancel = btn('Cancel', 'quiet', () => close('edit:' + e.id))
     fill(
       li,
       link,
       box,
-      h('div', { class: 'row' }, btn('Save', 'primary', save), btn('Cancel', 'quiet', done)),
+      h(
+        'div',
+        {
+          class: 'row',
+          onkeydown: (ev) => {
+            if (ev.key === 'Escape') cancel.click()
+          },
+        },
+        btn('Save', 'primary', save),
+        cancel,
+      ),
       msg,
     )
     box.focus()
   }
   const ask = () => {
+    if (stale()) return
     const stamp = syncer.stamp()
-    const keep = btn('Keep', 'quiet', () => {
-      done()
-      document.querySelector(`[data-focus="${'delete:' + e.id}"]`)?.focus()
+    const keep = btn('Keep', 'quiet', () => close('delete:' + e.id))
+    const yes = btn('Delete', 'danger', async () => {
+      if (!(await state.change((j) => { journalStore.remove(j, e.id) }, stamp))) return
+      toast('Entry deleted.')
+      close()
     })
     fill(
       li,
       link,
       h('p', { class: 'entry', text: e.text }),
-      h(
-        'div',
-        { class: 'confirm', role: 'alertdialog', 'aria-label': 'Delete an entry' },
-        h('span', { text: 'Delete this entry? This cannot be undone.' }),
-        btn('Delete', 'danger', async () => {
-          if (await state.change((j) => { journalStore.remove(j, e.id) }, stamp)) done()
-        }),
-        keep,
-      ),
+      confirmBox('Delete an entry', 'Delete this entry? This cannot be undone.', yes, keep),
     )
     keep.focus()
   }
@@ -135,7 +220,8 @@ export function reflectionBox(s, label, question) {
     if (!event.target.closest('button')) note.focus()
   })
   note.value = journalStore.loadDraft(n, storage)
-  const stamp = syncer.stamp() // the box belongs to the account it opened under
+  // The box belongs to the account it holds text under: taken when text first goes in, dropped when it is empty.
+  let stamp = note.value.trim() ? syncer.stamp() : null
   const idle = () =>
     storageBlocked() ? STORAGE_WARNING : 'Draft kept in this browser. Save adds it to your journal.'
   const status = h('small', { role: 'status', text: idle() })
@@ -151,6 +237,8 @@ export function reflectionBox(s, label, question) {
   })
   current = writer
   note.addEventListener('input', () => {
+    if (!note.value.trim()) stamp = null
+    else stamp ??= syncer.stamp()
     if (status.textContent !== idle()) status.textContent = idle()
     writer.schedule()
   })
@@ -162,34 +250,49 @@ export function reflectionBox(s, label, question) {
         state.journal.entries
           .filter((e) => e.unit === n)
           .reverse()
-          .map((e) => entryItem(e, { done: drawList })),
+          .map((e) => entryItem(e, { done: settle, fallback: () => note })),
       ),
     )
+  // An open editor or confirm box in the list keeps its text: the list waits until it closes.
+  const settle = () => {
+    if (!list.querySelector(BUSY)) drawList()
+  }
   drawList()
   let saving = false
+  let pending = null // the entry a failed Save added in memory (the core keeps it for Export): a retry changes it
   const save = async () => {
     const raw = note.value
     const text = raw.trim()
-    if (!text || saving) return
+    if (!text) {
+      status.textContent = 'Write something first.'
+      return
+    }
+    if (saving) return
     saving = true
-    saveButton.disabled = true
+    // aria-disabled, not disabled: a disabled button loses focus.
+    saveButton.setAttribute('aria-disabled', 'true')
     let ok = false
     try {
       ok = await state.change((j) => {
-        journalStore.addEntry(j, { unit: n, text })
-      }, stamp)
+        if (pending && j.entries.some((x) => x.id === pending)) journalStore.updateEntry(j, pending, text)
+        else pending = journalStore.addEntry(j, { unit: n, text }).id
+      }, stamp ?? syncer.stamp())
     } finally {
       saving = false
-      saveButton.disabled = false
+      saveButton.removeAttribute('aria-disabled')
     }
     // A draft is cleared only after its Save worked.
     if (!ok) {
       status.textContent = storageBlocked() ? STORAGE_WARNING : 'Not saved. Your words are still here.'
       return
     }
-    if (note.value === raw) note.value = ''
+    pending = null
+    if (note.value === raw) {
+      note.value = ''
+      stamp = null
+    }
     writer.saved(raw)
-    drawList()
+    settle()
     status.textContent = storageBlocked() ? STORAGE_WARNING : 'Saved to your journal.'
   }
   const saveButton = btn('Save', 'primary', save)
@@ -198,14 +301,18 @@ export function reflectionBox(s, label, question) {
   const onNews = (e) => {
     if (!list.isConnected) return stop()
     if (e.type === 'storage' && e.key !== journalStore.KEY && e.key !== null) return
-    if (!list.querySelector('textarea, .confirm')) drawList()
+    settle()
   }
+  // Leaving the page takes the listeners away (checked after the new page is drawn).
+  const onLeave = () => setTimeout(() => list.isConnected || stop())
   const stop = () => {
     removeEventListener(SYNC_EVENT, onNews)
     removeEventListener('storage', onNews)
+    removeEventListener('hashchange', onLeave)
   }
   addEventListener(SYNC_EVENT, onNews)
   addEventListener('storage', onNews)
+  addEventListener('hashchange', onLeave)
   return h(
     'section',
     { class: 'reflection' },
@@ -222,10 +329,15 @@ function backupLine(j) {
   if (syncer.record()) return null
   const last = Date.parse(j.lastExportAt) || 0
   const newer = j.entries.filter((e) => !last || Date.parse(e.updatedAt) > last).length
-  const age = last ? `Last backup ${Math.round((Date.now() - last) / DAY)} day(s) ago. ` : 'Not backed up yet. '
+  const days = Math.max(0, Math.floor((Date.now() - last) / DAY))
+  const age = !last
+    ? 'Not backed up yet. '
+    : days
+      ? `Last backup ${plural(days, 'day', 'days')} ago. `
+      : 'Last backup today. '
   if (!newer) return last ? h('p', { class: 'muted small', text: age.trim() }) : null
   const what = newer === 1 ? '1 entry is' : newer + ' entries are'
-  const next = syncOffered() ? 'Turn on sync, or Export it now.' : 'Export it now.'
+  const next = syncOffered() ? 'Turn on sync, or Export now.' : 'Export now.'
   return h('p', { class: 'backup', text: `${age}${what} only in this browser. ${next}` })
 }
 
@@ -248,7 +360,7 @@ function keptLine(redraw) {
       'quiet',
       async () => {
         const r = await kept.restore()
-        if (r.message) toast(r.message, { warn: true })
+        if (r.message) toast(r.message, { warn: true, ms: 8000 })
         else if (r.ok) toast('Restored and merged.')
         redraw()
       },
@@ -287,12 +399,16 @@ export function journalPage({ sections, route }) {
     hidden: true,
     onchange: () => importFile(),
   })
-  const linkTo = (n) =>
-    route('p/' + n, two(n) + ' · ' + (sections[n - 1]?.title ?? 'Section ' + n) + '  →', 'entry-link')
-  const busy = () => !!page.querySelector('textarea, .confirm')
-  // force: the editor or confirm box that asked for it is closing.
+  const linkTo = (n, key) => {
+    const a = route('p/' + n, two(n) + ' · ' + (sections[n - 1]?.title ?? 'Section ' + n) + '  →', 'entry-link')
+    a.dataset.focus = key
+    return a
+  }
+  const busy = () => !!page.querySelector(BUSY)
+  // force: the box that asked for it is closing (an Import confirm); a passkey ceremony still waits.
   const redraw = (force = false) => {
-    if (!page.isConnected || (force !== true && busy())) return
+    if (!page.isConnected) return
+    if (force === true ? page.querySelector('[aria-busy="true"]') : busy()) return
     const open = Object.fromEntries(
       [...page.querySelectorAll('details')].map((d) => [d.dataset.name || 'more', d.open]),
     )
@@ -301,9 +417,13 @@ export function journalPage({ sections, route }) {
       for (const d of page.querySelectorAll('details')) d.open = !!open[d.dataset.name || 'more']
     })
   }
-  const done = () => {
+  // A row's box closed: the page catches up unless another box is still open.
+  const settle = () => redraw()
+  const count = () => byFocus(page, 'count')
+  const closeImport = (focus) => {
     fill(importArea)
-    redraw(true)
+    redraw()
+    byFocus(page, focus)?.focus()
   }
   async function importFile() {
     const f = file.files?.[0]
@@ -317,29 +437,31 @@ export function journalPage({ sections, route }) {
       file.value = ''
     }
     if (!r.ok) {
-      toast(r.reason, { warn: true })
+      toast(r.reason, { warn: true, ms: 8000 })
+      return
+    }
+    const cancel = btn('Cancel', 'quiet', () => closeImport('import'))
+    if (!r.journal.entries.length && !r.journal.draws.length) {
+      fill(
+        importArea,
+        confirmBox('Import a journal', 'This file holds no entries or draws.', null, cancel),
+      )
+      cancel.focus()
       return
     }
     const stamp = syncer.stamp()
     const merge = btn('Merge', 'primary', async () => {
       const ok = await state.change((j) => journalStore.merge(j, r.journal), stamp)
-      fill(importArea)
       if (ok) toast('Imported and merged.')
-      redraw(true)
+      closeImport('import')
     })
     fill(
       importArea,
-      h(
-        'div',
-        { class: 'confirm', role: 'alertdialog', 'aria-label': 'Import a journal' },
-        h('span', {
-          text: `File has ${plural(r.journal.entries.length, 'entry', 'entries')} and ${plural(r.journal.draws.length, 'draw', 'draws')}. Merge combines both journals; where they disagree, the newer edit or deletion wins.`,
-        }),
+      confirmBox(
+        'Import a journal',
+        `This file has ${plural(r.journal.entries.length, 'entry', 'entries')} and ${plural(r.journal.draws.length, 'draw', 'draws')}. Merge combines both journals; where they disagree, the newer edit or deletion wins.`,
         merge,
-        btn('Cancel', 'quiet', () => {
-          done()
-          page.querySelector('[data-focus="import"]')?.focus()
-        }),
+        cancel,
       ),
     )
     merge.focus()
@@ -347,11 +469,12 @@ export function journalPage({ sections, route }) {
   function paint(open = {}) {
     const j = state.journal
     const on = !!syncer.record()
+    const offered = syncOffered()
     const exportButton = btn('Export', 'quiet', () => exportJournal(() => redraw()), 'export')
     const importButton = btn('Import', 'quiet', () => file.click(), 'import')
     const entries = [...j.entries].reverse()
     const draws = [...j.draws].reverse()
-    const sync = syncOffered()
+    const sync = offered
       ? syncUi.syncSection(redraw, {
           more: [on ? exportButton : null, importButton, file],
           moreOpen: !!open.more,
@@ -370,21 +493,30 @@ export function journalPage({ sections, route }) {
         )
     fill(
       page,
-      h('div', { class: 'label', text: 'In this browser' }),
+      h('div', { class: 'label', text: on ? 'In this browser, synced' : 'In this browser' }),
       h('h1', { text: 'My journal' }),
       h('p', {
-        text: 'Your reflections and draws live in this browser. Anyone who uses this browser profile can read them. If you turn on sync, a copy is also kept on our server for your other devices. That copy is not end-to-end encrypted, and “Delete synced copy” removes it.',
+        text:
+          'Your reflections and draws live in this browser. Anyone who uses this browser profile can read them.' +
+          (offered
+            ? ' If you turn on sync, a copy is also kept on our server for your other devices. That copy is not end-to-end encrypted, and “Delete synced copy” removes it.'
+            : ''),
       }),
-      h('p', { class: 'count', text: plural(j.entries.length, 'entry', 'entries') + ' · ' + plural(j.draws.length, 'draw', 'draws') }),
+      h('p', {
+        class: 'count',
+        tabindex: '-1',
+        'data-focus': 'count',
+        text: plural(j.entries.length, 'entry', 'entries') + ' · ' + plural(j.draws.length, 'draw', 'draws'),
+      }),
       storageBlocked() ? h('p', { class: 'sync-warn', text: STORAGE_WARNING }) : null,
       backupLine(j),
       keptLine(redraw),
-      syncOffered() && !on ? h('div', { class: 'row' }, exportButton) : null,
+      offered && !on ? h('div', { class: 'row' }, exportButton) : null,
       entries.length
         ? h(
             'ul',
             { class: 'entries' },
-            entries.map((e) => entryItem(e, { done, link: linkTo(e.unit) })),
+            entries.map((e) => entryItem(e, { done: settle, link: linkTo(e.unit, 'link:' + e.id), fallback: count })),
           )
         : [
             h('p', { text: 'Write under a question at the end of any section. Your words will appear here.' }),
@@ -396,7 +528,7 @@ export function journalPage({ sections, route }) {
         ? h(
             'details',
             { 'data-name': 'draws', class: 'draw-history' },
-            h('summary', { text: `Draw history (${draws.length})` }),
+            h('summary', { text: `Draw history (${draws.length})`, 'data-focus': 'draws' }),
             h('ol', { class: 'draws' }, draws.map((d) => drawItem(d))),
           )
         : null,
@@ -405,40 +537,50 @@ export function journalPage({ sections, route }) {
   function drawItem(d) {
     const li = h('li', { class: 'draw-entry' })
     const when = Number.isNaN(Date.parse(d.at)) ? '' : new Date(d.at).toLocaleDateString(undefined, { dateStyle: 'medium' })
-    const ask = () => {
-      const stamp = syncer.stamp()
-      const keep = btn('Keep', 'quiet', () => {
-        redraw(true)
-        page.querySelector(`[data-focus="${'remove:' + d.id}"]`)?.focus()
-      })
+    const held = () => state.journal.draws.some((x) => x.id === d.id)
+    const view = () =>
       fill(
         li,
-        h(
-          'div',
-          { class: 'confirm', role: 'alertdialog', 'aria-label': 'Remove a draw' },
-          h('span', { text: `Remove the draw of section ${d.unit} (${when}) from the history?` }),
-          btn('Remove', 'danger', async () => {
-            await state.change((j) => { journalStore.remove(j, d.id) }, stamp)
-            redraw(true)
-          }),
-          keep,
-        ),
+        h('span', { class: 'when', text: when }),
+        linkTo(d.unit, 'draw:' + d.id),
+        h('button', {
+          class: 'btn quiet small',
+          type: 'button',
+          text: 'Remove',
+          'aria-label': `Remove the draw of section ${d.unit} (${when}) from the history`,
+          'data-focus': 'remove:' + d.id,
+          onclick: ask,
+        }),
       )
+    // Close the box; a draw that is gone takes its row with it, and focus goes to the next draw.
+    const close = () => {
+      if (held()) {
+        view()
+        settle()
+        byFocus(page, 'remove:' + d.id)?.focus()
+        return
+      }
+      const next = li.nextElementSibling?.querySelector('[data-focus^="remove:"]')?.dataset.focus
+      li.remove()
+      settle()
+      ;(byFocus(page, next) ?? byFocus(page, 'draws') ?? count())?.focus()
+    }
+    const ask = () => {
+      if (!held()) {
+        toast('That draw is not in this journal any more.')
+        return close()
+      }
+      const stamp = syncer.stamp()
+      const keep = btn('Keep', 'quiet', close)
+      const yes = btn('Remove', 'danger', async () => {
+        if (!(await state.change((j) => { journalStore.remove(j, d.id) }, stamp))) return
+        toast('Draw removed.')
+        close()
+      })
+      fill(li, confirmBox('Remove a draw', `Remove the draw of section ${d.unit} (${when}) from the history?`, yes, keep))
       keep.focus()
     }
-    return fill(
-      li,
-      h('span', { class: 'when', text: when }),
-      linkTo(d.unit),
-      h('button', {
-        class: 'btn quiet small',
-        type: 'button',
-        text: 'Remove',
-        'aria-label': `Remove the draw of section ${d.unit} (${when}) from the history`,
-        'data-focus': 'remove:' + d.id,
-        onclick: ask,
-      }),
-    )
+    return view()
   }
   paint()
   // A status-only sync must not close an open box. A save in another tab draws the page again.

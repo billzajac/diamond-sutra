@@ -126,7 +126,15 @@ export const syncer = makeSyncer({
   reload: () => {
     state.journal = journalStore.load(storage)
   },
-  snapshot: (j) => journalStore.snapshot(j, storage),
+  // A second "Use only this account's journal" adds to the journal kept aside by the first: neither is lost.
+  snapshot: (j) => {
+    let prev = null
+    try {
+      const v = journalStore.validate(JSON.parse(storage.getItem(journalStore.SNAPSHOT_KEY) ?? 'null'))
+      if (v.ok) prev = v.journal
+    } catch {}
+    return journalStore.snapshot(prev ? journalStore.merge(prev, j) : j, storage)
+  },
   wipe: () => {
     journalStore.wipeLocal(storage)
     removeCoveredOld(storage, heldBefore ?? journalStore.empty())
@@ -182,7 +190,10 @@ function holdUnload(e) {
 
 /** "Remove it from this browser", in this tab or another: open editors with text keep it; else the page is drawn again. */
 function afterWipe({ here = false } = {}) {
-  if (afterWipeDrafts()) {
+  const drafts = afterWipeDrafts()
+  // An entry's Edit box is no draft writer: its text counts too.
+  const typing = [...document.querySelectorAll('main textarea')].some((t) => t.value.trim())
+  if (drafts || typing) {
     if (!here)
       toast(
         'The journal was removed from this browser in another tab. Your unsaved text is still here; Save keeps it.',
@@ -201,14 +212,23 @@ export function upgradeNow({ told = false } = {}) {
   return syncer
     .guardWrite(() => {
       const r = upgradeOld({ journal: journalStore, storage })
-      if (r.added) state.journal = journalStore.merge(state.journal, journalStore.load(storage))
+      // merge() keeps the memory's lastExportAt: the new items are in no Export, so the backup line counts them.
+      if (r.added && r.into === 'journal')
+        state.journal = { ...journalStore.merge(state.journal, journalStore.load(storage)), lastExportAt: null }
+      // Storage refused the save: the old keys stay, and memory holds the items, so the page and Export show them.
+      if (r.pending) {
+        state.journal = journalStore.merge(state.journal, { ...journalStore.empty(), ...r.pending })
+        toast('Could not move your old reflections into the journal: storage is full. Export your journal now.', {
+          warn: true,
+          ms: 8000,
+        })
+      }
       return r
     })
     .then((r) => {
-      if (r?.added && told) {
-        news({ changed: true })
-        if (syncOffered()) syncer.syncNow()
-      }
+      // Pages hear of new items even when this ran late (it waited for a removal in another tab).
+      if (r?.added || r?.pending) news({ changed: true })
+      if (r?.added && r.into === 'journal' && told && syncOffered()) syncer.syncNow()
       return r
     })
 }
@@ -262,5 +282,5 @@ export function startJournal() {
   addEventListener('online', () => syncer.syncNow())
   return first.then(() => {
     if (syncer.record() || storage.getItem(syncer.keys.PENDING_LOGOUT)) return syncer.check()
-  })
+  }).catch(() => {}) // check() signs out and tells the reader itself when adopting fails
 }

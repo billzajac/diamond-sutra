@@ -332,7 +332,7 @@ test('the upgrade: old reflections and draws move in once, with a bad draw kept 
   assert.match(d.querySelector('.entries .when').textContent, /Before this journal/)
   assert.match(d.querySelector('.count').textContent, /2 entries · 3 draws/)
   assert.match(d.querySelector('details[data-name=draws] summary').textContent, /Draw history \(3\)/)
-  assert.match(d.querySelector('.backup').textContent, /Not backed up yet\. 2 entries are only in this browser\. Turn on sync, or Export it now\./)
+  assert.match(d.querySelector('.backup').textContent, /Not backed up yet\. 2 entries are only in this browser\. Turn on sync, or Export now\./)
   assert.equal(w.localStorage.getItem('diamond:reflection:3'), null)
   assert.deepEqual(JSON.parse(w.localStorage.getItem('diamond:draws')), [bad])
   goTo(w, '#/')
@@ -405,7 +405,7 @@ test('Journal page: Export, Import with Merge or Cancel, a bad file, and the bac
   assert.ok(Date.parse(file.lastExportAt))
   assert.ok(Date.parse(journalOf(w).lastExportAt), 'the export time is kept')
   assert.equal(d.querySelector('.backup'), null)
-  assert.match(d.querySelector('main').textContent, /Last backup 0 day\(s\) ago\./)
+  assert.match(d.querySelector('main').textContent, /Last backup today\./)
   const pick = (text) => {
     const input = d.querySelector('input[type=file]')
     Object.defineProperty(input, 'files', { configurable: true, value: [new w.File([text], 'j.json')] })
@@ -414,7 +414,7 @@ test('Journal page: Export, Import with Merge or Cancel, a bad file, and the bac
   }
   const other = { version: 1, app: 'diamond', entries: [{ id: 'f1', unit: 2, text: 'from a file', createdAt: '2026-12-01T09:00:00.000Z', updatedAt: '2026-12-01T09:00:00.000Z' }], draws: [{ id: 'fd', unit: 5, at: '2026-12-01T09:00:00.000Z', extra: 'dropped' }], tombstones: [] }
   await pick(JSON.stringify(other))
-  assert.match(d.querySelector('.import-area .confirm').textContent, /File has 1 entry and 1 draw\. Merge combines both journals/)
+  assert.match(d.querySelector('.import-area .confirm').textContent, /This file has 1 entry and 1 draw\. Merge combines both journals/)
   button(d.querySelector('.import-area'), 'Cancel').click()
   assert.equal(journalOf(w).entries.length, 1, 'Cancel changes nothing')
   await pick(JSON.stringify(other))
@@ -895,4 +895,115 @@ test('a chapter shows what else was happening, and the timeline keeps its filter
   await until(() => w.location.hash !== '#/about' && d.querySelector('.switch'))
   const china = [...d.querySelectorAll('.switch button')].find((b) => b.textContent === 'China')
   assert.equal(china.getAttribute('aria-pressed'), 'true')
+})
+
+test('review fixes: a retried Save adds one entry, and a neighbour row keeps an open edit', async (t) => {
+  let full = false
+  const dom = openBook(SITE + '#/p/8', (w) => {
+    const set = w.Storage.prototype.setItem
+    w.Storage.prototype.setItem = function (k, v) {
+      if (full && k === KEY) throw new w.DOMException('full', 'QuotaExceededError')
+      return set.call(this, k, v)
+    }
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const box = () => d.querySelector('.reflection')
+  type(w, box().querySelector('textarea'), 'once only')
+  full = true
+  button(box(), 'Save').click()
+  await tick()
+  button(box(), 'Save').click()
+  await tick()
+  full = false
+  button(box(), 'Save').click()
+  await tick()
+  assert.deepEqual(journalOf(w).entries.map((e) => e.text), ['once only'], 'three taps, one entry')
+  // An empty Save says why nothing happened.
+  button(box(), 'Save').click()
+  assert.match(box().querySelector('.save-row small').textContent, /Write something first/)
+  type(w, box().querySelector('textarea'), 'another')
+  button(box(), 'Save').click()
+  await tick()
+  const row = (text) => [...box().querySelectorAll('.entry-item')].find((li) => li.textContent.includes(text))
+  button(row('once only'), 'Edit').click()
+  const editor = box().querySelector('.entries textarea')
+  editor.value = 'half typed'
+  button(row('another'), 'Delete').click()
+  button(row('another'), 'Keep').click()
+  assert.equal(box().querySelector('.entries textarea'), editor, 'Keep on another row leaves the editor open')
+  assert.equal(editor.value, 'half typed')
+  // A new reflection saved meanwhile waits for the editor to close.
+  type(w, box().querySelector(':scope > textarea'), 'third')
+  button(box().querySelector('.save-row'), 'Save').click()
+  await tick()
+  assert.equal(box().querySelector('.entries textarea'), editor, 'Save in the box leaves the editor open')
+  button(box().querySelector('.entries'), 'Cancel').click()
+  assert.equal(box().querySelectorAll('.entry-item').length, 3, 'closing the editor shows the new entry')
+  assert.equal(d.activeElement?.dataset.focus?.startsWith('edit:'), true, 'focus goes back to Edit')
+})
+
+test('review fixes: a stale row, a wipe with an open edit, the upgrade after an export, an empty import', async (t) => {
+  const exported = '2026-12-10T00:00:00.000Z'
+  const dom = openBook(SITE + '#/journal', (w) => {
+    w.localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        version: 1,
+        app: 'diamond',
+        lastExportAt: exported,
+        entries: [
+          { id: 'a', unit: 1, text: 'alpha', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' },
+          { id: 'b', unit: 2, text: 'beta', createdAt: '2026-12-02T00:00:00.000Z', updatedAt: '2026-12-02T00:00:00.000Z' },
+        ],
+        draws: [],
+        tombstones: [],
+      }),
+    )
+    w.localStorage.setItem('diamond:reflection:4', 'from the old version')
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  await tick()
+  assert.match(
+    d.querySelector('.backup').textContent,
+    /Not backed up yet\. 3 entries are only in this browser/,
+    'upgraded text is in no export',
+  )
+  const row = (text) => [...d.querySelectorAll('.entry-item')].find((li) => li.textContent.includes(text))
+  button(row('alpha'), 'Edit').click()
+  const editor = d.querySelector('.entries textarea')
+  editor.value = 'alpha, typing'
+  // Another tab removes beta; the page waits while the editor is open, so beta's row is stale.
+  const j = journalOf(w)
+  j.entries = j.entries.filter((e) => e.id !== 'b')
+  j.tombstones.push({ id: 'b', deletedAt: new Date(Date.now() + 1000).toISOString() })
+  w.localStorage.setItem(KEY, JSON.stringify(j))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: KEY }))
+  assert.ok(row('beta'), 'the page waits while an editor is open')
+  button(row('beta'), 'Edit').click()
+  assert.equal(row('beta'), undefined, 'a stale row goes instead of opening')
+  assert.match(d.getElementById('toast').textContent, /not in this journal any more/)
+  assert.equal(d.querySelector('.entries textarea'), editor, 'the open editor stays')
+  // "Remove it from this browser" in another tab: the open editor keeps its text.
+  w.localStorage.setItem('diamond.sync.wiped', String(Date.now()))
+  w.dispatchEvent(new w.StorageEvent('storage', { key: 'diamond.sync.wiped' }))
+  await tick()
+  assert.equal(d.querySelector('.entries textarea')?.value, 'alpha, typing')
+  button(d.querySelector('.entries'), 'Cancel').click()
+  // A file with nothing in it offers only Cancel.
+  const input = d.querySelector('input[type=file]')
+  Object.defineProperty(input, 'files', {
+    configurable: true,
+    value: [new w.File([JSON.stringify({ version: 1, app: 'diamond', entries: [] })], 'e.json')],
+  })
+  input.dispatchEvent(new w.Event('change'))
+  await tick(20)
+  const confirm = d.querySelector('.import-area .confirm')
+  assert.match(confirm.textContent, /This file holds no entries or draws/)
+  assert.equal(button(confirm, 'Merge'), undefined)
+  confirm.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }))
+  assert.equal(d.querySelector('.import-area .confirm'), null, 'Escape cancels')
 })

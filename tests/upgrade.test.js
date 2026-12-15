@@ -217,3 +217,39 @@ test('removal from this browser takes the old keys the journal held, and keeps t
   assert.equal(s.m.get('diamond:reflection:5'), 'not upgraded yet')
   assert.equal(s.m.get('diamond:last'), '10')
 })
+
+test('while a journal is kept aside, old text goes into the kept journal, not the signed-in one', () => {
+  const kept = J.empty()
+  J.addEntry(kept, { unit: 1, text: 'kept aside' })
+  const s = memory({ ...old(), [J.SNAPSHOT_KEY]: JSON.stringify(kept) })
+  s.m.set(J.KEY, JSON.stringify(J.empty()))
+  const r = upgradeOld({ journal: J, storage: s })
+  assert.equal(r.into, 'kept')
+  assert.equal(r.added, 5)
+  assert.deepEqual(stored(s).entries, [], 'the signed-in journal gets nothing')
+  const snap = JSON.parse(s.m.get(J.SNAPSHOT_KEY))
+  assert.deepEqual(snap.entries.map((e) => e.text).sort(), ['Let it arise', 'The cup and the hand', 'kept aside'])
+  assert.ok(!s.m.has('diamond:reflection:3'), 'the old key goes once the kept journal holds it')
+})
+
+test('a refused save leaves the items for memory, and the keys stay', () => {
+  const s = memory(old(), {
+    setItem: (k, v, m) => {
+      if (k === J.KEY) throw new Error('full')
+      m.set(k, String(v))
+    },
+  })
+  const r = upgradeOld({ journal: J, storage: s })
+  assert.equal(r.added, 0)
+  assert.equal(r.pending.entries.length + r.pending.draws.length, 5)
+  assert.ok(s.m.has('diamond:reflection:3') && s.m.has('diamond:draws'))
+})
+
+test('removal from this browser keeps the bad draws', () => {
+  const bad = { n: 9, at: 'yesterday' }
+  const s = memory(old({ 'diamond:draws': JSON.stringify([{ n: 3, at: T1 }, bad]) }))
+  upgradeOld({ journal: J, storage: s })
+  assert.deepEqual(JSON.parse(s.m.get('diamond:draws')), [bad])
+  removeCoveredOld(s, stored(s))
+  assert.deepEqual(JSON.parse(s.m.get('diamond:draws')), [bad], 'only bad draws: the key stays')
+})

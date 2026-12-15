@@ -50,3 +50,8 @@ test('other paths go to the static files, and an unknown API path is JSON 404', 
   assert.equal(res.status, 404)
   assert.equal(SYNC.cookie, '__Host-diamond_s')
 })
+
+test('with no ORIGIN set, every request gets 403', async () => {
+  const res = await pack.fetch(new Request(ORIGIN + '/api/session'), env({ ORIGIN: undefined }))
+  assert.equal(res.status, 403)
+})
