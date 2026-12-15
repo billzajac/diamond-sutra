@@ -663,8 +663,8 @@ function drawerView(id) {
       nodes: [
         ...(forms.length ? [el('p', 'forms', ...forms)] : []),
         ...(g.dates ? [el('p', 'dates', g.dates)] : []),
-        ...(g.place ? [locator(id)] : []),
         ...text(g.body),
+        ...(g.place ? [locator(id)] : []),
         ...(g.more ? [details('More', ...text(g.more))] : []),
         ...(places.length
           ? [
