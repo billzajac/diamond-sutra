@@ -681,6 +681,52 @@ button.term {
   color: var(--ink);
   font: 400 1.6rem/1 var(--sans);
 }
+/* The trail of drawers opened in this sheet: each earlier step is a full-height tap target. */
+.sheet .crumbs {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--rule);
+  font: 0.9rem/44px var(--sans);
+}
+.sheet .crumbs[hidden] {
+  display: none;
+}
+.sheet .crumbs::-webkit-scrollbar {
+  display: none;
+}
+.sheet .crumb {
+  flex: none;
+  max-width: 11em;
+  min-height: 44px;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+}
+.sheet button.crumb {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+.sheet .crumb.here {
+  max-width: 14em;
+  color: var(--ink);
+  font-weight: 600;
+}
+.sheet .crumbs .sep {
+  flex: none;
+  color: var(--muted);
+}
 .sheet-body {
   overflow-y: auto;
   overscroll-behavior: contain;

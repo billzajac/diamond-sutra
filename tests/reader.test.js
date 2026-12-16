@@ -715,7 +715,7 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
     hongren: {
       title: 'Hongren',
       kind: 'person',
-      body: 'A teacher at Huangmei.',
+      body: 'A teacher at Huangmei. He taught [[Huineng|huineng]].',
       sources: [{ title: 'S', url: 'https://example.org/' }],
     },
   }
@@ -750,9 +750,27 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   assert.equal(dialog().querySelector('h2').textContent, 'Hongren')
   const backButton = dialog().querySelector('button[aria-label="Back"]')
   assert.ok(!backButton.hidden)
+  const crumbs = dialog().querySelector('nav.crumbs')
+  assert.ok(!crumbs.hidden)
+  assert.equal(crumbs.textContent, 'Huineng›Hongren')
+  assert.equal(crumbs.querySelector('[aria-current="page"]').textContent, 'Hongren')
+  crumbs.querySelector('button.crumb').click()
+  assert.equal(dialog().querySelector('h2').textContent, 'Huineng')
+  assert.ok(crumbs.hidden, 'one level needs no crumbs')
+  dialog().querySelector('button.term[data-term="hongren"]').click()
+  await tick()
+  assert.equal(crumbs.textContent, 'Huineng›Hongren')
+  // A drawer already in the trail: the sheet goes back to it and does not stack it again.
+  dialog().querySelector('.sheet-body button.term[data-term="huineng"]').click()
+  await tick()
+  assert.equal(dialog().querySelector('h2').textContent, 'Huineng')
+  assert.ok(crumbs.hidden)
+  dialog().querySelector('button.term[data-term="hongren"]').click()
+  await tick()
   backButton.click()
   assert.equal(dialog().querySelector('h2').textContent, 'Huineng')
   assert.ok(backButton.hidden)
+  assert.ok(crumbs.hidden)
   await back()
   assert.ok(dialog().closest('[hidden]'), 'Back closes the whole sheet')
   assert.ok(!w.history.state?.sheet)

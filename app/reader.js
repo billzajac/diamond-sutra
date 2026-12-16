@@ -539,7 +539,7 @@ function termButton(id, name) {
 }
 // A drawer: what the glossary knows about one person, place, idea, being, story or character.
 function drawerView(id) {
-  return () => {
+  const view = () => {
     const g = books.glossary[id]
     const forms = []
     // A character's title already starts with it.
@@ -580,6 +580,8 @@ function drawerView(id) {
       ],
     }
   }
+  view.key = 'drawer:' + id // the sheet goes back to an open drawer and does not stack it again
+  return view
 }
 // A work of art: the image takes its space before it loads (width and height), so the page keeps its place.
 // The offline copy has no images: the caption and the link to the image stay.

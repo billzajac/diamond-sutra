@@ -3,7 +3,8 @@
 // The portable copy joins every module into one script, so each top-level name here is unique.
 
 let sheetViews = [] // functions that each give { kind, title, nodes }
-let sheetRoot, sheetPanel, sheetKind, sheetTitle, sheetBody, sheetBackButton, sheetOpener
+let sheetLabels = [] // the plain title of each view shown, for the crumbs
+let sheetRoot, sheetPanel, sheetKind, sheetTitle, sheetBody, sheetBackButton, sheetCrumbs, sheetOpener
 let sheetLeaveTo = '' // a page to open once the sheet's history entry is gone
 let sheetClosing = false // a close waits for its popstate; a second close in that time does nothing
 
@@ -35,6 +36,8 @@ function buildSheet() {
     sheetViews.pop()
     showSheetTop()
   })
+  sheetCrumbs = sheetEl('nav', 'crumbs')
+  sheetCrumbs.setAttribute('aria-label', 'Notes you opened')
   sheetBody = sheetEl('div', 'sheet-body')
   sheetBody.onclick = leaveFromSheet
   const grab = sheetEl('div', 'grab')
@@ -50,6 +53,7 @@ function buildSheet() {
       sheetEl('div', 'sheet-name', sheetKind, sheetTitle),
       sheetButton('×', 'Close', closeSheet),
     ),
+    sheetCrumbs,
     sheetBody,
   )
   sheetPanel.setAttribute('role', 'dialog')
@@ -75,7 +79,37 @@ function showSheetTop() {
   sheetBody.replaceChildren(...view.nodes)
   sheetBody.scrollTop = 0
   sheetBackButton.hidden = sheetViews.length < 2
+  sheetLabels.length = sheetViews.length
+  sheetLabels[sheetViews.length - 1] = sheetTitle.textContent.trim() || view.kind || 'Note'
+  showSheetCrumbs()
   sheetTitle.focus({ preventScroll: true })
+}
+
+// The trail of drawers opened in this sheet. Tap an earlier step to go back to it.
+function showSheetCrumbs() {
+  sheetCrumbs.hidden = sheetViews.length < 2
+  if (sheetCrumbs.hidden) return sheetCrumbs.replaceChildren()
+  const steps = sheetLabels.map((text, i) => {
+    if (i === sheetLabels.length - 1) {
+      const here = sheetEl('span', 'crumb here', text)
+      here.setAttribute('aria-current', 'page')
+      return here
+    }
+    const step = sheetEl('button', 'crumb', text)
+    step.type = 'button'
+    step.onclick = () => {
+      sheetViews.length = i + 1
+      showSheetTop()
+    }
+    return step
+  })
+  const sep = () => {
+    const s = sheetEl('span', 'sep', '›')
+    s.setAttribute('aria-hidden', 'true')
+    return s
+  }
+  sheetCrumbs.replaceChildren(...steps.flatMap((step, i) => (i ? [sep(), step] : [step])))
+  sheetCrumbs.scrollLeft = sheetCrumbs.scrollWidth // the newest steps show
 }
 
 // Everything but the sheet is inert while it is open, so a screen reader and Tab stay in it.
@@ -101,6 +135,9 @@ export function openSheet(view, opener = document.activeElement) {
 }
 
 export function pushSheet(view) {
+  // A drawer already in the trail: the sheet goes back to it, and the steps after it close.
+  const open = view.key ? sheetViews.findIndex((v) => v.key === view.key) : -1
+  if (open >= 0) sheetViews.length = open
   sheetViews.push(view)
   showSheetTop()
 }
@@ -169,8 +206,11 @@ function pullToClose() {
     'touchstart',
     (event) => {
       const onBody = sheetBody.contains(event.target)
+      // The crumbs scroll sideways: a drag there does not move the sheet.
       startY =
-        event.touches.length === 1 && (!onBody || sheetBody.scrollTop <= 0)
+        event.touches.length === 1 &&
+        !sheetCrumbs.contains(event.target) &&
+        (!onBody || sheetBody.scrollTop <= 0)
           ? event.touches[0].clientY
           : null
       moved = 0
