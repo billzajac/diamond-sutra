@@ -365,11 +365,131 @@ summary {
 details p {
   font-size: 1.22rem;
 }
-.chinese p {
+/* The Chinese in columns (css/column.css, a core copy): this book's colours and font. */
+.zh-column {
+  --column-bg: #f1ebdc;
+  --column-rule: var(--rule);
+  --column-quiet: var(--muted);
+  --column-accent: var(--gold);
+  --column-wash: color-mix(in srgb, var(--gold) 18%, transparent);
+  --column-font: "Songti TC", "Noto Serif TC", serif;
+  --column-size: 1.55rem;
+  --column-gutter: 1rem;
+  margin: 0.4rem 0 1rem;
+}
+.column-layout button {
+  font-family: var(--sans);
+}
+@media (prefers-color-scheme: dark) {
+  .zh-column {
+    --column-bg: #193639;
+  }
+}
+/* A character in the reader's own text opens its drawer. A thin rule under each one, quieter than a drawer link. */
+button.han {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline 1px color-mix(in srgb, var(--muted) 70%, transparent);
+  text-underline-offset: 0.3em;
+  text-decoration-skip-ink: none;
+}
+.column button.han {
+  text-decoration: none;
+}
+@media (hover: hover) {
+  button.han:hover {
+    color: var(--gold);
+  }
+}
+/* The phrase that opens the section's margin note. */
+a.mark,
+.page a.mark {
+  color: inherit;
+  text-decoration: underline dashed var(--green);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+a.mark::after {
+  content: "\2009✎" / "";
+  color: var(--green);
+  font-size: 0.8em;
+}
+@media (hover: hover) {
+  a.mark:hover {
+    color: var(--green);
+  }
+}
+/* The character drawer. */
+.sheet .big-han {
+  float: right;
+  margin: 0 0 0.4rem 1rem;
   font:
-    1.25rem/2 "Songti TC",
+    4.2rem/1.1 "Songti TC",
+    "Noto Serif TC",
     serif;
-  letter-spacing: 0.045em;
+}
+.sheet .here {
+  font-size: 1.1rem;
+}
+.say-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+.say-label {
+  flex-basis: 100%;
+  font: 0.9rem/1.4 var(--sans);
+  color: var(--muted);
+}
+.say-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 44px;
+  padding: 0.3rem 1rem;
+  border: 1px solid var(--green);
+  border-radius: 22px;
+  background: none;
+  color: var(--green);
+  font: 500 1rem/1.2 var(--sans);
+  cursor: pointer;
+}
+.say-btn .say-icon {
+  font-size: 0.75em;
+}
+.say-btn.playing {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+.char-facts {
+  clear: both;
+  margin: 1rem 0;
+  font-size: 1.1rem;
+}
+.char-facts dt {
+  font: 600 0.85rem/1.4 var(--sans);
+  color: var(--muted);
+  margin-top: 0.8rem;
+}
+.char-facts dd {
+  margin: 0.15rem 0 0;
+}
+.char-facts .zh,
+.char-facts .zh-quote,
+.sheet .here .zh {
+  font-family: "Songti TC", "Noto Serif TC", serif;
+}
+.char-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  font: 0.95rem/1.6 var(--sans);
 }
 .reflection {
   background: #eeeadd;

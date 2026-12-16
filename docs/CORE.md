@@ -1,19 +1,23 @@
 # The core
 
 The journal, sync and Worker core is copied byte for byte from `~/code/book-of-changes` at commit
-`12d92b71ab633513c23b11b463220348cc364e1b`. `tests/core-copy.test.js` compares each file with that commit
+`50701d3057aee72a357c2a16299e4ea17d4be009`. `tests/core-copy.test.js` compares each file with that commit
 (it skips when `../book-of-changes` is absent). Copy command, from this repository's root:
 
 ```sh
-git -C ../book-of-changes archive 12d92b71ab633513c23b11b463220348cc364e1b \
-  app/js/core/{journal,sync,sync-ui,drafts,ui,trail,track}.js \
+git -C ../book-of-changes archive 50701d3057aee72a357c2a16299e4ea17d4be009 \
+  app/js/core/{journal,sync,sync-ui,drafts,ui,trail,track,column,audio}.js app/css/column.css \
   worker/{index,sync,analytics,body}.js worker/sync-schema.sql \
-  tests/core/{sync,sync-fuzz,sync-worker,sync-ui,journal-sync,drafts,ui}.test.js \
+  tests/core/{sync,sync-fuzz,sync-worker,sync-ui,journal-sync,drafts,ui,column}.test.js \
   tests/core/helpers/{journal,fake-browser,fake-d1,limits,stream}.js | tar -x -C .
 ```
 
 Do not edit a core file here. Make the change in book-of-changes, copy it again, and update the commit above and
 `CORE_COMMIT` in `tests/core-copy.test.js`. The folder path stays `app/js/core/`: the copied tests import it by that path.
+
+The Chinese column (`column.js`, `css/column.css`) and the Mandarin sound (`audio.js`, with the recordings that
+`../book-of-changes/scripts/core/vendor-audio.py` copies into `app/audio/`) are core too. Diamond's character
+drawer around them is its own: `app/chars.js`.
 
 Diamond's own files around the core: `app/identity.js` (the journal store), `app/upgrade.js` (old keys into the
 journal), `app/store.js` (storage, state, syncer), `app/journal-view.js` (the section box and the Journal page),

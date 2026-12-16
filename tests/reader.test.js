@@ -86,7 +86,8 @@ test('read, navigate, write, save and return, with and without storage', async (
       assert.ok(d.querySelectorAll('article p').length >= 1)
       assert.equal(d.querySelectorAll('nav.steps').length, 1)
       if (kind === 'p') {
-        assert.ok(d.querySelector('.chinese').textContent)
+        assert.ok(d.querySelector('details .chinese-slot'), 'the Chinese waits in its details')
+        assert.equal(d.querySelectorAll('article a.mark[data-note]').length, 1, 'one margin phrase')
         assert.ok(d.querySelector('article > details + nav.steps + .reflection'), 'the box is in the article')
         const [previous, next] = d.querySelectorAll('nav.steps a')
         assert.equal(previous.hash, i === 1 ? '#/contents' : '#/p/' + (i - 1))
@@ -1172,4 +1173,51 @@ test('review round 2: an edit opens the current text; a retry after leaving adds
   await tick(20)
   assert.match(d.querySelector('.import-area .confirm').textContent, /1 deletion/)
   assert.ok(button(d.querySelector('.import-area'), 'Merge'))
+})
+
+test('the Chinese reads in columns; a character, a margin phrase and an English word each open a drawer', async (t) => {
+  const dom = openBook(SITE + '#/p/13')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const sheetTitle = () => d.querySelector('.sheet h2')?.textContent || ''
+  const zhDetails = d.querySelector('.chinese-slot').closest('details')
+  assert.equal(d.querySelector('.chinese-slot').childNodes.length, 0, 'no column before the details opens')
+  zhDetails.open = true
+  await until(() => d.querySelector('.column'))
+  const column = d.querySelector('.column')
+  const book = JSON.parse(readFileSync('app/data/sections.json'))
+  const zh = book[12].zh
+  assert.equal(column.querySelectorAll('button.han').length, [...zh].filter((c) => /\p{Script=Han}/u.test(c)).length)
+  assert.equal(column.getAttribute('lang'), 'zh-Hant')
+  assert.ok(column.textContent.includes('︒'), 'stops in their vertical form')
+  assert.ok(column.classList.contains('lines'), 'each clause starts a column')
+  for (const cell of column.querySelectorAll('.zh-cell'))
+    assert.ok(cell.querySelector('button.han'), 'a cell holds a character, so no column starts with a mark')
+  // 般 in 般若 reads bō here, and the drawer offers that reading first.
+  const at = [...zh].indexOf('般')
+  const ban = column.querySelector(`button.han[data-at="${at}"]`)
+  assert.equal(ban.textContent, '般')
+  ban.click()
+  await until(() => sheetTitle().startsWith('般'))
+  assert.ok(sheetTitle().startsWith('般  bō'), sheetTitle())
+  assert.match(d.querySelector('.sheet .here').textContent, /Here it reads bō, in 般若/)
+  assert.ok(d.querySelector('.sheet .say-btn'), 'a play button')
+  assert.ok(d.querySelector('.sheet .appears button.term[data-term="banruo"]'), 'its word drawer')
+  d.querySelector('.sheet button[aria-label="Close"]').click()
+  await until(() => !d.querySelector('.sheet-root:not([hidden])'))
+  // The margin phrase opens the note in the sheet.
+  const mark = d.querySelector('a.mark[data-note="13"]')
+  assert.equal(mark.hash, '#/p/13/note', 'without the sheet, the link opens the note')
+  assert.equal(mark.textContent, book[12].noteAt)
+  mark.click()
+  await until(() => sheetTitle().startsWith('Section 13'))
+  assert.match(d.querySelector('.sheet-body').textContent, /金剛/)
+  d.querySelector('.sheet button[aria-label="Close"]').click()
+  await until(() => !d.querySelector('.sheet-root:not([hidden])'))
+  // The drawers' English words are underlined once the glossary is here; the stored words do not change.
+  await until(() => d.querySelector('article button.term[data-term="tathagata"]'))
+  assert.equal(d.querySelectorAll('article > p button.term[data-term="tathagata"]').length, 1, 'once in the English')
+  const plain = [...d.querySelectorAll('article > p[data-n]')].map((p) => p.textContent).join('\n\n')
+  assert.equal(plain.replace(/\u2009/g, ''), book[12].en.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1'))
 })

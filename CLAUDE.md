@@ -16,6 +16,8 @@ npm run serve        # local D1 schema, then wrangler dev on http://localhost:51
                      # needs .dev.vars (git-ignored): RP_ID=localhost, ORIGIN=http://localhost:5183
 npm run portable     # write "The Diamond Sutra.html", one self-contained offline copy (git-ignored)
 npm run library      # rebuild app/data/search/ for the Library (needs ../library with npm ci and npm run build)
+npm run lexicon      # rebuild app/data/lexicon.json and readings.json, then copy new syllables into app/audio/
+                     # (needs ../book-of-changes with its Unihan file, and ../tao-of-power)
 npm run deploy       # npm test, then wrangler deploy (needs a Cloudflare login)
 npx wrangler d1 execute diamond-sync --remote --file worker/sync-schema.sql   # only when the core schema changes
 ```
@@ -36,6 +38,17 @@ any change to the reader. Run `npm run library` after any change to
   - `journal-view.js`: the box under each question (draft, Save, Edit, Delete) and the Journal page.
   - `js/core/`: byte copies of the book-of-changes core (journal, sync, Sync UI, drafts). See `docs/CORE.md`;
     do not edit them here. `tests/core-copy.test.js` checks them.
+  - `chars.js`: the character drawer (reading, play buttons, meanings, the drawers that hold the character) and
+    `hereReadings()`, the reading the sutra uses at each place (`data/readings.json`, from `sources/readings.json`).
+    `data/lexicon.json` holds every character of the sutra (`scripts/build-lexicon.mjs`: Unihan, plus the senses,
+    parts and Shuowen lines of the tao-of-power and book-of-changes lexicons). `app/audio/` holds the syllable
+    recordings (CC BY-SA, `LICENSE.txt`), loaded on a tap. The offline copy uses the device voice.
+  - The Chinese: core `js/core/column.js` and `css/column.css` (columns read top to bottom, right to left; "Lines"
+    starts each clause in a new column, a mark stays with the character before it). The column is built when
+    "Read the Chinese" opens, or before a visit's place is restored with it open. Every character is a button.
+  - `terms.js`: the drawers' `match` words, underlined when the page renders (first mention per block: one
+    section's English, one note, one chapter). A character or word drawer matches only in sections whose Chinese
+    holds it. The words and the plain-text hash do not change.
   - `draw.js`: the salākā draw (1 to 32, chosen with `crypto` before the basket moves) and its basket.
   - `markup.js`: drawer links `[[shown text|id]]` in `en`, `note`, `question` and chapter bodies; `plainText()`
     gives the words a reader sees (previews and the Library export use it).
@@ -80,8 +93,12 @@ any change to the reader. Run `npm run library` after any change to
   the chapter number in `diamond:history:last`.
 - **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place.
+- **Margin.** Each section's `noteAt` is a phrase found once in its English, outside its drawer links. It opens
+  "In the margin" in the sheet (`marginView`); the details at the end stay. `tests/chinese.test.js` checks it.
 - **Drawers.** Markup changes no word: `tests/glossary.test.js` holds a hash of the plain text. Link a term in a
-  section's English only where it first appears in the book or is central there (at most 6). Never mark up `zh`.
+  section's English only where it first appears in the book or is central there (at most 6). Never mark up `zh`. A drawer's `match` lists the English words that open it; add only words that
+  translate the drawer's subject wherever its scope allows (for example "mind" is not `xin`: in "object of mind"
+  it translates 法).
   Every drawer states only what its sources support, and hedges legends ("the Platform Sutra tells").
 - **Art.** Public domain or CC0 only, from Commons file pages, The Met, Cleveland, the Art Institute of Chicago,
   or the British Library where it says public domain. For a 3D object the photo's own license counts. At most

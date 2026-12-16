@@ -7,7 +7,8 @@
     "serve": "npx wrangler d1 execute diamond-sync --local --file worker/sync-schema.sql && npx wrangler dev --port 5183 --local-upstream localhost:5183",
     "deploy": "npm test && npx wrangler deploy",
     "library": "node scripts/build-library.mjs",
-    "portable": "node scripts/portable.mjs"
+    "portable": "node scripts/portable.mjs",
+    "lexicon": "node scripts/build-lexicon.mjs && python3 -I ../book-of-changes/scripts/core/vendor-audio.py app"
   },
   "devDependencies": {
     "jsdom": "31.0.1",

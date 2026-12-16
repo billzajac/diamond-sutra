@@ -81,12 +81,12 @@ export function link(entry, readFile) {
 }
 
 export const portable = () => {
-  const css = read('book.css').replace(
+  const css = (read('css/column.css') + read('book.css')).replace(
     /url\((fonts\/[^)]+)\)/g,
     (_, name) => 'url(' + uri(name, 'font/woff2') + ')',
   )
   const book = {}
-  for (const name of ['sections', 'history', 'practice', 'glossary', 'timeline', 'map', 'routes', 'art']) {
+  for (const name of ['sections', 'history', 'practice', 'glossary', 'timeline', 'map', 'routes', 'art', 'lexicon', 'readings']) {
     if (existsSync('app/data/' + name + '.json'))
       book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
   }
@@ -95,6 +95,7 @@ export const portable = () => {
   const script = link('reader.js', read)
   return read('index.html')
     .replaceAll('/icon.svg', uri('icon.svg', 'image/svg+xml'))
+    .replace('<link rel="stylesheet" href="/css/column.css">\n', '')
     .replace('<link rel="stylesheet" href="/book.css">', () => '<style>' + css + '</style>')
     .replace('<script src="/reader.js" type="module"></script>', '')
     .replace(

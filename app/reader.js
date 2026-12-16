@@ -19,6 +19,9 @@ import { journalPage, reflectionBox } from './journal-view.js'
 import { journalStore } from './identity.js'
 import { SYNC_EVENT } from './js/core/sync.js'
 import { fill } from './js/core/ui.js'
+import { zhColumn } from './js/core/column.js'
+import { charDrawer, hereReadings } from './chars.js'
+import { termMatcher } from './terms.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -41,10 +44,28 @@ const han = (p) =>
   p
     .split(/(\p{Script=Han}+)/u)
     .map((t, i) => (i % 2 ? Object.assign(el('span', '', t), { lang: 'zh-Hant' }) : t))
+// Han characters in the reader's own text (not inside another button) are buttons: each opens its character drawer.
+const hanTap = (p) =>
+  p.split(/(\p{Script=Han})/u).map((t, i) => {
+    if (!(i % 2)) return t
+    const b = Object.assign(el('button', 'han', t), { type: 'button', lang: 'zh-Hant' })
+    b.dataset.char = t
+    b.setAttribute('aria-haspopup', 'dialog')
+    return b
+  })
 // A drawer link is a button that names its glossary entry; an id the glossary lacks shows as plain words.
-const inline = (s) =>
-  parseMarkup(s).flatMap((part) => {
-    if (typeof part === 'string') return han(part)
+// `at` is { n, noteAt } for a section's English: the phrase noteAt opens that section's margin note.
+const inline = (s, at = null) => {
+  const anchor = at?.noteAt ? s.indexOf(at.noteAt) : -1
+  if (anchor >= 0) {
+    // A link, not a button: a long phrase wraps like the words around it. Without the sheet it opens the note's page.
+    const mark = Object.assign(el('a', 'mark', ...han(at.noteAt)), { href: '#/p/' + at.n + '/note' })
+    mark.setAttribute('aria-haspopup', 'dialog')
+    mark.dataset.note = at.n
+    return [...inline(s.slice(0, anchor)), mark, ...inline(s.slice(anchor + at.noteAt.length))]
+  }
+  return parseMarkup(s).flatMap((part) => {
+    if (typeof part === 'string') return hanTap(part)
     // Before the glossary loads, every link is a button; settleTerms() turns unknown ones back into words.
     if (books.glossary && !Object.hasOwn(books.glossary, part.id)) return han(part.text)
     const term = el('button', 'term', ...han(part.text))
@@ -53,8 +74,19 @@ const inline = (s) =>
     term.dataset.term = part.id
     return [term]
   })
-const text = (body) =>
-  body.split('\n\n').map((p) => el('p', p.includes('\n') ? 'verse' : '', ...inline(p)))
+}
+// Paragraphs. `scope` is { n } for a section's own text (with noteAt for its English): the drawers' English words
+// are matched there by the section's Chinese. Each call is one block: a drawer is underlined once in it.
+let blocks = 0
+const text = (body, scope = null) => {
+  const block = String(++blocks)
+  return body.split('\n\n').map((p) => {
+    const node = el('p', p.includes('\n') ? 'verse' : '', ...inline(p, scope?.noteAt ? scope : null))
+    node.dataset.block = block
+    if (scope?.n) node.dataset.n = scope.n
+    return node
+  })
+}
 const named = (node, name) => {
   node.setAttribute('aria-label', name)
   return node
@@ -178,7 +210,7 @@ function contents(type) {
   ]
 }
 // "Words in this section": glossary characters and words whose Chinese occurs in this section's Chinese.
-// Longer words come first (次第 before 第). The Chinese itself carries no buttons: it stays the witness.
+// Longer words come first (次第 before 第). The Chinese keeps its words exactly: each character is a button.
 // The glossary loads on first use (a page with drawer links or Chinese), never with the cover.
 // The data files after the first three load on first use, never with the cover: one fetch each, and a failed
 // fetch is tried again at the next call.
@@ -206,12 +238,53 @@ function loadData(name) {
 let termWanted = null // the drawer link tapped last, until its glossary arrives
 const loadGlossary = () => loadData('glossary')
 const knownTerm = (id) => Boolean(books.glossary && Object.hasOwn(books.glossary, id))
-// Once the glossary is here: links to unknown ids become plain words, and each section gets its chips.
+// Once the glossary is here: links to unknown ids become plain words, each section gets its chips, the drawers'
+// English words are underlined, and the characters the drawers explain take the accent colour.
 function settleTerms() {
   for (const term of main.querySelectorAll('button.term'))
     if (!knownTerm(term.dataset.term)) term.replaceWith(...term.childNodes)
   for (const slot of main.querySelectorAll('.chips-slot'))
     slot.replaceWith(...chips(books.p[slot.dataset.n - 1]))
+  underline(main)
+  markGlossed(main)
+}
+// The drawers' English words in the paragraphs under `root` (an element or a list of nodes) become drawer links:
+// the first mention of each drawer in a block (one text(): a section's English, its note, a chapter). The words
+// do not change: only their buttons are added. `skip` is the drawer being shown, which does not link to itself.
+let findTerms = null
+function underline(root, skip = null) {
+  if (!books.glossary) return
+  findTerms ||= termMatcher(books.glossary)
+  const paras = (Array.isArray(root) ? root : [root]).flatMap((r) =>
+    r.matches?.('p[data-block]') ? [r] : [...(r.querySelectorAll?.('p[data-block]') || [])],
+  )
+  const seen = new Map() // block → the drawers named in it
+  for (const p of paras) {
+    const block = p.dataset.block
+    if (!seen.has(block)) {
+      const named = new Set()
+      const phrases = [] // the words of the links already there: a word inside one of them is not linked again
+      for (const q of paras)
+        if (q.dataset.block === block)
+          for (const t of q.querySelectorAll('button.term')) {
+            named.add(t.dataset.term)
+            phrases.push(t.textContent)
+          }
+      seen.set(block, { named, phrases })
+    }
+    if (p.dataset.terms) continue // already done
+    p.dataset.terms = 'done'
+    const zh = p.dataset.n ? books.p[p.dataset.n - 1].zh : null
+    const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)
+    const nodes = []
+    while (walk.nextNode()) if (!walk.currentNode.parentElement.closest('button, a')) nodes.push(walk.currentNode)
+    for (const node of nodes) {
+      const { named, phrases } = seen.get(block)
+      const parts = findTerms(node.data, { zh, seen: named, skip, inside: phrases })
+      if (parts.length > 1 || typeof parts[0] !== 'string')
+        node.replaceWith(...parts.map((x) => (typeof x === 'string' ? x : termButton(x.id, x.text))))
+    }
+  }
 }
 // Where a section's chips go once the glossary has loaded.
 function chipsSlot(n) {
@@ -240,55 +313,134 @@ function chips(s) {
     ),
   ]
 }
-function reading(s, continuous = false) {
-  const zh = el('div', 'chinese', ...text(s.zh))
-  zh.lang = 'zh-Hant'
+// What "In the margin" holds: the note, a Sanskrit parallel for some sections, and the section's practices.
+// The details at the end and the sheet opened from the phrase in the text show the same nodes.
+const PARALLELS = {
+  3: 'The Sanskrit here uses saṃjñā for the notion of a living being. The same word can mean perception. I wonder when noticing you turns into deciding who you are.',
+  10: 'The Sanskrit gives us cittam, heart or mind, and apratiṣṭhitam, without a resting place. I hear both halves in the Chinese. The heart can arise. It doesn’t have to move in.',
+}
+function margin(s) {
   const practices = books.practice.filter((b) => b.n === s.n)
-  const parallels = {
-    3: 'The Sanskrit here uses saṃjñā for the notion of a living being. The same word can mean perception. I wonder when noticing you turns into deciding who you are.',
-    10: 'The Sanskrit gives us cittam, heart or mind, and apratiṣṭhitam, without a resting place. I hear both halves in the Chinese. The heart can arise. It doesn’t have to move in.',
-  }
-  const parallel = parallels[s.n]
-    ? [
-        ...text(parallels[s.n]),
-        link(
-          'https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/4_rellit/buddh/vchedppu.htm',
-          'Compare the Sanskrit at GRETIL ↗',
-          'source',
-        ),
-      ]
-    : []
   return [
-    ...text(s.en),
+    ...text(s.note, { n: s.n }),
+    ...(PARALLELS[s.n]
+      ? [
+          ...text(PARALLELS[s.n]),
+          link(
+            'https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/4_rellit/buddh/vchedppu.htm',
+            'Compare the Sanskrit at GRETIL ↗',
+            'source',
+          ),
+        ]
+      : []),
+    ...(practices.length
+      ? [
+          label('Touching the earth'),
+          ...practices.map((b) =>
+            route(hrefOf('practice', books.practice.indexOf(b) + 1), b.title + '  →'),
+          ),
+        ]
+      : []),
+  ]
+}
+function marginView(n) {
+  const view = () => {
+    const s = books.p[n - 1]
+    const nodes = margin(s)
+    underline(nodes)
+    return { kind: 'In the margin', title: 'Section ' + n + ' · ' + s.title, nodes }
+  }
+  view.key = 'margin:' + n
+  return view
+}
+// A character's drawer. A character in a section's column knows its place there, so the drawer gives the reading
+// the sutra uses at that place (sources/readings.json) and plays it first.
+const hereCache = new Map() // section → its places' readings
+function charView(button) {
+  const c = button.dataset.char
+  const n = Number(button.dataset.n)
+  const view = () => {
+    let here
+    if (n) {
+      if (!hereCache.has(n)) hereCache.set(n, hereReadings(books.p[n - 1].zh, books.readings))
+      here = hereCache.get(n).get(Number(button.dataset.at))
+    }
+    // The drawers that hold this character: character and word drawers first, then the shortest.
+    const drawers = Object.entries(books.glossary || {})
+      .filter(([, g]) => g.zh?.includes(c))
+      .sort(
+        ([, a], [, b]) =>
+          ['character', 'word'].includes(b.kind) - ['character', 'word'].includes(a.kind) ||
+          a.zh.length - b.zh.length,
+      )
+      .slice(0, 6)
+      .map(([id, g]) => termButton(id, el('span', '', ...han(g.title))))
+    return charDrawer(c, books.lexicon[c], here, drawers)
+  }
+  view.key = 'char:' + c + ':' + (button.dataset.n || '') + ':' + (button.dataset.at || '')
+  return view
+}
+// The Chinese of a section as columns (js/core/column.js), built when "Read the Chinese" first opens: #/all
+// holds every section, and most readers never open most of them. Each character is a button for its drawer.
+function chineseSlot(n) {
+  const slot = el('div', 'chinese-slot')
+  slot.dataset.n = n
+  return slot
+}
+function fillChinese(details) {
+  const slot = details.querySelector('.chinese-slot:empty')
+  if (!slot) return
+  const s = books.p[slot.dataset.n - 1]
+  const { view } = zhColumn(s.zh, {
+    char: (cell) => {
+      const b = Object.assign(el('button', 'han', cell.c), { type: 'button' })
+      b.dataset.char = cell.c
+      b.dataset.at = cell.at
+      b.dataset.n = s.n
+      b.setAttribute('aria-haspopup', 'dialog')
+      return b
+    },
+    layoutKey: 'diamond:column',
+    label: 'Section ' + s.n + ' in Chinese, read from top to bottom, right to left',
+  })
+  slot.append(view)
+  if (books.glossary) markGlossed(slot)
+}
+// Characters that a character or word drawer explains show in the accent colour.
+function markGlossed(root) {
+  const slots = root.matches?.('.chinese-slot') ? [root] : root.querySelectorAll?.('.chinese-slot') || []
+  for (const slot of slots) {
+    const zh = [...books.p[slot.dataset.n - 1].zh]
+    const covered = new Set()
+    for (const g of Object.values(books.glossary))
+      if (['character', 'word'].includes(g.kind) && g.zh) {
+        const word = [...g.zh]
+        for (let i = 0; i + word.length <= zh.length; i++)
+          if (word.every((c, k) => zh[i + k] === c)) word.forEach((_, k) => covered.add(i + k))
+      }
+    for (const b of slot.querySelectorAll('button.han'))
+      b.classList.toggle('glossed', covered.has(Number(b.dataset.at)))
+  }
+}
+function reading(s, continuous = false) {
+  const question = el('p', 'question', ...inline(s.question))
+  question.dataset.block = String(++blocks)
+  question.dataset.n = s.n
+  return [
+    ...text(s.en, { n: s.n, noteAt: s.noteAt }),
     details(
       'Read the Chinese',
-      zh,
+      chineseSlot(s.n),
       // With the glossary here already, the chips go in now, before the place is restored.
       ...(books.glossary ? chips(s) : [chipsSlot(s.n)]),
       route('about', 'About the source  →'),
     ),
-    details(
-      'In the margin',
-      ...text(s.note),
-      ...parallel,
-      ...(practices.length
-        ? [
-            label('Touching the earth'),
-            ...practices.map((b) =>
-              route(hrefOf('practice', books.practice.indexOf(b) + 1), b.title + '  →'),
-            ),
-          ]
-        : []),
-    ),
+    details('In the margin', ...margin(s)),
     ...(continuous
       ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
       : [
-          reflectionBox(
-            s,
-            label('A question to sit with'),
-            el('p', 'question', ...inline(s.question)),
-          ),
-          ...(practices.some((b) => b.id === 'one-minute')
+          reflectionBox(s, label('A question to sit with'), question),
+          ...(books.practice.some((b) => b.n === s.n && b.id === 'one-minute')
             ? []
             : [route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
         ]),
@@ -562,10 +714,7 @@ function drawerView(id) {
     const [kind, at] = location.hash.slice(2).split('/')
     const here = kind === 'timeline' || kind === 'map' ? kind : [kind, at].filter(Boolean).join('/')
     const places = appearsIn(id).filter((place) => place.key !== here)
-    return {
-      kind: KINDS[g.kind] || 'Note',
-      title: el('span', '', ...han(g.title)),
-      nodes: [
+    const nodes = [
         ...(forms.length ? [el('p', 'forms', ...forms)] : []),
         ...(g.dates ? [el('p', 'dates', g.dates)] : []),
         ...text(g.body),
@@ -587,8 +736,9 @@ function drawerView(id) {
             ]
           : []),
         details('Sources', ...g.sources.map((v) => link(v.url, v.title + ' ↗', 'source'))),
-      ],
-    }
+    ]
+    underline(nodes, id)
+    return { kind: KINDS[g.kind] || 'Note', title: el('span', '', ...han(g.title)), nodes }
   }
   view.key = 'drawer:' + id // the sheet goes back to an open drawer and does not stack it again
   return view
@@ -1096,6 +1246,11 @@ function about() {
       ),
       route('history/12', 'Thích Nhất Hạnh and this practice  →', 'source'),
       ...text(
+        'A phrase marked ✎ in the English opens that section’s margin note. Tap any Chinese character for its reading, its sound and its meanings. The readings and meanings come from the Unicode Unihan database. Where the sutra uses a Buddhist reading, such as bōrě for 般若, the reading follows Wiktionary. The Mandarin recordings are by Chen Wang (audio-cmn), under CC BY-SA. Where no recording fits, your device’s voice reads the character.',
+      ),
+      link('https://github.com/hugolpz/audio-cmn', 'The recordings (CC BY-SA) ↗', 'source'),
+      link('https://www.unicode.org/charts/unihan.html', 'Unihan ↗', 'source'),
+      ...text(
         'Your journal lives in this browser. If you turn on sync on the Journal page, a copy is also kept on our server, so that your other devices can get it. That copy is not end-to-end encrypted. “Delete synced copy” removes it from the server, and database backups expire within 30 days. Without sync, nothing you write leaves this browser.',
       ),
       route('journal', 'My journal  →', 'source'),
@@ -1242,7 +1397,8 @@ function render() {
   main.replaceChildren(...nodes)
   restored = null
   if (books.glossary) settleTerms()
-  else if (main.querySelector('button.term, .chips-slot')) {
+  // Any page but the cover: its paragraphs may hold the drawers' English words.
+  else if (main.querySelector('button.term, .chips-slot') || (type && main.querySelector('p[data-block]'))) {
     const shown = main.firstChild
     loadGlossary().then(
       () => {
@@ -1292,7 +1448,10 @@ function render() {
   main.focus({ preventScroll: true })
   if (previous) {
     // A place saved by the version before names were used holds a list.
-    for (const [name, d] of detailsNamed()) d.open = !!previous.open[name]
+    for (const [name, d] of detailsNamed()) {
+      d.open = !!previous.open[name]
+      if (d.open) fillChinese(d) // now, so the place below it is right; the toggle event comes too late
+    }
     window.scrollTo(0, previous.y)
     restored = { at: scrollY, y: previous.y }
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
@@ -1351,6 +1510,46 @@ try {
   // the journal follows other tabs, and sync starts where it is offered.
   startJournal()
   window.addEventListener('hashchange', render)
+  // "Read the Chinese" builds its column the first time it opens.
+  main.addEventListener('toggle', (event) => event.target.open && fillChinese(event.target), true)
+  // A tap on a margin phrase opens that section's note; a tap on a character opens its drawer.
+  document.addEventListener('click', (event) => {
+    const mark = event.target.closest?.('a.mark[data-note]')
+    const char = !mark && event.target.closest?.('button.han[data-char]')
+    if (!mark && !char) return
+    if (!sheetOpen()) {
+      remember()
+      store()
+    }
+    if (mark) {
+      event.preventDefault()
+      return openSheet(marginView(Number(mark.dataset.note)), mark)
+    }
+    termWanted = char // the last tap wins, as for drawer links
+    Promise.all([
+      loadData('lexicon'),
+      loadData('readings'),
+      loadGlossary().catch(() => null),
+    ]).then(
+      () => {
+        if (termWanted !== char || !char.isConnected) return
+        termWanted = null
+        openSheet(charView(char), char)
+      },
+      () => {
+        if (termWanted !== char || !char.isConnected) return
+        termWanted = null
+        openSheet(
+          () => ({
+            kind: 'Character',
+            title: 'This character did not load',
+            nodes: [el('p', '', 'Check the connection, close this, and tap the character again.')],
+          }),
+          char,
+        )
+      },
+    )
+  })
   // A tap on a drawer link, in the page or in an open drawer, opens that drawer.
   document.addEventListener('click', (event) => {
     const term = event.target.closest?.('button.term')
