@@ -687,8 +687,11 @@ button.term {
   overflow-x: auto;
   scrollbar-width: none;
   touch-action: pan-x;
-  border-bottom: 1px solid var(--rule);
   font: 0.9rem/44px var(--sans);
+}
+/* The line under the crumbs belongs to the body, so the crumbs' fade leaves it whole. */
+.sheet .crumbs:not([hidden]) + .sheet-body {
+  border-top: 1px solid var(--rule);
 }
 .sheet .crumbs.more-left {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
