@@ -708,6 +708,8 @@ button.term {
   white-space: nowrap;
 }
 .sheet .crumbs ol {
+  width: max-content; /* the end padding stays when the trail scrolls */
+  min-width: 100%;
   padding: 0 12px;
 }
 .sheet .crumb {

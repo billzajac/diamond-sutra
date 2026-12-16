@@ -39,7 +39,7 @@ function buildSheet() {
     showSheetTop()
   })
   sheetCrumbs = sheetEl('nav', 'crumbs')
-  sheetCrumbs.setAttribute('aria-label', 'Notes you opened')
+  sheetCrumbs.setAttribute('aria-label', 'What you opened here')
   sheetBody = sheetEl('div', 'sheet-body')
   sheetBody.onclick = leaveFromSheet
   const grab = sheetEl('div', 'grab')
