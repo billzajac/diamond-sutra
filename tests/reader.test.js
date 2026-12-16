@@ -760,6 +760,7 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   assert.ok(!crumbs.hidden)
   assert.equal(crumbs.textContent, 'Huineng›Hongren')
   assert.equal(crumbs.querySelectorAll('ol > li').length, 2)
+  assert.equal(crumbs.querySelector('ol').getAttribute('role'), 'list')
   assert.equal(crumbs.querySelector('[aria-current="location"]').textContent, 'Hongren')
   // Three steps: the middle crumb keeps the first step and closes the last.
   dialog().querySelector('.sheet-body button.term[data-term="huangmei"]').click()

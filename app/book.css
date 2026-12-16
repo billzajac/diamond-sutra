@@ -690,9 +690,6 @@ button.term {
   border-bottom: 1px solid var(--rule);
   font: 0.9rem/44px var(--sans);
 }
-.sheet .crumbs[hidden] {
-  display: none;
-}
 .sheet .crumbs::-webkit-scrollbar {
   display: none;
 }
@@ -730,6 +727,7 @@ button.term {
   outline-offset: -3px;
 }
 .sheet button.crumb {
+  min-width: 44px;
   text-decoration: underline dotted;
   text-underline-offset: 0.25em;
 }

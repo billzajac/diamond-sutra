@@ -113,7 +113,9 @@ function showSheetCrumbs() {
     sep.setAttribute('aria-hidden', 'true')
     return sheetEl('li', '', sep, step)
   })
-  sheetCrumbs.replaceChildren(sheetEl('ol', '', ...steps))
+  const list = sheetEl('ol', '', ...steps)
+  list.setAttribute('role', 'list') // WebKit drops the list role when list-style is none
+  sheetCrumbs.replaceChildren(list)
   sheetCrumbs.scrollLeft = sheetCrumbs.scrollWidth // the newest steps show
 }
 
@@ -158,6 +160,8 @@ export function closeSheet() {
 
 function hideSheet() {
   sheetViews = []
+  sheetLabels = []
+  sheetCrumbs.replaceChildren()
   sheetClosing = false
   sheetRoot.hidden = true
   setPageInert(false)
