@@ -93,27 +93,27 @@ function showSheetTop() {
 function showSheetCrumbs() {
   sheetCrumbs.hidden = sheetViews.length < 2
   if (sheetCrumbs.hidden) return sheetCrumbs.replaceChildren()
+  // A list, so a screen reader says how many steps there are; the "›" before each step is not read.
   const steps = sheetLabels.map((label, i) => {
     const text = label.map((part) => (typeof part === 'string' ? part : part.cloneNode(true)))
+    let step
     if (i === sheetLabels.length - 1) {
-      const here = sheetEl('span', 'crumb here', ...text)
-      here.setAttribute('aria-current', 'page')
-      return here
+      step = sheetEl('span', 'crumb here', ...text)
+      step.setAttribute('aria-current', 'location')
+    } else {
+      step = sheetEl('button', 'crumb', ...text)
+      step.type = 'button'
+      step.onclick = () => {
+        sheetViews.length = i + 1
+        showSheetTop()
+      }
     }
-    const step = sheetEl('button', 'crumb', ...text)
-    step.type = 'button'
-    step.onclick = () => {
-      sheetViews.length = i + 1
-      showSheetTop()
-    }
-    return step
+    if (!i) return sheetEl('li', '', step)
+    const sep = sheetEl('span', 'sep', '›')
+    sep.setAttribute('aria-hidden', 'true')
+    return sheetEl('li', '', sep, step)
   })
-  const sep = () => {
-    const s = sheetEl('span', 'sep', '›')
-    s.setAttribute('aria-hidden', 'true')
-    return s
-  }
-  sheetCrumbs.replaceChildren(...steps.flatMap((step, i) => (i ? [sep(), step] : [step])))
+  sheetCrumbs.replaceChildren(sheetEl('ol', '', ...steps))
   sheetCrumbs.scrollLeft = sheetCrumbs.scrollWidth // the newest steps show
 }
 

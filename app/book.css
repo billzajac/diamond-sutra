@@ -683,16 +683,10 @@ button.term {
 }
 /* The trail of drawers opened in this sheet: each earlier step is a full-height tap target. */
 .sheet .crumbs {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 2px;
-  padding: 0 12px;
   overflow-x: auto;
   scrollbar-width: none;
   touch-action: pan-x;
-  white-space: nowrap;
   border-bottom: 1px solid var(--rule);
   font: 0.9rem/44px var(--sans);
 }
@@ -702,6 +696,20 @@ button.term {
 .sheet .crumbs::-webkit-scrollbar {
   display: none;
 }
+.sheet .crumbs ol,
+.sheet .crumbs li {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+.sheet .crumbs ol {
+  padding: 0 12px;
+}
 .sheet .crumb {
   flex: none;
   max-width: 11em;
@@ -710,13 +718,23 @@ button.term {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  border-radius: 6px;
   background: none;
   color: var(--muted);
   font: inherit;
 }
+/* The bar clips what is outside it: the focus ring is drawn inside the crumb. */
+.sheet .crumb:focus-visible {
+  outline-offset: -3px;
+}
 .sheet button.crumb {
   text-decoration: underline dotted;
   text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  .sheet button.crumb:hover {
+    color: var(--ink);
+  }
 }
 .sheet .crumb.here {
   max-width: 14em;
@@ -724,7 +742,6 @@ button.term {
   font-weight: 600;
 }
 .sheet .crumbs .sep {
-  flex: none;
   color: var(--muted);
 }
 .sheet-body {

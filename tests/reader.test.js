@@ -712,10 +712,16 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
       body: 'He sold firewood. He met [[Hongren|hongren]].',
       sources: [{ title: 'S', url: 'https://example.org/' }],
     },
+    huangmei: {
+      title: 'Huangmei',
+      kind: 'place',
+      body: 'A mountain.',
+      sources: [{ title: 'S', url: 'https://example.org/' }],
+    },
     hongren: {
       title: 'Hongren',
       kind: 'person',
-      body: 'A teacher at Huangmei. He taught [[Huineng|huineng]].',
+      body: 'A teacher at [[Huangmei|huangmei]]. He taught [[Huineng|huineng]].',
       sources: [{ title: 'S', url: 'https://example.org/' }],
     },
   }
@@ -753,7 +759,16 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   const crumbs = dialog().querySelector('nav.crumbs')
   assert.ok(!crumbs.hidden)
   assert.equal(crumbs.textContent, 'Huineng›Hongren')
-  assert.equal(crumbs.querySelector('[aria-current="page"]').textContent, 'Hongren')
+  assert.equal(crumbs.querySelectorAll('ol > li').length, 2)
+  assert.equal(crumbs.querySelector('[aria-current="location"]').textContent, 'Hongren')
+  // Three steps: the middle crumb keeps the first step and closes the last.
+  dialog().querySelector('.sheet-body button.term[data-term="huangmei"]').click()
+  await tick()
+  assert.equal(crumbs.textContent, 'Huineng›Hongren›Huangmei')
+  crumbs.querySelectorAll('button.crumb')[1].click()
+  assert.equal(dialog().querySelector('h2').textContent, 'Hongren')
+  assert.equal(crumbs.textContent, 'Huineng›Hongren')
+  assert.equal(d.activeElement, dialog().querySelector('h2'), 'focus goes to the title')
   crumbs.querySelector('button.crumb').click()
   assert.equal(dialog().querySelector('h2').textContent, 'Huineng')
   assert.ok(crumbs.hidden, 'one level needs no crumbs')
