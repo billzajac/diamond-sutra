@@ -1,5 +1,5 @@
 // The journal on the page: the box under each section's question (a draft, Save, and that section's entries) and
-// the Journal page (entries, Export, Import, the Sync box, the draw history). Text goes in through textContent only.
+// the Journal page (the Sync box, Export, Import, the entries, the draw history). Text goes in through textContent only.
 import { h, fill, toast, keepAboveKeyboard } from './js/core/ui.js'
 import { draftWriter } from './js/core/drafts.js'
 import { keptJournal } from './js/core/sync-ui.js'
@@ -521,6 +521,7 @@ export function journalPage({ sections, route }) {
       backupLine(j),
       keptLine(redraw),
       offered && !on ? h('div', { class: 'row' }, exportButton) : null,
+      h('h2', { class: 'entries-head', text: 'Entries' }),
       h('p', {
         class: 'count',
         tabindex: '-1',

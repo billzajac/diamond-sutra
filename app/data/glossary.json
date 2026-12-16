@@ -5,7 +5,7 @@
     "match": ["Alan Watts"],
     "dates": "1915–1973",
     "body": "Alan Watts was an English writer and speaker who brought Zen, Taoism and Buddhism to a wide Western audience. He moved to the United States in 1938. For some years he was an Episcopal priest. Later he called himself a “philosophical entertainer,” and he was not a Zen monk.\n\nHis book The Way of Zen (1957), one of the first best-selling books on Buddhism, quotes the Diamond Sutra by its Sanskrit name, the Vajracchedikā.",
-    "more": "In The Way of Zen, Watts reads the sutra as the root of Zen’s sudden awakening. If awakening is here and now, then to reach it is not to reach anything.\n\nHe quotes Section 22 twice: the Buddha gained not the least thing from unsurpassed complete awakening, and that is why it has the name. He hears in it the Chan phrase wu-shih, “nothing special.”\n\nHe quotes Section 3 too. A bodhisattva frees countless beings, and no being is freed. For Watts this follows from letting go of grasping and from seeing the ego as a convention. To seek nirvana, he writes, is “the folly of looking for what one has never lost.”\n\nHe tells how [[Huineng|huineng]] awoke when, almost as a boy, he overheard someone reading this sutra, with no teacher at all.\n\nAnd he retells a Chan story that fits Section 23. A monk asked Ts’ui-wei the meaning of Buddhism. Ts’ui-wei led him into a bamboo grove: “Here is a tall bamboo; there is a short one!”\n\nThe margin notes of Sections 3, 10, 22 and 23 bring him in.",
+    "more": "In The Way of Zen, Watts connects the sutra with Zen’s teaching of sudden awakening. If awakening is here and now, then to reach it is not to reach anything.\n\nHe quotes Section 22 twice: the Buddha gained not the least thing from [[unsurpassed complete awakening|anuttara]], and that is why it has the name. He hears in it the Chan phrase wu-shih, “nothing special.”\n\nHe quotes Section 3 too. A bodhisattva frees countless beings, and no being is freed. For Watts this follows from letting go of grasping and from seeing the ego as a convention. To seek nirvana, he writes, is “the folly of looking for what one has never lost.”\n\nHe tells how [[Huineng|huineng]] first opened when, almost as a boy, he overheard someone reading this sutra, with no teacher at all.\n\nAnd he retells a Chan story that fits Section 23. A monk asked Ts’ui-wei the meaning of Buddhism. Ts’ui-wei led him out to the bamboo grove: “Here is a tall bamboo; there is a short one!”\n\nThe margin notes of Sections 3, 10, 22 and 23 bring him in.",
     "sources": [
       {
         "title": "Alan Watts · The Way of Zen (1957), at the Internet Archive",
@@ -47,12 +47,12 @@
     "art": ["gift-of-anathapindada"]
   },
   "anuttara": {
-    "title": "Unsurpassed complete awakening",
+    "title": "阿耨多羅三藐三菩提 · unsurpassed complete awakening",
     "kind": "word",
     "match": ["unsurpassed complete awakening"],
     "zh": "阿耨多羅三藐三菩提",
     "sa": "anuttarā samyaksaṃbodhi",
-    "body": "This is the awakening of a buddha. Kumārajīva does not translate the words. He copies their sound in Chinese: 阿耨多羅三藐三菩提, ānòuduōluó sānmiǎo sānpútí.\n\nAnuttarā means “with nothing above.” Samyak means complete, or right. Saṃbodhi is awakening.\n\nThe sutra names it again and again, and takes it apart each time. In Section 22 the Buddha gained nothing from it, and that is why it has the name. In Section 23 it is even, with nothing higher or lower.",
+    "body": "This is the awakening of a buddha. Kumārajīva does not translate the words. He copies their sound in Chinese: 阿耨多羅三藐三菩提, ānòuduōluó sānmiǎo sānpútí.\n\nAnuttarā means “with nothing above.” Samyak means complete, or right. Saṃbodhi is awakening.\n\nThe sutra names it again and again, and more than once it takes the name apart. In Section 22 the Buddha gained nothing from it, and that is why it has the name. In Section 23 it is even, with nothing higher or lower.",
     "sources": [
       {
         "title": "The Diamond Sutra in Chinese · Taishō 235",
@@ -61,6 +61,10 @@
       {
         "title": "Wikipedia · Bodhi",
         "url": "https://en.wikipedia.org/wiki/Bodhi"
+      },
+      {
+        "title": "Wiktionary · 阿耨多羅三藐三菩提",
+        "url": "https://en.wiktionary.org/wiki/阿耨多羅三藐三菩提"
       }
     ]
   },
@@ -761,8 +765,8 @@
   "gandhari": {
     "title": "Gāndhārī",
     "kind": "language",
-    "match": ["Gāndhārī", "Kharoṣṭhī"],
-    "body": "Gāndhārī is an old Indian language of [[Gandhāra|gandhara]], in what is now northern Pakistan and eastern Afghanistan. It was written in the Kharoṣṭhī script, which runs from right to left.\n\nThe oldest Buddhist manuscripts we know, birch-bark scrolls from about the first century, are in Gāndhārī. Some of the first Buddhist texts that reached China may have come in it.",
+    "match": ["Gāndhārī"],
+    "body": "Gāndhārī is an old Indian language of [[Gandhāra|gandhara]], in what is now northwest Pakistan and northeast Afghanistan. It was written in the Kharoṣṭhī script, which runs from right to left.\n\nSome of the oldest Buddhist manuscripts we know are birch-bark scrolls in Gāndhārī, from around the first century BCE to the third century CE. Some of the first Buddhist texts that reached China may have come in it.",
     "sources": [
       {
         "title": "Wikipedia · Gāndhārī language",
@@ -1071,7 +1075,7 @@
     "kind": "text",
     "match": ["Jātaka", "Jātakas"],
     "pi": "jātaka",
-    "body": "The Jātakas are stories of the Buddha’s earlier lives. In them he is an animal, a king, a hermit or a merchant, and in each life he practices a virtue such as giving or patience.\n\nThe [[Pāli|pali]] collection holds 547 of them. Artists carved them on [[stupas|stupa]] across Asia. The Diamond Sutra points to one in Section 14: the sage of patience, cut apart by a king, who felt no anger.",
+    "body": "The Jātakas are stories of the Buddha’s earlier lives. In them he is an animal, a king, a hermit or a merchant, and many of the stories show him practicing a virtue such as giving or patience.\n\nThe [[Pāli|pali]] collection holds 547 of them. Artists carved them on [[stupas|stupa]] across Asia. The Diamond Sutra points to one in Section 14: the sage of patience, cut apart by a king, who felt no anger.",
     "sources": [
       {
         "title": "Wikipedia · Jataka tales",
@@ -1700,7 +1704,7 @@
     "title": "Pāli",
     "kind": "language",
     "match": ["Pāli", "Pali"],
-    "body": "Pāli is an old Indian language, a relative of [[Sanskrit|sanskrit]]. [[Theravāda|theravada]] Buddhists in Sri Lanka and Southeast Asia keep their scriptures, the [[Pāli canon|pali-canon]], in it, and monks still chant in it today.\n\nMany Buddhist words have a Pāli form beside the Sanskrit one: dhamma for dharma, sutta for sūtra, paññā for prajñā. The drawers give the Pāli form where it helps to compare. The Diamond Sutra itself has no Pāli version.",
+    "body": "Pāli is an old Indian language, a relative of [[Sanskrit|sanskrit]]. [[Theravāda|theravada]] Buddhists in Sri Lanka and Southeast Asia keep their scriptures, the [[Pāli canon|pali-canon]], in it, and monks still chant in it today.\n\nMany Buddhist words have a Pāli form beside the Sanskrit one: dhamma for dharma, sutta for sūtra, paññā for prajñā. The drawers give the Pāli form where it helps to compare. The Diamond Sutra is not part of the Pāli canon.",
     "more": "The name first meant a line of text. Commentators set the pāli, the line of the scripture itself, apart from the commentary that came after it. Only later did people use the word for the language.\n\nThe Pāli texts are close to the oldest Buddhist teaching we can reach. That is why the drawers often say “a Pāli discourse tells…”: many stories the Diamond Sutra takes for granted, such as the gift of [[Jetavana|jetavana]] or the sage of patience, are told in full there.",
     "sources": [
       {
@@ -1952,8 +1956,8 @@
     "title": "Sanskrit",
     "kind": "language",
     "match": ["Sanskrit"],
-    "body": "Sanskrit is the classical language of ancient India, the language of the Vedas and of much Indian poetry, law and philosophy. Most [[Mahāyāna|mahayana]] sutras, the Diamond Sutra among them, come to us in a Buddhist form of it.\n\nA Sanskrit copy of this sutra survives among the [[Gilgit|gilgit]] manuscripts. The drawers give the Sanskrit word for a term, such as dharma, prajñā or tathāgata, because the Chinese often grew from it.",
-    "more": "The Sanskrit title is Vajracchedikā Prajñāpāramitā, “the perfection of wisdom that cuts like a diamond.”\n\n[[Kumārajīva|kumarajiva]] put the Indian text into Chinese. Where no Chinese word fit, he copied the sound: 般若 for prajñā, and the long name of [[unsurpassed complete awakening|anuttara]]. The margin sometimes sets the Sanskrit beside a section, and a link there opens the full text at GRETIL.",
+    "body": "Sanskrit is the classical language of ancient India, the language of the Vedas and of much Indian poetry, law and philosophy. The Diamond Sutra is one of the [[Mahāyāna|mahayana]] sutras that survive in a Buddhist form of it. Many others survive only in Chinese or Tibetan translation.\n\nA Sanskrit copy of this sutra survives among the [[Gilgit|gilgit]] manuscripts. The drawers give the Sanskrit word for a term, such as dharma, prajñā or tathāgata, because the Chinese often grew from it.",
+    "more": "The Sanskrit title is Vajracchedikā Prajñāpāramitā, “the perfection of wisdom that cuts like a diamond.”\n\n[[Kumārajīva|kumarajiva]] put the Indian text into Chinese. For some words he kept the sound, as translators before him had done: 般若 for prajñā, and the long name of [[unsurpassed complete awakening|anuttara]]. The margin sometimes sets the Sanskrit beside a section, and a link there opens the Sanskrit at GRETIL.",
     "sources": [
       {
         "title": "Wikipedia · Sanskrit",
@@ -1961,7 +1965,7 @@
       },
       {
         "title": "GRETIL · Vajracchedikā Prajñāpāramitā",
-        "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA.htm"
+        "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
       }
     ]
   },
@@ -2077,6 +2081,14 @@
       {
         "title": "Wikipedia · Silk Road",
         "url": "https://en.wikipedia.org/wiki/Silk_Road"
+      },
+      {
+        "title": "Encyclopedia of Buddhism · Kumārajīva",
+        "url": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/kumarajiva"
+      },
+      {
+        "title": "International Dunhuang Project blog · The Diamond Sutra, Or.8210/P.2",
+        "url": "https://idpuk.blogspot.com/2010/01/diamond-sutra.html"
       }
     ]
   },
@@ -2087,7 +2099,7 @@
     "zh": "塔",
     "sa": "stūpa",
     "pi": "thūpa",
-    "body": "A stupa is a mound or tower that holds relics: remains of the Buddha or of a teacher, or a sacred text. People walk around it, bow and bring flowers and incense. In China and Japan stupas grew into pagodas.\n\nSection 15 turns this around. Wherever this sutra is, that very place is a stupa, and people can walk around it and scatter flowers there.",
+    "body": "A stupa is a mound or tower that often holds relics: remains of the Buddha or of a teacher, or a sacred text. People walk around it, bow and bring flowers and incense. In China and Japan stupas grew into pagodas.\n\nSection 15 turns this around. Wherever this sutra is, that very place is a stupa, and people can walk around it and scatter flowers there.",
     "sources": [
       {
         "title": "Wikipedia · Stupa",
@@ -2197,7 +2209,7 @@
     "kind": "idea",
     "match": ["Theravāda", "Theravada"],
     "pi": "theravāda",
-    "body": "Theravāda, “the teaching of the elders,” is the Buddhism of Sri Lanka, Myanmar, Thailand, Laos and Cambodia. It keeps the [[Pāli canon|pali-canon]] as its scripture.\n\nIt does not use [[Mahāyāna|mahayana]] sutras such as this one. It shares a great deal with them: the Buddha and his first disciples, the monastic rules, meditation, and many of the same stories.",
+    "body": "Theravāda, “the teaching of the elders,” is the Buddhism of Sri Lanka, Myanmar, Thailand, Laos and Cambodia. It keeps the [[Pāli canon|pali-canon]] as its scripture.\n\nIts canon does not include [[Mahāyāna|mahayana]] sutras such as this one. It shares a great deal with them: the Buddha and his first disciples, the monastic rules, meditation, and many of the same stories.",
     "sources": [
       {
         "title": "Wikipedia · Theravada",

@@ -971,6 +971,23 @@ test('the map page has a button for every place, groups close ones, and keeps it
   )
 })
 
+test('a drawer names its languages, and each opens a Language drawer', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/2')
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await new Promise((resolve) => setTimeout(resolve))
+  d.querySelector('main button.term[data-term="anuttara"]').click()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  const sa = d.querySelector('.sheet .forms button.term[data-term="sanskrit"]')
+  assert.ok(sa, 'Sanskrit opens its drawer')
+  sa.click()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.equal(d.querySelector('.sheet-kind').textContent, 'Language')
+  assert.ok(!d.querySelector('.sheet .forms button.term[data-term="sanskrit"]'), 'not inside its own drawer')
+  const chip = [...d.querySelectorAll('.chips button.term')].find((b) => b.dataset.term === 'anuttara')
+  assert.match(chip?.textContent ?? '', /unsurpassed complete awakening/, 'the chip says what it means')
+})
+
 test('a place drawer shows a small map', async (t) => {
   const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
   t.after(() => dom.window.close())
