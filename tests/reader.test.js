@@ -912,6 +912,13 @@ test('the history: Begin is the path; the timeline and the map are side trips th
   const first = [...d.querySelectorAll('section.century')].find((c) => Number(c.dataset.century) >= -2)
   assert.equal(first.dataset.century, '-2')
   assert.equal(d.activeElement.closest('section.century'), first, 'focus is on that time')
+  // A drawer opened here does not offer the timeline again: the page under it is the timeline.
+  const term = d.querySelector('section.century button.term')
+  term.click()
+  await new Promise((resolve) => setTimeout(resolve))
+  const sheet = d.querySelector('[role="dialog"]')
+  assert.ok(!sheet.closest('[hidden]'))
+  assert.ok(!sheet.querySelector('.appears a[href="#/timeline"]'))
   assert.equal(d.activeElement.tagName, 'H2')
 })
 

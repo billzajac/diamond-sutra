@@ -552,7 +552,9 @@ function drawerView(id) {
     if (g.pi)
       forms.push(el('span', '', 'Pāli ', Object.assign(el('i', '', g.pi), { lang: 'pi-Latn' })))
     // The page under the sheet is where the reader already is: it is left out.
-    const here = location.hash.slice(2).split('/').slice(0, 2).join('/')
+    // The timeline at a century is still the timeline.
+    const [kind, at] = location.hash.slice(2).split('/')
+    const here = kind === 'timeline' || kind === 'map' ? kind : [kind, at].filter(Boolean).join('/')
     const places = appearsIn(id).filter((place) => place.key !== here)
     return {
       kind: KINDS[g.kind] || 'Note',
@@ -698,14 +700,15 @@ function elsewhere(era, chapter) {
           ]
         : []
     }),
-    // The chip at the chapter's end opens the whole timeline; this opens it at the chapter's own time.
+    // The side trip at the chapter's end opens the whole timeline; this opens it at the chapter's own time.
     route('timeline/' + centuryOf(era[0]), 'This time in the timeline  →', 'source'),
   )
 }
 // The chapters are the history's path; the timeline and the map are side trips from it. A side trip opens
 // from the contents and from every chapter, and its way back opens the chapter read last at the same place:
 // the chapter's own visit comes back, with its scroll and its open <details>.
-let lastChapterVisit = null // { n, token }: the history chapter on screen last, in this tab
+let lastChapterVisit = null // { n, token }
+let nextVisit = null // a visit for the next render to open, when pushState was refused: the history chapter on screen last, in this tab
 const chapterVisitKey = 'diamond:history:visit'
 function noteChapterVisit(n, token) {
   lastChapterVisit = { n, token }
@@ -735,6 +738,8 @@ function wayBack(cls, words) {
       try {
         history.pushState({ visit: at.token }, '', a.getAttribute('href'))
       } catch {
+        // No new history entry: the hash changes, and the next render still opens the chapter's visit.
+        nextVisit = at.token
         location.hash = a.getAttribute('href')
         return
       }
@@ -1259,6 +1264,11 @@ function render() {
   }
   store()
   let token = history.state?.visit
+  if (!token && nextVisit) {
+    token = nextVisit
+    keep({ visit: token })
+  }
+  nextVisit = null
   if (!token) {
     token = location.hash + '-' + Date.now().toString(36) + '-' + (visits.size + 1)
     keep({ visit: token })
@@ -1306,11 +1316,13 @@ function render() {
       title.tabIndex = -1
       title.focus({ preventScroll: true })
       at.scrollIntoView({ block: 'start' }) // the section, so the line above its century shows
-      // A font that arrives later changes the height above: go to the century again then.
+      // A font that arrives later changes the height above: go to the century again then, if the reader has not
+      // moved since.
       if (document.fonts && document.fonts.status !== 'loaded') {
         const page = main.firstChild
+        const y = scrollY
         document.fonts.ready.then(() => {
-          if (main.firstChild === page && visit?.y === 0) at.scrollIntoView({ block: 'start' })
+          if (main.firstChild === page && scrollY === y) at.scrollIntoView({ block: 'start' })
         })
       }
     } else window.scrollTo(0, 0)
