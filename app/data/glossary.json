@@ -1,4 +1,26 @@
 {
+  "alan-watts": {
+    "title": "Alan Watts",
+    "kind": "person",
+    "match": ["Alan Watts"],
+    "dates": "1915–1973",
+    "body": "Alan Watts was an English writer and speaker who brought Zen, Taoism and Buddhism to a wide Western audience. He moved to the United States in 1938. For some years he was an Episcopal priest. Later he called himself a “philosophical entertainer,” and he was not a Zen monk.\n\nHis book The Way of Zen (1957), one of the first best-selling books on Buddhism, quotes the Diamond Sutra by its Sanskrit name, the Vajracchedikā.",
+    "more": "In The Way of Zen, Watts reads the sutra as the root of Zen’s sudden awakening. If awakening is here and now, then to reach it is not to reach anything.\n\nHe quotes Section 22 twice: the Buddha gained not the least thing from unsurpassed complete awakening, and that is why it has the name. He hears in it the Chan phrase wu-shih, “nothing special.”\n\nHe quotes Section 3 too. A bodhisattva frees countless beings, and no being is freed. For Watts this follows from letting go of grasping and from seeing the ego as a convention. To seek nirvana, he writes, is “the folly of looking for what one has never lost.”\n\nHe tells how [[Huineng|huineng]] awoke when, almost as a boy, he overheard someone reading this sutra, with no teacher at all.\n\nAnd he retells a Chan story that fits Section 23. A monk asked Ts’ui-wei the meaning of Buddhism. Ts’ui-wei led him into a bamboo grove: “Here is a tall bamboo; there is a short one!”\n\nThe margin notes of Sections 3, 10, 22 and 23 bring him in.",
+    "sources": [
+      {
+        "title": "Alan Watts · The Way of Zen (1957), at the Internet Archive",
+        "url": "https://archive.org/details/wayofzen0000watt"
+      },
+      {
+        "title": "Wikipedia · Alan Watts",
+        "url": "https://en.wikipedia.org/wiki/Alan_Watts"
+      },
+      {
+        "title": "Wikipedia · The Way of Zen",
+        "url": "https://en.wikipedia.org/wiki/The_Way_of_Zen"
+      }
+    ]
+  },
   "anathapindada": {
     "title": "Anāthapiṇḍada",
     "kind": "person",
@@ -23,6 +45,24 @@
       }
     ],
     "art": ["gift-of-anathapindada"]
+  },
+  "anuttara": {
+    "title": "Unsurpassed complete awakening",
+    "kind": "word",
+    "match": ["unsurpassed complete awakening"],
+    "zh": "阿耨多羅三藐三菩提",
+    "sa": "anuttarā samyaksaṃbodhi",
+    "body": "This is the awakening of a buddha. Kumārajīva does not translate the words. He copies their sound in Chinese: 阿耨多羅三藐三菩提, ānòuduōluó sānmiǎo sānpútí.\n\nAnuttarā means “with nothing above.” Samyak means complete, or right. Saṃbodhi is awakening.\n\nThe sutra names it again and again, and takes it apart each time. In Section 22 the Buddha gained nothing from it, and that is why it has the name. In Section 23 it is even, with nothing higher or lower.",
+    "sources": [
+      {
+        "title": "The Diamond Sutra in Chinese · Taishō 235",
+        "url": "https://tripitaka.zensoul.org/T/T0235/1"
+      },
+      {
+        "title": "Wikipedia · Bodhi",
+        "url": "https://en.wikipedia.org/wiki/Bodhi"
+      }
+    ]
   },
   "asura": {
     "title": "Asuras",
@@ -382,6 +422,19 @@
       }
     ]
   },
+  "dharani": {
+    "title": "Dhāraṇī",
+    "kind": "idea",
+    "match": ["dhāraṇī", "dhāraṇīs"],
+    "sa": "dhāraṇī",
+    "body": "A dhāraṇī is a chant: a string of syllables, often Sanskrit sounds kept as they are, recited to protect, to bless or to hold a teaching in memory. The word comes from a root that means “to hold.”\n\nMany were printed in East Asia. Small printed dhāraṇīs from Korea and Japan in the eighth century are among the oldest printed texts in the world.",
+    "sources": [
+      {
+        "title": "Wikipedia · Dharani",
+        "url": "https://en.wikipedia.org/wiki/Dharani"
+      }
+    ]
+  },
   "diamond-sutra-868": {
     "title": "The 868 Diamond Sutra scroll",
     "kind": "text",
@@ -681,7 +734,7 @@
       "lon": 71.57
     },
     "body": "Gandhāra was an ancient region in what is now northwest Pakistan and northeast Afghanistan. Its heart was the Peshawar valley, and its influence reached to Taxila, the Swat valley and [[Bamiyan|bamiyan]]. It was a center of Greek-influenced Buddhist art. It was also the main starting point for Buddhism’s journey to Central Asia and China. Some of the oldest Buddhist manuscripts known come from here.",
-    "more": "Gandhāran sculptors carved many scenes from the Buddha’s past lives. [[The meeting with Dīpaṃkara|dipankara-story]] was a favorite.\n\nOne damaged manuscript from Gandhāra holds part of the Perfection of Wisdom in 8,000 Lines. Radiocarbon dates it to about 75 CE. It is written in Kharoṣṭhī script, in the Gāndhārī language.\n\nUnder the [[Kushan|kushan-empire]] kings, a road led from Gandhāra to China. [[Faxian|faxian]] passed through Gandhāra on his way into India. [[Kumārajīva|kumarajiva]]’s father may have come from Gandhāra or from [[Kashmir|kashmir]].",
+    "more": "Gandhāran sculptors carved many scenes from the Buddha’s past lives. [[The meeting with Dīpaṃkara|dipankara-story]] was a favorite.\n\nOne damaged manuscript from Gandhāra holds part of the Perfection of Wisdom in 8,000 Lines. Radiocarbon dates it to about 75 CE. It is written in Kharoṣṭhī script, in the [[Gāndhārī|gandhari]] language.\n\nUnder the [[Kushan|kushan-empire]] kings, a road led from Gandhāra to China. [[Faxian|faxian]] passed through Gandhāra on his way into India. [[Kumārajīva|kumarajiva]]’s father may have come from Gandhāra or from [[Kashmir|kashmir]].",
     "sources": [
       {
         "title": "Wikipedia · Gandhara",
@@ -702,6 +755,22 @@
       {
         "title": "Project Gutenberg · Faxian, A Record of Buddhistic Kingdoms, chapter 10",
         "url": "https://www.gutenberg.org/cache/epub/2124/pg2124-images.html"
+      }
+    ]
+  },
+  "gandhari": {
+    "title": "Gāndhārī",
+    "kind": "language",
+    "match": ["Gāndhārī", "Kharoṣṭhī"],
+    "body": "Gāndhārī is an old Indian language of [[Gandhāra|gandhara]], in what is now northern Pakistan and eastern Afghanistan. It was written in the Kharoṣṭhī script, which runs from right to left.\n\nThe oldest Buddhist manuscripts we know, birch-bark scrolls from about the first century, are in Gāndhārī. Some of the first Buddhist texts that reached China may have come in it.",
+    "sources": [
+      {
+        "title": "Wikipedia · Gāndhārī language",
+        "url": "https://en.wikipedia.org/wiki/Gandhari_language"
+      },
+      {
+        "title": "Wikipedia · Gandhāran Buddhist texts",
+        "url": "https://en.wikipedia.org/wiki/Gandh%C4%81ran_Buddhist_texts"
       }
     ]
   },
@@ -780,7 +849,7 @@
       "lat": 35.92,
       "lon": 74.31
     },
-    "body": "Gilgit is a town in the mountains of northern Pakistan. In 1931 people found a hoard of Buddhist manuscripts there. They are written on birch bark in Buddhist Sanskrit, in the Śāradā script. Many date from the fifth and sixth centuries. A Sanskrit copy of the Diamond Sutra is among them.",
+    "body": "Gilgit is a town in the mountains of northern Pakistan. In 1931 people found a hoard of Buddhist manuscripts there. They are written on birch bark in Buddhist [[Sanskrit|sanskrit]], in the Śāradā script. Many date from the fifth and sixth centuries. A Sanskrit copy of the Diamond Sutra is among them.",
     "more": "The Gilgit manuscripts hold many kinds of texts: sutras, folk tales, medicine and more. The Lotus Sutra is the most famous. UNESCO lists them in its Memory of the World register.\n\nThe collection is now divided. Many manuscripts are in the National Archives of India. Others went to a museum in Srinagar, in [[Kashmir|kashmir]]; one report says floods in 2014 destroyed them. Two that [[Aurel Stein|aurel-stein]] collected are in the British Library.\n\nThis Sanskrit copy is probably younger than [[Kumārajīva|kumarajiva]]’s Chinese of 401 or 402. Each witness shows a different moment in the life of the text.",
     "sources": [
       {
@@ -994,6 +1063,19 @@
       {
         "title": "Plum Village · The Diamond That Cuts Through Illusion",
         "url": "https://plumvillage.org/library/sutras/the-diamond-that-cuts-through-illusion"
+      }
+    ]
+  },
+  "jataka": {
+    "title": "The Jātakas",
+    "kind": "text",
+    "match": ["Jātaka", "Jātakas"],
+    "pi": "jātaka",
+    "body": "The Jātakas are stories of the Buddha’s earlier lives. In them he is an animal, a king, a hermit or a merchant, and in each life he practices a virtue such as giving or patience.\n\nThe [[Pāli|pali]] collection holds 547 of them. Artists carved them on [[stupas|stupa]] across Asia. The Diamond Sutra points to one in Section 14: the sage of patience, cut apart by a king, who felt no anger.",
+    "sources": [
+      {
+        "title": "Wikipedia · Jataka tales",
+        "url": "https://en.wikipedia.org/wiki/Jataka_tales"
       }
     ]
   },
@@ -1246,7 +1328,7 @@
     "zh": "鳩摩羅什",
     "sa": "Kumārajīva",
     "dates": "344–413, or 350–409 or 413 (sources differ)",
-    "body": "Kumārajīva led the team that made the Chinese text in this reader. He grew up in [[Kucha|kucha]], an oasis kingdom on the northern Silk Road. As a boy he went with his mother to Kashmir to study. An army took him captive in 383. He reached [[Chang’an|changan]] in 401 and led a large group of translators there. They made the Diamond Sutra in 401 or 402.",
+    "body": "Kumārajīva led the team that made the Chinese text in this reader. He grew up in [[Kucha|kucha]], an oasis kingdom on the northern [[Silk Road|silk-road]]. As a boy he went with his mother to Kashmir to study. An army took him captive in 383. He reached [[Chang’an|changan]] in 401 and led a large group of translators there. They made the Diamond Sutra in 401 or 402.",
     "more": "His first language was probably the one we now call Tocharian B. He first studied in a mainstream Indian school, then turned to Mahāyāna teaching while he studied in Kashgar.\n\nAfter his capture he lived about two decades in Liangzhou, in the Gansu corridor. There he likely learned Chinese. The Later Qin state took Liangzhou in 401. Its ruler brought him to the capital and put him at the head of a large translation staff.\n\nHis team translated dozens of works, among them the Lotus Sutra and the Vimalakīrti Sutra. Sources date their Diamond Sutra to 401 or 402. It is the Chinese version most people still use and chant. Later translators, [[Xuanzang|xuanzang]] among them, made more literal versions.\n\nOne name goes on the book. Many people sat at the table.",
     "sources": [
       {
@@ -1489,7 +1571,7 @@
     "match": ["Mahāvaṃsa"],
     "pi": "Mahāvaṃsa",
     "dates": "5th or 6th century CE",
-    "body": "The Mahāvaṃsa, the “Great Chronicle,” is an epic poem in Pāli about the history of Sri Lanka. It is credited to a monk named Mahānāma, in the fifth or sixth century CE. It tells of kings, wars, stupas and the island’s Buddhist community. It also tells how monks first wrote down the [[Pāli canon|pali-canon]].",
+    "body": "The Mahāvaṃsa, the “Great Chronicle,” is an epic poem in [[Pāli|pali]] about the history of Sri Lanka. It is credited to a monk named Mahānāma, in the fifth or sixth century CE. It tells of kings, wars, stupas and the island’s Buddhist community. It also tells how monks first wrote down the [[Pāli canon|pali-canon]].",
     "more": "The chronicle starts with legends: the Buddha’s visits to the island, then Prince Vijaya’s arrival from India. It ends with King Mahāsena of Anurādhapura. Later writers carried the story forward. The chronicle drew on older commentaries written in Sinhala.\n\nThe history chapter “What if we forget?” starts from this book. The monks see fewer people keeping the teachings. So they gather and write down the teachings and their explanations, so both can continue. The chronicle places this in the reign of King Vaṭṭagāmaṇi, in the first century BCE, and it tells the story centuries later.\n\nI like that a book about writing remembers a worry about memory.",
     "sources": [
       {
@@ -1614,12 +1696,29 @@
       }
     ]
   },
+  "pali": {
+    "title": "Pāli",
+    "kind": "language",
+    "match": ["Pāli", "Pali"],
+    "body": "Pāli is an old Indian language, a relative of [[Sanskrit|sanskrit]]. [[Theravāda|theravada]] Buddhists in Sri Lanka and Southeast Asia keep their scriptures, the [[Pāli canon|pali-canon]], in it, and monks still chant in it today.\n\nMany Buddhist words have a Pāli form beside the Sanskrit one: dhamma for dharma, sutta for sūtra, paññā for prajñā. The drawers give the Pāli form where it helps to compare. The Diamond Sutra itself has no Pāli version.",
+    "more": "The name first meant a line of text. Commentators set the pāli, the line of the scripture itself, apart from the commentary that came after it. Only later did people use the word for the language.\n\nThe Pāli texts are close to the oldest Buddhist teaching we can reach. That is why the drawers often say “a Pāli discourse tells…”: many stories the Diamond Sutra takes for granted, such as the gift of [[Jetavana|jetavana]] or the sage of patience, are told in full there.",
+    "sources": [
+      {
+        "title": "Wikipedia · Pali",
+        "url": "https://en.wikipedia.org/wiki/Pali"
+      },
+      {
+        "title": "SuttaCentral · the Pāli discourses in English",
+        "url": "https://suttacentral.net/"
+      }
+    ]
+  },
   "pali-canon": {
     "title": "The Pāli canon",
     "kind": "text",
     "match": ["Pāli canon"],
     "pi": "Tipiṭaka",
-    "body": "The Pāli canon is the standard collection of scriptures in Theravāda Buddhism. It has three “baskets”: the monastic rules (Vinaya), the discourses (Sutta) and the further teaching (Abhidhamma). For a long time people passed it on by recitation. Tradition says monks in Sri Lanka first wrote it on palm leaves in the first century BCE. The Diamond Sutra is not part of it.",
+    "body": "The Pāli canon is the standard collection of scriptures in [[Theravāda|theravada]] Buddhism. It has three “baskets”: the monastic rules ([[Vinaya|vinaya]]), the discourses (Sutta) and the further teaching (Abhidhamma). For a long time people passed it on by recitation. Tradition says monks in Sri Lanka first wrote it on palm leaves in the first century BCE. The Diamond Sutra is not part of it.",
     "more": "The [[Mahāvaṃsa|mahavamsa]] tells how that first writing happened. The history chapter “What if we forget?” tells the story too.\n\nTradition also says that the monks recited the teachings at a first council, soon after the Buddha’s death. Ānanda recited the discourses, and Upāli recited the rules.\n\nRecitation did not stop when writing began. The two went on side by side for a long time.\n\nOther early schools had their own collections. Parts of them survive, mostly in Chinese.",
     "sources": [
       {
@@ -1661,7 +1760,7 @@
     "title": "The patient sage and the king",
     "kind": "story",
     "match": ["King Kali"],
-    "body": "Section 14 tells it in a few lines. Long ago, King Kali cut the future Buddha’s body apart, joint by joint. He felt no anger, because he held no notion of a self, a person, a living being or someone who lives on. The Pāli Jātakas tell a fuller version as number 313. There the sage is [[Kṣāntivādin|kshantivadin]], and the king is Kalābu.",
+    "body": "Section 14 tells it in a few lines. Long ago, King Kali cut the future Buddha’s body apart, joint by joint. He felt no anger, because he held no notion of a self, a person, a living being or someone who lives on. The Pāli [[Jātakas|jataka]] tell a fuller version as number 313. There the sage is [[Kṣāntivādin|kshantivadin]], and the king is Kalābu.",
     "more": "In the Jātaka, King Kalābu of Kāsi falls asleep drunk in his park. His women wander off, find a hermit under a tree and ask him to teach. When the king wakes, he asks the hermit what he teaches. “Patience,” the hermit says. The king has him whipped, then has his hands, feet, nose and ears cut off, and asks again each time. Each time the hermit says his patience lives deeper, in his heart. Then, in the Jātaka, the earth opens and swallows the king.\n\nThe king’s name varies. The Sanskrit text has kalirājā, King Kali, and Kumārajīva’s 歌利王 sounds out that form. The Jātaka says Kalābu.\n\nThe sutra uses the story to show the [[perfection|paramita]] of patience. The note on section 14 adds a caution I share: patience does not ask anyone to stay where they are hurt.",
     "sources": [
       {
@@ -1849,6 +1948,23 @@
       }
     ]
   },
+  "sanskrit": {
+    "title": "Sanskrit",
+    "kind": "language",
+    "match": ["Sanskrit"],
+    "body": "Sanskrit is the classical language of ancient India, the language of the Vedas and of much Indian poetry, law and philosophy. Most [[Mahāyāna|mahayana]] sutras, the Diamond Sutra among them, come to us in a Buddhist form of it.\n\nA Sanskrit copy of this sutra survives among the [[Gilgit|gilgit]] manuscripts. The drawers give the Sanskrit word for a term, such as dharma, prajñā or tathāgata, because the Chinese often grew from it.",
+    "more": "The Sanskrit title is Vajracchedikā Prajñāpāramitā, “the perfection of wisdom that cuts like a diamond.”\n\n[[Kumārajīva|kumarajiva]] put the Indian text into Chinese. Where no Chinese word fit, he copied the sound: 般若 for prajñā, and the long name of [[unsurpassed complete awakening|anuttara]]. The margin sometimes sets the Sanskrit beside a section, and a link there opens the full text at GRETIL.",
+    "sources": [
+      {
+        "title": "Wikipedia · Sanskrit",
+        "url": "https://en.wikipedia.org/wiki/Sanskrit"
+      },
+      {
+        "title": "GRETIL · Vajracchedikā Prajñāpāramitā",
+        "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA.htm"
+      }
+    ]
+  },
   "seven-treasures": {
     "title": "The seven treasures",
     "kind": "idea",
@@ -1939,7 +2055,7 @@
       "lon": 82.05
     },
     "body": "Śrāvastī was the capital of the kingdom of Kosala, in what is now Uttar Pradesh, India, near the Nepal border. Tradition says the Buddha lived here more than anywhere else after his awakening. Section 1 opens here. He walks into the great city and asks for food from house to house. Then he comes back to [[Jeta’s Grove|jetavana]] to eat.",
-    "more": "Tradition places many of the Buddha’s teachings here, and the famous “twin miracle.” Archaeologists call the site Saheth-Maheth. Saheth, the smaller part, holds the Jetavana monuments. Maheth is the old walled city.\n\nThe Chinese pilgrim [[Xuanzang|xuanzang]] came in the seventh century. He found the towns deserted and many monasteries in ruins, though some people still lived there. He saw stupas that marked places from the Buddha’s life.",
+    "more": "Tradition places many of the Buddha’s teachings here, and the famous “twin miracle.” Archaeologists call the site Saheth-Maheth. Saheth, the smaller part, holds the Jetavana monuments. Maheth is the old walled city.\n\nThe Chinese pilgrim [[Xuanzang|xuanzang]] came in the seventh century. He found the towns deserted and many monasteries in ruins, though some people still lived there. He saw [[stupas|stupa]] that marked places from the Buddha’s life.",
     "sources": [
       {
         "title": "Wikipedia · Shravasti",
@@ -1951,6 +2067,37 @@
       }
     ],
     "art": ["miracle-at-shravasti"]
+  },
+  "silk-road": {
+    "title": "The Silk Road",
+    "kind": "place",
+    "match": ["Silk Road"],
+    "body": "The Silk Road is a modern name for the routes that joined China to Central Asia, India, Persia and the Mediterranean. Merchants carried silk, horses, paper and spices. Monks, texts and images traveled with them.\n\nBuddhism reached China this way, through oasis towns such as [[Kucha|kucha]], [[Khotan|khotan]] and [[Dunhuang|dunhuang]]. Kumārajīva grew up in Kucha. The printed Diamond Sutra of 868 was found at Dunhuang.",
+    "sources": [
+      {
+        "title": "Wikipedia · Silk Road",
+        "url": "https://en.wikipedia.org/wiki/Silk_Road"
+      }
+    ]
+  },
+  "stupa": {
+    "title": "Stupa",
+    "kind": "idea",
+    "match": ["stupa", "stupas"],
+    "zh": "塔",
+    "sa": "stūpa",
+    "pi": "thūpa",
+    "body": "A stupa is a mound or tower that holds relics: remains of the Buddha or of a teacher, or a sacred text. People walk around it, bow and bring flowers and incense. In China and Japan stupas grew into pagodas.\n\nSection 15 turns this around. Wherever this sutra is, that very place is a stupa, and people can walk around it and scatter flowers there.",
+    "sources": [
+      {
+        "title": "Wikipedia · Stupa",
+        "url": "https://en.wikipedia.org/wiki/Stupa"
+      },
+      {
+        "title": "The Diamond Sutra in Chinese · Taishō 235",
+        "url": "https://tripitaka.zensoul.org/T/T0235/1"
+      }
+    ]
   },
   "subhuti": {
     "title": "Subhūti",
@@ -2008,7 +2155,7 @@
     "zh": "唐",
     "dates": "618–907",
     "body": "The Tang dynasty ruled China from 618 to 907, with a short break from 690 to 705. Its capital, [[Chang’an|changan]], was the most populous city in the world for much of that time. Buddhism became a major part of Chinese life. Woodblock printing developed under the Tang. The [[868 Diamond Sutra|diamond-sutra-868]] was printed in the dynasty’s later years.",
-    "more": "Five of the twelve history chapters take place under the Tang. [[Xuanzang|xuanzang]] went to India and came back. [[Hongren|hongren]], [[Shenxiu|shenxiu]] and [[Huineng|huineng]] taught. [[Shenhui|shenhui]] argued about who inherited the teaching.\n\nThe An Lushan rebellion of 755–763 broke the dynasty’s power. In the 840s Emperor Wuzong turned against Buddhism, in the [[great persecution|great-persecution]]. Wang Jie’s scroll was printed about twenty years later. The Huang Chao rebellion of 874–884 sacked Chang’an and [[Luoyang|luoyang]]. The dynasty ended in 907.\n\nOne of the oldest printed documents that survive is a small Buddhist dhāraṇī text found at Xi’an. It dates from about 650 to 670.",
+    "more": "Five of the twelve history chapters take place under the Tang. [[Xuanzang|xuanzang]] went to India and came back. [[Hongren|hongren]], [[Shenxiu|shenxiu]] and [[Huineng|huineng]] taught. [[Shenhui|shenhui]] argued about who inherited the teaching.\n\nThe An Lushan rebellion of 755–763 broke the dynasty’s power. In the 840s Emperor Wuzong turned against Buddhism, in the [[great persecution|great-persecution]]. Wang Jie’s scroll was printed about twenty years later. The Huang Chao rebellion of 874–884 sacked Chang’an and [[Luoyang|luoyang]]. The dynasty ended in 907.\n\nOne of the oldest printed documents that survive is a small Buddhist [[dhāraṇī|dharani]] text found at Xi’an. It dates from about 650 to 670.",
     "sources": [
       {
         "title": "Wikipedia · Tang dynasty",
@@ -2045,6 +2192,19 @@
     ],
     "art": ["gandhara-standing-buddha"]
   },
+  "theravada": {
+    "title": "Theravāda",
+    "kind": "idea",
+    "match": ["Theravāda", "Theravada"],
+    "pi": "theravāda",
+    "body": "Theravāda, “the teaching of the elders,” is the Buddhism of Sri Lanka, Myanmar, Thailand, Laos and Cambodia. It keeps the [[Pāli canon|pali-canon]] as its scripture.\n\nIt does not use [[Mahāyāna|mahayana]] sutras such as this one. It shares a great deal with them: the Buddha and his first disciples, the monastic rules, meditation, and many of the same stories.",
+    "sources": [
+      {
+        "title": "Wikipedia · Theravada",
+        "url": "https://en.wikipedia.org/wiki/Theravada"
+      }
+    ]
+  },
   "thich-nhat-hanh": {
     "title": "Thích Nhất Hạnh",
     "kind": "person",
@@ -2068,6 +2228,20 @@
       {
         "title": "Plum Village · Six Earth Touchings (guided by Thay)",
         "url": "https://plumvillage.org/library/clips/six-earth-touchings-guided-by-thay"
+      }
+    ]
+  },
+  "vinaya": {
+    "title": "The Vinaya",
+    "kind": "text",
+    "match": ["Vinaya"],
+    "pi": "vinaya",
+    "sa": "vinaya",
+    "body": "The Vinaya is the monastic code: the rules for monks and nuns, and the stories of why each rule was made. It is one of the three “baskets” of the canon. Several versions survive, in [[Pāli|pali]], Chinese and Tibetan.\n\nThe Diamond Sutra opens inside that daily round. The Buddha puts on his robe, takes his bowl, walks into town to ask for food, and comes back to eat.",
+    "sources": [
+      {
+        "title": "Wikipedia · Vinaya",
+        "url": "https://en.wikipedia.org/wiki/Vinaya"
       }
     ]
   },

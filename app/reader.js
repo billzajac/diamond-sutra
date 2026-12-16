@@ -669,6 +669,7 @@ const KINDS = {
   text: 'Text',
   event: 'Event',
   art: 'Art',
+  language: 'Language',
 }
 // Where each drawer is linked from: sections, chapters, practices and other drawers. Built once, on first use.
 let backlinks
@@ -721,10 +722,13 @@ function drawerView(id) {
     // A character's title already starts with it.
     if (g.zh && !g.title.startsWith(g.zh))
       forms.push(Object.assign(el('span', 'zh', g.zh), { lang: 'zh-Hant' }))
+    // The language's name opens its own drawer (what Sanskrit and Pāli are), except inside that drawer.
+    const tongue = (key, name) =>
+      key !== id && books.glossary[key] ? termButton(key, name) : name
     if (g.sa)
-      forms.push(el('span', '', 'Sanskrit ', Object.assign(el('i', '', g.sa), { lang: 'sa-Latn' })))
+      forms.push(el('span', '', tongue('sanskrit', 'Sanskrit'), ' ', Object.assign(el('i', '', g.sa), { lang: 'sa-Latn' })))
     if (g.pi)
-      forms.push(el('span', '', 'Pāli ', Object.assign(el('i', '', g.pi), { lang: 'pi-Latn' })))
+      forms.push(el('span', '', tongue('pali', 'Pāli'), ' ', Object.assign(el('i', '', g.pi), { lang: 'pi-Latn' })))
     // The page under the sheet is where the reader already is: it is left out.
     // The timeline at a century is still the timeline.
     const [kind, at] = location.hash.slice(2).split('/')

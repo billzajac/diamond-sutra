@@ -20,6 +20,7 @@ const KINDS = [
   'text',
   'event',
   'art',
+  'language',
 ]
 const words = (s) => s.split(/\s+/).filter(Boolean).length
 const links = (s) => parseMarkup(s || '').filter((part) => typeof part !== 'string')
@@ -35,7 +36,7 @@ test('markup changes no word the reader sees', () => {
     .join('\u0000')
   assert.equal(
     createHash('sha256').update(plain).digest('hex'),
-    'dcd71295d412802e422079bcdbdbfa2b9e1902dfc3b7df6bb91e2d49e6a14759',
+    '06501c1443a53cb67c12059a59db27fe2f61eaab93a13ca4761300ae916b8907',
   )
 })
 

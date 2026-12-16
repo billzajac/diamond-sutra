@@ -514,16 +514,19 @@ export function journalPage({ sections, route }) {
             ? ' If you turn on sync, a copy is also kept on our server for your other devices. That copy is not end-to-end encrypted, and “Delete synced copy” removes it.'
             : ''),
       }),
+      storageBlocked() ? h('p', { class: 'sync-warn', text: STORAGE_WARNING }) : null,
+      // Sync and the copies come first, so a reader on a second device finds them before a long list.
+      sync,
+      importArea,
+      backupLine(j),
+      keptLine(redraw),
+      offered && !on ? h('div', { class: 'row' }, exportButton) : null,
       h('p', {
         class: 'count',
         tabindex: '-1',
         'data-focus': 'count',
         text: plural(j.entries.length, 'entry', 'entries') + ' · ' + plural(j.draws.length, 'draw', 'draws'),
       }),
-      storageBlocked() ? h('p', { class: 'sync-warn', text: STORAGE_WARNING }) : null,
-      backupLine(j),
-      keptLine(redraw),
-      offered && !on ? h('div', { class: 'row' }, exportButton) : null,
       entries.length
         ? h(
             'ul',
@@ -534,8 +537,6 @@ export function journalPage({ sections, route }) {
             h('p', { text: 'Write under a question at the end of any section. Your words will appear here.' }),
             route('contents', 'Choose a section  →', 'primary'),
           ],
-      importArea,
-      sync,
       draws.length
         ? h(
             'details',
