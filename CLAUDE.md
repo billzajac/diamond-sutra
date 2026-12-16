@@ -72,7 +72,9 @@ any change to the reader. Run `npm run library` after any change to
   and on the server only when the reader turns on sync with a passkey. Sync is offered only on https (or
   http://localhost) while storage is readable; a browser with no sync record asks the server nothing.
   Without storage, the reader keeps the journal in memory and says so.
-- **History.** The chapters are the path: the contents page has one main button, Begin. The timeline and the map
+- **History.** The chapters are the path: the contents page has one main button, Begin (or "Continue · Chapter N"
+  once a chapter was read, which reopens that chapter's visit). "This time in the timeline" in a chapter opens
+  `#/timeline/<century>` at the chapter's own time. The timeline and the map
   are side trips (`sideTrips()`), offered on the contents page and in every chapter. Their way back
   (`wayBack()`) reopens the chapter's own visit, so its place and open `<details>` return; across days it uses
   the chapter number in `diamond:history:last`.

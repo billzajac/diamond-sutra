@@ -160,7 +160,9 @@ function contents(type) {
       ...text(blurb[type]),
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
-        : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
+        : type === 'history' && lastChapter()
+          ? wayBack('primary', (n) => 'Continue · Chapter ' + n + '  →')
+          : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
       ...(type === 'history' ? [sideTrips()] : []),
     ),
     ...(short.length
@@ -696,7 +698,8 @@ function elsewhere(era, chapter) {
           ]
         : []
     }),
-    route('timeline', 'The whole timeline  →', 'source'),
+    // The chip at the chapter's end opens the whole timeline; this opens it at the chapter's own time.
+    route('timeline/' + centuryOf(era[0]), 'This time in the timeline  →', 'source'),
   )
 }
 // The chapters are the history's path; the timeline and the map are side trips from it. A side trip opens
@@ -810,10 +813,9 @@ function timelinePage() {
           (ch) =>
             centuries.find((k) => k >= centuryOf(ch.h.era[0]) && k <= centuryOf(ch.h.era[1])) === c,
         )
-        return el(
-          'section',
-          'century',
-          heading('h2', centuryText(c)),
+        const section = el('section', 'century', heading('h2', centuryText(c)))
+        section.dataset.century = c
+        section.append(
           ...(pins.length
             ? [
                 el(
@@ -839,6 +841,7 @@ function timelinePage() {
             }),
           ),
         )
+        return section
       }),
       backToStory(),
     ),
@@ -1293,6 +1296,17 @@ function render() {
     if (target === 'question') focus.tabIndex = -1
     focus.focus({ preventScroll: true })
     focus.scrollIntoView({ block: 'start' })
+  } else if (type === 'timeline' && id) {
+    // A chapter's own time: the first century shown from there on (a century with no events has no section).
+    const at = [...main.querySelectorAll('section.century')].find(
+      (c) => Number(c.dataset.century) >= Number(id),
+    )
+    const title = at?.querySelector('h2')
+    if (title) {
+      title.tabIndex = -1
+      title.focus({ preventScroll: true })
+      title.scrollIntoView({ block: 'start' })
+    } else window.scrollTo(0, 0)
   } else window.scrollTo(0, 0)
 }
 try {

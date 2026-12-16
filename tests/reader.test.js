@@ -895,6 +895,19 @@ test('the history: Begin is the path; the timeline and the map are side trips th
   assert.equal(w.location.hash, '#/history/3')
   assert.equal(w.scrollY, 913)
   assert.ok(d.querySelector('article details').open)
+  // A reader who comes back: the contents page continues where they were.
+  goTo(w, '#/history')
+  const go = d.querySelector('.opening a.primary')
+  assert.match(go.textContent, /Continue · Chapter 3/)
+  assert.equal(go.getAttribute('href'), '#/history/3')
+  // "Elsewhere at this time" opens the timeline at the chapter's own time (110–1 BCE: the 2nd century BCE).
+  goTo(w, '#/history/3')
+  const when = d.querySelector('details a[href^="#/timeline/"]')
+  assert.equal(when.getAttribute('href'), '#/timeline/-2')
+  goTo(w, '#/timeline/-2')
+  const shown = d.activeElement.closest('section.century')
+  assert.ok(shown && Number(shown.dataset.century) >= -2, 'focus is on that time')
+  assert.equal(d.activeElement.tagName, 'H2')
 })
 
 test('the map page has a button for every place, groups close ones, and keeps its view through Back', async (t) => {
