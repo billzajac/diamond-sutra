@@ -73,7 +73,7 @@ any change to the reader. Run `npm run library` after any change to
   http://localhost) while storage is readable; a browser with no sync record asks the server nothing.
   Without storage, the reader keeps the journal in memory and says so.
 - **History.** The chapters are the path: the contents page has one main button, Begin (or "Continue · Chapter N"
-  once a chapter was read, which reopens that chapter's visit). "This time in the timeline" in a chapter opens
+  once a chapter was read, which reopens that chapter's visit; past Chapter 1, a quiet "Begin again" sits under it). "This time in the timeline" in a chapter opens
   `#/timeline/<century>` at the chapter's own time. The timeline and the map
   are side trips (`sideTrips()`), offered on the contents page and in every chapter. Their way back
   (`wayBack()`) reopens the chapter's own visit, so its place and open `<details>` return; across days it uses

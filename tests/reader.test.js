@@ -900,6 +900,7 @@ test('the history: Begin is the path; the timeline and the map are side trips th
   const go = d.querySelector('.opening a.primary')
   assert.match(go.textContent, /Continue · Chapter 3/)
   assert.equal(go.getAttribute('href'), '#/history/3')
+  assert.equal(d.querySelector('.opening a.again').getAttribute('href'), '#/history/1')
   go.click()
   assert.equal(w.location.hash, '#/history/3')
   assert.equal(w.scrollY, 913, 'Continue opens the chapter at the place the reader left')

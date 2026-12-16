@@ -161,7 +161,13 @@ function contents(type) {
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
         : type === 'history' && lastChapter()
-          ? wayBack('primary', (n) => 'Continue · Chapter ' + n + '  →')
+          ? el(
+              'div',
+              'continue',
+              wayBack('primary', (n) => 'Continue · Chapter ' + n + '  →'),
+              // A reader further on, or finished, can start over.
+              ...(lastChapter().n > 1 ? [route('history/1', 'Begin again at Chapter 1', 'again')] : []),
+            )
           : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
       ...(type === 'history' ? [sideTrips()] : []),
     ),
