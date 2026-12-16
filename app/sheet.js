@@ -1,9 +1,11 @@
 // A bottom sheet for drawers. The whole sheet is one history entry: the phone's Back closes it, and moving from
-// drawer to drawer happens inside it (its own "←"). The page under it keeps its visit token and scroll place.
+// drawer to drawer happens inside it (its own "←", and the crumbs: a tap on an earlier step goes back to it).
+// A drawer already in the trail is not stacked again: the sheet goes back to it.
+// The page under it keeps its visit token and scroll place.
 // The portable copy joins every module into one script, so each top-level name here is unique.
 
 let sheetViews = [] // functions that each give { kind, title, nodes }
-let sheetLabels = [] // the plain title of each view shown, for the crumbs
+let sheetLabels = [] // a copy of each shown view's title (Chinese keeps its lang), for the crumbs
 let sheetRoot, sheetPanel, sheetKind, sheetTitle, sheetBody, sheetBackButton, sheetCrumbs, sheetOpener
 let sheetLeaveTo = '' // a page to open once the sheet's history entry is gone
 let sheetClosing = false // a close waits for its popstate; a second close in that time does nothing
@@ -80,7 +82,9 @@ function showSheetTop() {
   sheetBody.scrollTop = 0
   sheetBackButton.hidden = sheetViews.length < 2
   sheetLabels.length = sheetViews.length
-  sheetLabels[sheetViews.length - 1] = sheetTitle.textContent.trim() || view.kind || 'Note'
+  sheetLabels[sheetViews.length - 1] = sheetTitle.textContent.trim()
+    ? [...sheetTitle.cloneNode(true).childNodes]
+    : [view.kind || 'Note']
   showSheetCrumbs()
   sheetTitle.focus({ preventScroll: true })
 }
@@ -89,13 +93,14 @@ function showSheetTop() {
 function showSheetCrumbs() {
   sheetCrumbs.hidden = sheetViews.length < 2
   if (sheetCrumbs.hidden) return sheetCrumbs.replaceChildren()
-  const steps = sheetLabels.map((text, i) => {
+  const steps = sheetLabels.map((label, i) => {
+    const text = label.map((part) => (typeof part === 'string' ? part : part.cloneNode(true)))
     if (i === sheetLabels.length - 1) {
-      const here = sheetEl('span', 'crumb here', text)
+      const here = sheetEl('span', 'crumb here', ...text)
       here.setAttribute('aria-current', 'page')
       return here
     }
-    const step = sheetEl('button', 'crumb', text)
+    const step = sheetEl('button', 'crumb', ...text)
     step.type = 'button'
     step.onclick = () => {
       sheetViews.length = i + 1

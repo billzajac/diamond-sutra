@@ -40,6 +40,7 @@ any change to the reader. Run `npm run library` after any change to
   - `markup.js`: drawer links `[[shown text|id]]` in `en`, `note`, `question` and chapter bodies; `plainText()`
     gives the words a reader sees (previews and the Library export use it).
   - `sheet.js`: the drawer sheet. The whole sheet is one history entry (`sheet: true`); Back closes it.
+    Inside it, "←" and the crumbs go back a level; a drawer already in the trail is not stacked again.
   - `map.js`: maps as SVG from `data/map.json` (built once by `scripts/build-map.py` from Natural Earth 1:50m:
     land, lakes, rivers, no borders). Place buttons sit over the drawing; close places share one button.
   - `time.js`: `yearText()` and centuries for the timeline.
