@@ -700,44 +700,80 @@ function elsewhere(era, chapter) {
   )
 }
 // The chapters are the history's path; the timeline and the map are side trips from it. A side trip opens
-// from the contents and from every chapter, and leads back to the chapter the reader was on.
+// from the contents and from every chapter, and its way back opens the chapter read last at the same place:
+// the chapter's own visit comes back, with its scroll and its open <details>.
+let lastChapterVisit = null // { n, token }: the history chapter on screen last, in this tab
+const chapterVisitKey = 'diamond:history:visit'
+function noteChapterVisit(n, token) {
+  lastChapterVisit = { n, token }
+  try {
+    sessionStorage.setItem(chapterVisitKey, JSON.stringify(lastChapterVisit))
+  } catch {}
+}
+// This tab's chapter first (memory, then sessionStorage); then the one stored from an earlier day.
+function lastChapter() {
+  let at = lastChapterVisit
+  if (!at)
+    try {
+      at = JSON.parse(sessionStorage.getItem(chapterVisitKey))
+    } catch {}
+  if (at && books.history[at.n - 1]) return at
+  const n = Number(storeRead('diamond:history:last'))
+  return books.history[n - 1] ? { n } : null
+}
+function wayBack(cls, words) {
+  const at = lastChapter()
+  if (!at) return route('history/1', 'Begin the history  →', cls)
+  const a = route('history/' + at.n, words(at.n, books.history[at.n - 1].title), cls)
+  if (at.token)
+    a.onclick = (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return
+      event.preventDefault()
+      try {
+        history.pushState({ visit: at.token }, '', a.getAttribute('href'))
+      } catch {
+        location.hash = a.getAttribute('href')
+        return
+      }
+      render()
+    }
+  return a
+}
 function sideTrips(here) {
-  const last = Number(storeRead('diamond:history:last'))
-  const chapter = books.history[last - 1] ? last : 0
-  const trip = (path, text) => {
-    if (path !== here) return route(path, text, 'trip')
-    const at = el('span', 'trip', text)
-    at.setAttribute('aria-current', 'page')
-    return at
+  // On a side trip: the way back first, and the other trip as a quiet link (the h1 says where the reader is).
+  if (here) {
+    const other = here === 'timeline' ? route('map', 'Map  →', 'other') : route('timeline', 'Timeline  →', 'other')
+    return named(
+      el('nav', 'side-trips on-trip', wayBack('back', (n) => '←  Back to Chapter ' + n), other),
+      'The way back',
+    )
+  }
+  const name = label('Side trips, any time')
+  name.id = 'side-trips-name'
+  const trip = (path, title, words) => {
+    const a = route(path, '', 'trip')
+    a.replaceChildren(el('span', '', title), el('small', '', words))
+    return a
   }
   const nav = el(
     'nav',
     'side-trips',
-    // On a side trip, the way back to the path comes first, on its own line.
-    ...(here
-      ? [
-          chapter
-            ? route('history/' + chapter, '←  Back to Chapter ' + chapter, 'back')
-            : route('history/1', 'Begin the history  →', 'back'),
-        ]
-      : []),
-    label(here ? 'Side trips' : 'Side trips, any time'),
-    trip('timeline', 'Timeline'),
-    trip('map', 'Map'),
+    name,
+    trip('timeline', 'Timeline', 'the world around it'),
+    trip('map', 'Map', 'where it went'),
   )
-  nav.setAttribute('aria-label', 'Side trips')
+  nav.setAttribute('aria-labelledby', name.id)
   return nav
 }
 // At the end of a side trip: the way back onto the path.
 function backToStory() {
-  const last = Number(storeRead('diamond:history:last'))
-  const ch = books.history[last - 1]
-  return el(
-    'nav',
-    'steps back-to-story',
-    ch
-      ? route('history/' + last, 'Back to Chapter ' + last + ' · ' + ch.title + '  →', 'primary')
-      : route('history/1', 'Begin the history  →', 'primary'),
+  return named(
+    el(
+      'nav',
+      'steps back-to-story',
+      wayBack('primary', (n, title) => '←  Chapter ' + n + ' · ' + title),
+    ),
+    'Back to the history',
   )
 }
 function timelinePage() {
@@ -1156,7 +1192,9 @@ function render() {
         heading('h1', 'This page did not load'),
         el('p', '', 'Check the connection and try again.'),
         button('Try again', () => render()),
-        route('history', 'Return to the history'),
+        ['map', 'timeline'].includes(type)
+          ? wayBack('', (n) => 'Return to Chapter ' + n)
+          : route('history', 'Return to the history'),
       ),
     )
     main.focus({ preventScroll: true })
@@ -1227,6 +1265,7 @@ function render() {
   const previous = inMemory || (saved && { token, y: saved.y, open: saved.open || {} })
   visit = previous || { token, y: 0, open: {} }
   visits.set(token, visit)
+  if (type === 'history' && books.history[n - 1]) noteChapterVisit(n, token)
   main.focus({ preventScroll: true })
   if (previous) {
     // A place saved by the version before names were used holds a list.

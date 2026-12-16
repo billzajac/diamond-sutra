@@ -869,17 +869,32 @@ test('the history: Begin is the path; the timeline and the map are side trips th
   assert.equal(opening.querySelector('a.primary').getAttribute('href'), '#/history/1')
   const trips = () => [...d.querySelectorAll('nav.side-trips a.trip')].map((a) => a.getAttribute('href'))
   assert.deepEqual(trips(), ['#/timeline', '#/map'])
+  assert.equal(d.querySelector('nav.side-trips').getAttribute('aria-labelledby'), 'side-trips-name')
   // No chapter read yet: a side trip leads to the beginning.
   goTo(w, '#/map')
   assert.equal(d.querySelector('nav.side-trips a.back').getAttribute('href'), '#/history/1')
-  // Every chapter offers both side trips; a side trip leads back to the chapter read last.
+  assert.equal(d.querySelector('.back-to-story a.primary').getAttribute('href'), '#/history/1')
+  // Every chapter offers both side trips.
   goTo(w, '#/history/3')
   assert.deepEqual(trips(), ['#/timeline', '#/map'])
+  // The reader leaves from far down, with Sources open.
+  const sources = d.querySelector('article details')
+  sources.open = true
+  w.scrollY = 913
+  w.dispatchEvent(new w.Event('scroll'))
   goTo(w, '#/timeline')
-  assert.equal(d.querySelector('nav.side-trips a.back').getAttribute('href'), '#/history/3')
-  assert.equal(d.querySelector('nav.side-trips [aria-current="page"]').textContent, 'Timeline')
-  assert.deepEqual(trips(), ['#/map'])
-  assert.match(d.querySelector('.back-to-story a.primary').textContent, /Back to Chapter 3/)
+  assert.deepEqual(trips(), [], 'on a side trip: no chips')
+  assert.equal(d.querySelector('nav.side-trips a.other').getAttribute('href'), '#/map')
+  goTo(w, '#/map')
+  const way = d.querySelector('.back-to-story a.primary')
+  assert.equal(way.getAttribute('href'), '#/history/3')
+  assert.match(way.textContent, /Chapter 3 · /)
+  // The way back opens the chapter's own visit: the same place, Sources still open.
+  w.scrollY = 0
+  way.click()
+  assert.equal(w.location.hash, '#/history/3')
+  assert.equal(w.scrollY, 913)
+  assert.ok(d.querySelector('article details').open)
 })
 
 test('the map page has a button for every place, groups close ones, and keeps its view through Back', async (t) => {
