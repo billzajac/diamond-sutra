@@ -40,6 +40,7 @@ function buildSheet() {
   })
   sheetCrumbs = sheetEl('nav', 'crumbs')
   sheetCrumbs.setAttribute('aria-label', 'What you opened here')
+  sheetCrumbs.addEventListener('scroll', markHiddenCrumbs, { passive: true })
   sheetBody = sheetEl('div', 'sheet-body')
   sheetBody.onclick = leaveFromSheet
   const grab = sheetEl('div', 'grab')
@@ -117,6 +118,12 @@ function showSheetCrumbs() {
   list.setAttribute('role', 'list') // WebKit drops the list role when list-style is none
   sheetCrumbs.replaceChildren(list)
   sheetCrumbs.scrollLeft = sheetCrumbs.scrollWidth // the newest steps show
+  markHiddenCrumbs()
+}
+
+// The left edge fades while earlier steps are scrolled out of view.
+function markHiddenCrumbs() {
+  sheetCrumbs.classList.toggle('more-left', sheetCrumbs.scrollLeft > 4)
 }
 
 // Everything but the sheet is inert while it is open, so a screen reader and Tab stay in it.

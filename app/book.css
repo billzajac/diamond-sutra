@@ -690,6 +690,10 @@ button.term {
   border-bottom: 1px solid var(--rule);
   font: 0.9rem/44px var(--sans);
 }
+.sheet .crumbs.more-left {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
+  mask-image: linear-gradient(to right, transparent, #000 32px);
+}
 .sheet .crumbs::-webkit-scrollbar {
   display: none;
 }
