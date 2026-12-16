@@ -1305,7 +1305,14 @@ function render() {
     if (title) {
       title.tabIndex = -1
       title.focus({ preventScroll: true })
-      title.scrollIntoView({ block: 'start' })
+      at.scrollIntoView({ block: 'start' }) // the section, so the line above its century shows
+      // A font that arrives later changes the height above: go to the century again then.
+      if (document.fonts && document.fonts.status !== 'loaded') {
+        const page = main.firstChild
+        document.fonts.ready.then(() => {
+          if (main.firstChild === page && visit?.y === 0) at.scrollIntoView({ block: 'start' })
+        })
+      }
     } else window.scrollTo(0, 0)
   } else window.scrollTo(0, 0)
 }
