@@ -707,8 +707,8 @@ function elsewhere(era, chapter) {
 // The chapters are the history's path; the timeline and the map are side trips from it. A side trip opens
 // from the contents and from every chapter, and its way back opens the chapter read last at the same place:
 // the chapter's own visit comes back, with its scroll and its open <details>.
-let lastChapterVisit = null // { n, token }
-let nextVisit = null // a visit for the next render to open, when pushState was refused: the history chapter on screen last, in this tab
+let lastChapterVisit = null // { n, token }: the history chapter on screen last, in this tab
+let nextVisit = null // { hash, token }: a visit for the next render to open, when pushState was refused
 const chapterVisitKey = 'diamond:history:visit'
 function noteChapterVisit(n, token) {
   lastChapterVisit = { n, token }
@@ -735,11 +735,15 @@ function wayBack(cls, words) {
     a.onclick = (event) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return
       event.preventDefault()
+      // The page being left keeps its place first; the page-wide click handler must not save the chapter instead.
+      event.stopPropagation()
+      remember()
+      store()
       try {
         history.pushState({ visit: at.token }, '', a.getAttribute('href'))
       } catch {
         // No new history entry: the hash changes, and the next render still opens the chapter's visit.
-        nextVisit = at.token
+        nextVisit = { hash: a.getAttribute('href'), token: at.token }
         location.hash = a.getAttribute('href')
         return
       }
@@ -1264,8 +1268,8 @@ function render() {
   }
   store()
   let token = history.state?.visit
-  if (!token && nextVisit) {
-    token = nextVisit
+  if (!token && nextVisit?.hash === location.hash) {
+    token = nextVisit.token
     keep({ visit: token })
   }
   nextVisit = null

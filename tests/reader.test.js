@@ -912,6 +912,7 @@ test('the history: Begin is the path; the timeline and the map are side trips th
   const first = [...d.querySelectorAll('section.century')].find((c) => Number(c.dataset.century) >= -2)
   assert.equal(first.dataset.century, '-2')
   assert.equal(d.activeElement.closest('section.century'), first, 'focus is on that time')
+  assert.equal(d.activeElement.tagName, 'H2')
   // A drawer opened here does not offer the timeline again: the page under it is the timeline.
   const term = d.querySelector('section.century button.term')
   term.click()
@@ -919,7 +920,14 @@ test('the history: Begin is the path; the timeline and the map are side trips th
   const sheet = d.querySelector('[role="dialog"]')
   assert.ok(!sheet.closest('[hidden]'))
   assert.ok(!sheet.querySelector('.appears a[href="#/timeline"]'))
-  assert.equal(d.activeElement.tagName, 'H2')
+  // Back closes the sheet (the hash stays, so wait for popstate).
+  await new Promise((resolve) => {
+    w.addEventListener('popstate', () => setTimeout(resolve), { once: true })
+    w.history.back()
+  })
+  // A century with no events (chapters 6 and 7, from 600): the next century that has some, where they pin.
+  goTo(w, '#/timeline/6')
+  assert.equal(d.activeElement.closest('section.century')?.dataset.century, '7')
 })
 
 test('the map page has a button for every place, groups close ones, and keeps its view through Back', async (t) => {
