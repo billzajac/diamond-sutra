@@ -72,6 +72,9 @@ any change to the reader. Run `npm run library` after any change to
   and on the server only when the reader turns on sync with a passkey. Sync is offered only on https (or
   http://localhost) while storage is readable; a browser with no sync record asks the server nothing.
   Without storage, the reader keeps the journal in memory and says so.
+- **History.** The chapters are the path: the contents page has one main button, Begin. The timeline and the map
+  are side trips (`sideTrips()`), offered on the contents page and in every chapter. Each one leads back to
+  the chapter read last (`diamond:history:last`).
 - **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place.
 - **Drawers.** Markup changes no word: `tests/glossary.test.js` holds a hash of the plain text. Link a term in a

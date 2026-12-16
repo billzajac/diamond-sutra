@@ -1131,18 +1131,6 @@ svg.map.small {
   border-radius: 6px;
   overflow: hidden;
 }
-.more-ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin-top: 1rem;
-}
-.more-ways a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font: 500 1rem var(--sans);
-}
 .map-frame .dot-name {
   position: absolute;
   left: 18px;
@@ -1268,9 +1256,6 @@ main[aria-busy="true"] {
 .sheet-body img {
   max-height: 40vh;
 }
-.more-ways {
-  justify-content: center;
-}
 .lane.empty .events::before {
   content: "—";
   color: var(--muted);
@@ -1289,4 +1274,55 @@ main[aria-busy="true"] {
   margin-top: 0.4em;
   font-style: normal;
   color: var(--ink);
+}
+/* Side trips from the history's path: small outlined chips under a label, quieter than the path's button. */
+.side-trips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 2.2rem 0 0;
+}
+.side-trips .label,
+.side-trips .back {
+  flex-basis: 100%;
+}
+.side-trips .back {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 0.6rem;
+  font: 500 1rem/1.3 var(--sans);
+}
+.opening .side-trips {
+  justify-content: center;
+  margin-top: 2.6rem;
+}
+.page h1 + .side-trips {
+  margin: -0.6rem 0 1.6rem;
+}
+.side-trips .trip,
+.page .side-trips a.trip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  color: var(--ink);
+  text-decoration: none;
+  font: 500 0.92rem/1.2 var(--sans);
+}
+.side-trips .trip[aria-current] {
+  background: var(--rule);
+}
+@media (hover: hover) {
+  .side-trips a.trip:hover {
+    border-color: var(--green);
+  }
+}
+.back-to-story {
+  display: flex;
+  justify-content: flex-end;
 }

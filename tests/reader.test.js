@@ -859,6 +859,29 @@ test('Section 32 shows its words under the Chinese, longest first', async (t) =>
   assert.ok(!d.querySelector('.chinese button'), 'no buttons inside the Chinese')
 })
 
+test('the history: Begin is the path; the timeline and the map are side trips that lead back', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/history')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const opening = d.querySelector('.opening')
+  assert.equal(opening.querySelectorAll('a.primary').length, 1, 'one main button: Begin')
+  assert.equal(opening.querySelector('a.primary').getAttribute('href'), '#/history/1')
+  const trips = () => [...d.querySelectorAll('nav.side-trips a.trip')].map((a) => a.getAttribute('href'))
+  assert.deepEqual(trips(), ['#/timeline', '#/map'])
+  // No chapter read yet: a side trip leads to the beginning.
+  goTo(w, '#/map')
+  assert.equal(d.querySelector('nav.side-trips a.back').getAttribute('href'), '#/history/1')
+  // Every chapter offers both side trips; a side trip leads back to the chapter read last.
+  goTo(w, '#/history/3')
+  assert.deepEqual(trips(), ['#/timeline', '#/map'])
+  goTo(w, '#/timeline')
+  assert.equal(d.querySelector('nav.side-trips a.back').getAttribute('href'), '#/history/3')
+  assert.equal(d.querySelector('nav.side-trips [aria-current="page"]').textContent, 'Timeline')
+  assert.deepEqual(trips(), ['#/map'])
+  assert.match(d.querySelector('.back-to-story a.primary').textContent, /Back to Chapter 3/)
+})
+
 test('the map page has a button for every place, groups close ones, and keeps its view through Back', async (t) => {
   const dom = openBook('https://diamond.windupworkshop.com/#/history')
   t.after(() => dom.window.close())

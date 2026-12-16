@@ -161,9 +161,7 @@ function contents(type) {
       type === 'p'
         ? route('all', 'Read continuously  →', 'primary')
         : route(hrefOf(type, data.indexOf(short[0] || data[0]) + 1), 'Begin  →', 'primary'),
-      ...(type === 'history'
-        ? [el('p', 'more-ways', route('timeline', 'Timeline  →'), route('map', 'Map  →'))]
-        : []),
+      ...(type === 'history' ? [sideTrips()] : []),
     ),
     ...(short.length
       ? [heading('h2', 'Short practices'), list(short, type), heading('h2', 'Six bows')]
@@ -329,6 +327,7 @@ function page(type, n) {
     route(index(type), types[type] + '  /  ' + where, 'label'),
     heading('h1', s.title),
   )
+  if (type === 'history') storeSave('diamond:history:last', String(n))
   if (type === 'p') {
     storeSave('diamond:last', String(n))
     body.append(...reading(s))
@@ -373,6 +372,7 @@ function page(type, n) {
     'Pages',
   )
   body.insertBefore(pages, body.querySelector('.reflection'))
+  if (type === 'history') body.append(sideTrips())
   return [body]
 }
 function continuous() {
@@ -699,6 +699,47 @@ function elsewhere(era, chapter) {
     route('timeline', 'The whole timeline  →', 'source'),
   )
 }
+// The chapters are the history's path; the timeline and the map are side trips from it. A side trip opens
+// from the contents and from every chapter, and leads back to the chapter the reader was on.
+function sideTrips(here) {
+  const last = Number(storeRead('diamond:history:last'))
+  const chapter = books.history[last - 1] ? last : 0
+  const trip = (path, text) => {
+    if (path !== here) return route(path, text, 'trip')
+    const at = el('span', 'trip', text)
+    at.setAttribute('aria-current', 'page')
+    return at
+  }
+  const nav = el(
+    'nav',
+    'side-trips',
+    // On a side trip, the way back to the path comes first, on its own line.
+    ...(here
+      ? [
+          chapter
+            ? route('history/' + chapter, '←  Back to Chapter ' + chapter, 'back')
+            : route('history/1', 'Begin the history  →', 'back'),
+        ]
+      : []),
+    label(here ? 'Side trips' : 'Side trips, any time'),
+    trip('timeline', 'Timeline'),
+    trip('map', 'Map'),
+  )
+  nav.setAttribute('aria-label', 'Side trips')
+  return nav
+}
+// At the end of a side trip: the way back onto the path.
+function backToStory() {
+  const last = Number(storeRead('diamond:history:last'))
+  const ch = books.history[last - 1]
+  return el(
+    'nav',
+    'steps back-to-story',
+    ch
+      ? route('history/' + last, 'Back to Chapter ' + last + ' · ' + ch.title + '  →', 'primary')
+      : route('history/1', 'Begin the history  →', 'primary'),
+  )
+}
 function timelinePage() {
   const lane = LANES.some(([l]) => l === history.state?.lane) ? history.state.lane : 'all'
   const choose = (value, text) => {
@@ -719,6 +760,7 @@ function timelinePage() {
       'page wide-page timeline',
       route('history', 'A history of the sutra  /  Timeline', 'label'),
       heading('h1', 'Timeline'),
+      sideTrips('timeline'),
       el(
         'p',
         '',
@@ -762,6 +804,7 @@ function timelinePage() {
           ),
         )
       }),
+      backToStory(),
     ),
   ]
 }
@@ -943,6 +986,7 @@ function mapPage() {
       'page wide-page',
       route('history', 'A history of the sutra  /  Map', 'label'),
       heading('h1', 'Where the sutra went'),
+      sideTrips('map'),
       switchGroup('Map view', choose('asia', 'Asia'), choose('world', 'Asia and Europe')),
       frame,
       el(
@@ -969,6 +1013,7 @@ function mapPage() {
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((p) => termButton(p.id, p.name)),
       ),
+      backToStory(),
       el(
         'p',
         'source',
