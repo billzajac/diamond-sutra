@@ -395,7 +395,10 @@ button.han {
   color: inherit;
   font: inherit;
   cursor: pointer;
-  text-decoration: underline 1.5px color-mix(in srgb, var(--muted) 70%, transparent);
+  /* Longhands: Safari drops a text-decoration shorthand that holds a colour or a thickness. */
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 0.3em;
   text-decoration-skip-ink: none;
 }
@@ -417,7 +420,9 @@ html:not(.sheet-open) .column button.han.open:not(:active) {
 a.mark,
 .page a.mark {
   color: inherit;
-  text-decoration: underline solid var(--green);
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--green);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }

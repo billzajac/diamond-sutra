@@ -17,7 +17,7 @@ npm run serve        # local D1 schema, then wrangler dev on http://localhost:51
 npm run portable     # write "The Diamond Sutra.html", one self-contained offline copy (git-ignored)
 npm run library      # rebuild app/data/search/ for the Library (needs ../library with npm ci and npm run build)
 npm run lexicon      # rebuild app/data/lexicon.json and readings.json, then copy new syllables into app/audio/
-                     # (needs ../book-of-changes with its Unihan file, and ../tao-of-power)
+                     # (needs ../book-of-changes with its Unihan file, ../tao-of-power, and the network)
 npm run deploy       # npm test, then wrangler deploy (needs a Cloudflare login)
 npx wrangler d1 execute diamond-sync --remote --file worker/sync-schema.sql   # only when the core schema changes
 ```
@@ -41,14 +41,19 @@ any change to the reader. Run `npm run library` after any change to
   - `chars.js`: the character drawer (reading, play buttons, meanings, the drawers that hold the character) and
     `hereReadings()`, the reading the sutra uses at each place (`data/readings.json`, from `sources/readings.json`).
     `data/lexicon.json` holds every character of the sutra (`scripts/build-lexicon.mjs`: Unihan, plus the senses,
-    parts and Shuowen lines of the tao-of-power and book-of-changes lexicons). `app/audio/` holds the syllable
+    parts and Shuowen lines of the tao-of-power and book-of-changes lexicons) and every Han character a reader can
+    tap elsewhere (English, notes, drawers, chapters). A single character in `sources/readings.json` (佛 fó) puts
+    the sutra's reading first. `app/audio/` holds the syllable
     recordings (CC BY-SA, `LICENSE.txt`), loaded on a tap. The offline copy uses the device voice.
   - The Chinese: core `js/core/column.js` and `css/column.css` (columns read top to bottom, right to left; "Lines"
     starts each clause in a new column, a mark stays with the character before it). The column is built when
-    "Read the Chinese" opens, or before a visit's place is restored with it open. Every character is a button.
+    "Read the Chinese" opens, or before a visit's place is restored with it open. Every character is a button;
+    the characters are one Tab stop (arrow keys: Up and Down by character, Left and Right by clause), and screen
+    readers get the whole text as one hidden paragraph.
   - `terms.js`: the drawers' `match` words, underlined when the page renders (first mention per block: one
     section's English, one note, one chapter). A character or word drawer matches only in sections whose Chinese
-    holds it. The words and the plain-text hash do not change.
+    holds it; the other drawers match anywhere. A word is whole (a hyphen joins words), and a word inside a link
+    already in the block stays plain. The words and the plain-text hash do not change.
   - `draw.js`: the salākā draw (1 to 32, chosen with `crypto` before the basket moves) and its basket.
   - `markup.js`: drawer links `[[shown text|id]]` in `en`, `note`, `question` and chapter bodies; `plainText()`
     gives the words a reader sees (previews and the Library export use it).
@@ -92,7 +97,8 @@ any change to the reader. Run `npm run library` after any change to
   (`wayBack()`) reopens the chapter's own visit, so its place and open `<details>` return; across days it uses
   the chapter number in `diamond:history:last`.
 - **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
-  so Back, a reload and a discarded tab return to the same place.
+  so Back, a reload and a discarded tab return to the same place. A built Chinese column's sideways place (its
+  distance from the right edge) is part of it (`cols`).
 - **Margin.** Each section's `noteAt` is a phrase found once in its English, outside its drawer links. It opens
   "In the margin" in the sheet (`marginView`); the details at the end stay. `tests/chinese.test.js` checks it.
 - **Drawers.** Markup changes no word: `tests/glossary.test.js` holds a hash of the plain text. Link a term in a
