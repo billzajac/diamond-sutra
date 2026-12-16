@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const CORE_COMMIT = '50701d3057aee72a357c2a16299e4ea17d4be009'
+export const CORE_COMMIT = '7e80fefcd834abcb6ccaa836e26676a9a154cad7'
 export const CORE_FILES = [
   ...['journal', 'sync', 'sync-ui', 'drafts', 'ui', 'trail', 'track', 'column', 'audio'].map((f) => `app/js/core/${f}.js`),
   'app/css/column.css',

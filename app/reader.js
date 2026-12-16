@@ -45,14 +45,20 @@ const han = (p) =>
     .split(/(\p{Script=Han}+)/u)
     .map((t, i) => (i % 2 ? Object.assign(el('span', '', t), { lang: 'zh-Hant' }) : t))
 // Han characters in the reader's own text (not inside another button) are buttons: each opens its character drawer.
+// Each knows its run of characters (般若 in "bōrě for 般若"), so its drawer can give the reading the sutra uses.
 const hanTap = (p) =>
-  p.split(/(\p{Script=Han})/u).map((t, i) => {
-    if (!(i % 2)) return t
-    const b = Object.assign(el('button', 'han', t), { type: 'button', lang: 'zh-Hant' })
-    b.dataset.char = t
-    b.setAttribute('aria-haspopup', 'dialog')
-    return b
-  })
+  p.split(/(\p{Script=Han}+)/u).flatMap((t, i) =>
+    i % 2
+      ? [...t].map((c, k) => {
+          const b = Object.assign(el('button', 'han', c), { type: 'button', lang: 'zh-Hant' })
+          b.dataset.char = c
+          b.dataset.run = t
+          b.dataset.i = k
+          b.setAttribute('aria-haspopup', 'dialog')
+          return b
+        })
+      : [t],
+  )
 // A drawer link is a button that names its glossary entry; an id the glossary lacks shows as plain words.
 // `at` is { n, noteAt } for a section's English: the phrase noteAt opens that section's margin note.
 const inline = (s, at = null) => {
@@ -61,6 +67,7 @@ const inline = (s, at = null) => {
     // A link, not a button: a long phrase wraps like the words around it. Without the sheet it opens the note's page.
     const mark = Object.assign(el('a', 'mark', ...han(at.noteAt)), { href: '#/p/' + at.n + '/note' })
     mark.setAttribute('aria-haspopup', 'dialog')
+    mark.setAttribute('aria-label', at.noteAt + ', margin note')
     mark.dataset.note = at.n
     return [...inline(s.slice(0, anchor)), mark, ...inline(s.slice(anchor + at.noteAt.length))]
   }
@@ -364,6 +371,8 @@ function charView(button) {
     if (n) {
       if (!hereCache.has(n)) hereCache.set(n, hereReadings(books.p[n - 1].zh, books.readings))
       here = hereCache.get(n).get(Number(button.dataset.at))
+    } else if (button.dataset.run) {
+      here = hereReadings(button.dataset.run, books.readings).get(Number(button.dataset.i))
     }
     // The drawers that hold this character: character and word drawers first, then the shortest.
     const drawers = Object.entries(books.glossary || {})
@@ -380,6 +389,7 @@ function charView(button) {
   view.key = 'char:' + c + ':' + (button.dataset.n || '') + ':' + (button.dataset.at || '')
   return view
 }
+const columns = new WeakMap() // a built slot → its column (its sideways place)
 // The Chinese of a section as columns (js/core/column.js), built when "Read the Chinese" first opens: #/all
 // holds every section, and most readers never open most of them. Each character is a button for its drawer.
 function chineseSlot(n) {
@@ -391,7 +401,7 @@ function fillChinese(details) {
   const slot = details.querySelector('.chinese-slot:empty')
   if (!slot) return
   const s = books.p[slot.dataset.n - 1]
-  const { view } = zhColumn(s.zh, {
+  const column = zhColumn(s.zh, {
     char: (cell) => {
       const b = Object.assign(el('button', 'han', cell.c), { type: 'button' })
       b.dataset.char = cell.c
@@ -403,29 +413,35 @@ function fillChinese(details) {
     layoutKey: 'diamond:column',
     label: 'Section ' + s.n + ' in Chinese, read from top to bottom, right to left',
   })
-  slot.append(view)
+  slot.append(column.view)
+  columns.set(slot, column)
   if (books.glossary) markGlossed(slot)
 }
-// Characters that a character or word drawer explains show in the accent colour.
+// Characters that a character or word drawer explains show in the accent colour. A slot not yet built is skipped.
 function markGlossed(root) {
   const slots = root.matches?.('.chinese-slot') ? [root] : root.querySelectorAll?.('.chinese-slot') || []
   for (const slot of slots) {
+    if (!slot.firstChild) continue
     const zh = [...books.p[slot.dataset.n - 1].zh]
     const covered = new Set()
     for (const g of Object.values(books.glossary))
-      if (['character', 'word'].includes(g.kind) && g.zh) {
-        const word = [...g.zh]
-        for (let i = 0; i + word.length <= zh.length; i++)
-          if (word.every((c, k) => zh[i + k] === c)) word.forEach((_, k) => covered.add(i + k))
-      }
+      if (['character', 'word'].includes(g.kind) && g.zh)
+        for (const form of g.zh.split(' · ')) {
+          const word = [...form]
+          for (let i = 0; i + word.length <= zh.length; i++)
+            if (word.every((c, k) => zh[i + k] === c)) word.forEach((_, k) => covered.add(i + k))
+        }
     for (const b of slot.querySelectorAll('button.han'))
       b.classList.toggle('glossed', covered.has(Number(b.dataset.at)))
   }
 }
 function reading(s, continuous = false) {
-  const question = el('p', 'question', ...inline(s.question))
-  question.dataset.block = String(++blocks)
-  question.dataset.n = s.n
+  const question = () => {
+    const node = el('p', 'question', ...inline(s.question))
+    node.dataset.block = String(++blocks)
+    node.dataset.n = s.n
+    return node
+  }
   return [
     ...text(s.en, { n: s.n, noteAt: s.noteAt }),
     details(
@@ -439,7 +455,7 @@ function reading(s, continuous = false) {
     ...(continuous
       ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
       : [
-          reflectionBox(s, label('A question to sit with'), question),
+          reflectionBox(s, label('A question to sit with'), question()),
           ...(books.practice.some((b) => b.n === s.n && b.id === 'one-minute')
             ? []
             : [route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
@@ -1287,7 +1303,7 @@ function store() {
   clearTimeout(pending)
   pending = undefined
   if (!visit || restoring) return
-  const place = { y: visit.y, open: visit.open }
+  const place = { y: visit.y, open: visit.open, cols: visit.cols }
   try {
     sessionStorage.setItem(placeKey(visit.token), JSON.stringify(place))
   } catch {}
@@ -1306,6 +1322,12 @@ function remember() {
   if (!visit || restoring || sheetOpen()) return
   visit.y = window.scrollY
   visit.open = Object.fromEntries(detailsNamed().map(([name, d]) => [name, d.open]))
+  // How far each built column was scrolled from its right edge, where reading starts.
+  visit.cols = Object.fromEntries(
+    [...main.querySelectorAll('.chinese-slot')]
+      .filter((slot) => columns.has(slot))
+      .map((slot) => [slot.dataset.n, Math.round(columns.get(slot).fromRight())]),
+  )
   if (pending === undefined) pending = setTimeout(store, 300)
 }
 window.addEventListener('scroll', remember, { passive: true })
@@ -1404,9 +1426,15 @@ function render() {
       () => {
         if (main.firstChild !== shown) return
         const y = scrollY
+        // The underlines can wrap lines above the reader (a button does not break across lines): keep the first
+        // paragraph in view where it was.
+        const top = [...main.querySelectorAll('p')].find((p) => p.getBoundingClientRect().bottom > 0)
+        const before = top?.getBoundingClientRect().top
         settleTerms()
         // The chips came after the place was restored. If the reader has not moved, go to the place again.
         if (restored && y === restored.at && restored.y !== y) window.scrollTo(0, restored.y)
+        else if (top && scrollY === y && top.getBoundingClientRect().top !== before)
+          window.scrollTo(0, y + top.getBoundingClientRect().top - before)
       },
       () => {},
     )
@@ -1441,7 +1469,7 @@ function render() {
   }
   const inMemory = visits.get(token)
   const saved = inMemory ? null : placeOf(token)
-  const previous = inMemory || (saved && { token, y: saved.y, open: saved.open || {} })
+  const previous = inMemory || (saved && { token, y: saved.y, open: saved.open || {}, cols: saved.cols || {} })
   visit = previous || { token, y: 0, open: {} }
   visits.set(token, visit)
   if (type === 'history' && books.history[n - 1]) noteChapterVisit(n, token)
@@ -1452,6 +1480,8 @@ function render() {
       d.open = !!previous.open[name]
       if (d.open) fillChinese(d) // now, so the place below it is right; the toggle event comes too late
     }
+    for (const slot of main.querySelectorAll('.chinese-slot'))
+      if (columns.has(slot) && previous.cols?.[slot.dataset.n] > 0) columns.get(slot).goTo(previous.cols[slot.dataset.n])
     window.scrollTo(0, previous.y)
     restored = { at: scrollY, y: previous.y }
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
@@ -1512,32 +1542,53 @@ try {
   window.addEventListener('hashchange', render)
   // "Read the Chinese" builds its column the first time it opens.
   main.addEventListener('toggle', (event) => event.target.open && fillChinese(event.target), true)
+  // A column's sideways scroll is part of the place too (a scroll event does not bubble; capture hears it).
+  main.addEventListener('scroll', (event) => event.target.classList?.contains('column-wrap') && remember(), true)
   // A tap on a margin phrase opens that section's note; a tap on a character opens its drawer.
   document.addEventListener('click', (event) => {
     const mark = event.target.closest?.('a.mark[data-note]')
     const char = !mark && event.target.closest?.('button.han[data-char]')
     if (!mark && !char) return
+    // A modified click on the margin phrase opens its page, as a link does (a new tab, a new window).
+    if (mark && (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))
+      return
     if (!sheetOpen()) {
       remember()
       store()
     }
+    // The last tap wins, as for drawer links: a drawer still loading does not open over this one.
+    termWanted = mark || char
+    // A gone, hidden or closed place opens nothing when its data arrives.
+    const stillThere = (node) =>
+      termWanted === node && node.isConnected && !node.closest('[hidden], details:not([open])')
     if (mark) {
       event.preventDefault()
-      return openSheet(marginView(Number(mark.dataset.note)), mark)
+      // The note's words are underlined like the page's, so the glossary comes first (or the note opens without).
+      return loadGlossary()
+        .catch(() => null)
+        .then(() => {
+          if (!stillThere(mark)) return
+          termWanted = null
+          if (books.glossary) settleTerms()
+          openSheet(marginView(Number(mark.dataset.note)), mark)
+        })
     }
-    termWanted = char // the last tap wins, as for drawer links
     Promise.all([
       loadData('lexicon'),
       loadData('readings'),
       loadGlossary().catch(() => null),
     ]).then(
       () => {
-        if (termWanted !== char || !char.isConnected) return
+        if (!stillThere(char)) return
         termWanted = null
+        if (books.glossary) settleTerms()
+        // The tapped character stays marked while its drawer is open, so a near miss shows.
+        for (const old of document.querySelectorAll('button.han.open')) old.classList.remove('open')
+        char.classList.add('open')
         openSheet(charView(char), char)
       },
       () => {
-        if (termWanted !== char || !char.isConnected) return
+        if (!stillThere(char)) return
         termWanted = null
         openSheet(
           () => ({

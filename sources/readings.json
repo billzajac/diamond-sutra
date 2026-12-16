@@ -1,5 +1,5 @@
 {
-  "about": "Readings of words where the sutra's Buddhist reading is not a character's first Unihan reading. Each word is found in sources/zh.json. Each source gives the reading.",
+  "about": "Readings of words and characters where the sutra's Buddhist reading is not a character's first Unihan reading. Each word is found in sources/zh.json. Each source gives the reading.",
   "words": [
     { "zh": "般若", "py": ["bō", "rě"], "source": "https://en.wiktionary.org/wiki/般若" },
     { "zh": "阿耨多羅三藐三菩提", "py": ["ā", "nòu", "duō", "luó", "sān", "miǎo", "sān", "pú", "tí"], "source": "https://en.wiktionary.org/wiki/阿耨多羅三藐三菩提" },
@@ -12,6 +12,12 @@
     { "zh": "長老", "py": ["zhǎng", "lǎo"], "source": "https://en.wiktionary.org/wiki/長老" },
     { "zh": "著", "py": ["zhuó"], "source": "https://en.wiktionary.org/wiki/著" },
     { "zh": "舍衛", "py": ["shè", "wèi"], "source": "https://en.wiktionary.org/wiki/舍" },
+    { "zh": "佛", "py": ["fó"], "source": "https://en.wiktionary.org/wiki/佛" },
+    { "zh": "地", "py": ["dì"], "source": "https://en.wiktionary.org/wiki/地" },
+    { "zh": "還", "py": ["huán"], "source": "https://en.wiktionary.org/wiki/還" },
+    { "zh": "供養", "py": ["gòng", "yǎng"], "source": "https://en.wiktionary.org/wiki/供養" },
+    { "zh": "差別", "py": ["chā", "bié"], "source": "https://en.wiktionary.org/wiki/差別" },
+    { "zh": "若干", "py": ["ruò", "gān"], "source": "https://en.wiktionary.org/wiki/若干" },
     { "zh": "相", "py": ["xiàng"], "source": "https://en.wiktionary.org/wiki/相" }
   ]
 }

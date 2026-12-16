@@ -1,11 +1,11 @@
 # The core
 
 The journal, sync and Worker core is copied byte for byte from `~/code/book-of-changes` at commit
-`50701d3057aee72a357c2a16299e4ea17d4be009`. `tests/core-copy.test.js` compares each file with that commit
+`7e80fefcd834abcb6ccaa836e26676a9a154cad7`. `tests/core-copy.test.js` compares each file with that commit
 (it skips when `../book-of-changes` is absent). Copy command, from this repository's root:
 
 ```sh
-git -C ../book-of-changes archive 50701d3057aee72a357c2a16299e4ea17d4be009 \
+git -C ../book-of-changes archive 7e80fefcd834abcb6ccaa836e26676a9a154cad7 \
   app/js/core/{journal,sync,sync-ui,drafts,ui,trail,track,column,audio}.js app/css/column.css \
   worker/{index,sync,analytics,body}.js worker/sync-schema.sql \
   tests/core/{sync,sync-fuzz,sync-worker,sync-ui,journal-sync,drafts,ui,column}.test.js \

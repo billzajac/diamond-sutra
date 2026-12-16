@@ -10,7 +10,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 const sections = JSON.parse(read('app/data/sections.json'))
 const zh = sections.map((s) => s.zh).join('\n')
-const want = [...new Set([...zh].filter((c) => /\p{Script=Han}/u.test(c)))].sort()
+// Every Han character a reader can tap: the sutra, and the English, notes, drawers, chapters and practices around it.
+const pages = ['sections', 'glossary', 'history', 'practice'].map((name) => read(`app/data/${name}.json`)).join('')
+const want = [...new Set([...pages].filter((c) => /\p{Script=Han}/u.test(c)))].sort()
 
 const unihan = {}
 for (const line of read('../book-of-changes/sources/raw/unihan/Unihan_Readings.txt').split('\n')) {
@@ -22,6 +24,8 @@ const tao = sibling('../tao-of-power/app/data/lexicon.json')
 const yijing = sibling('../book-of-changes/app/data/lexicon.json')
 const { words } = JSON.parse(read('sources/readings.json'))
 const KEEP = ['senses', 'parts', 'shuowen', 'shuowenEn']
+// A sense that names the sibling app's own book is about that book, not this one.
+const OTHER_BOOK = /Laozi|Daodejing|Tao Te Ching|Zhuangzi|hexagram|trigram|Book of Changes|Yijing|Wang Bi/i
 
 const chars = {}
 for (const c of want) {
@@ -30,9 +34,16 @@ for (const c of want) {
   // The first reading is Unihan's usual one; then the others the Xiandai Hanyu Cidian lists.
   const py = [...u.kMandarin.split(' '), ...(u.kXHC1983 || '').split(' ').map((x) => x.split(':')[1])]
   for (const w of words) [...w.zh].forEach((ch, i) => { if (ch === c) py.push(w.py[i]) })
+  // A character's own reading in the sutra (佛 fó) comes first, also where no word gives the place's reading.
+  const own = words.find((w) => w.zh === c)
+  if (own) py.unshift(own.py[0])
   const entry = { py: [...new Set(py.filter(Boolean))], def: u.kDefinition || '' }
   const rich = tao[c]?.senses ? tao[c] : yijing[c]?.senses ? yijing[c] : null
   for (const k of KEEP) if (rich?.[k]) entry[k] = rich[k]
+  if (entry.senses) entry.senses = entry.senses.filter((sense) => !OTHER_BOOK.test(sense))
+  if (entry.senses && !entry.senses.length) delete entry.senses
+  if (entry.parts?.some((part) => OTHER_BOOK.test(part.m))) delete entry.parts
+  if (OTHER_BOOK.test(entry.shuowenEn || '')) delete entry.shuowenEn
   chars[c] = entry
 }
 for (const w of words) {

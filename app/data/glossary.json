@@ -99,7 +99,7 @@
   "banruo": {
     "title": "般若 · prajñā, wisdom",
     "kind": "word",
-    "match": ["wisdom"],
+    "match": ["Perfection of Wisdom", "wisdom"],
     "zh": "般若",
     "sa": "prajñā",
     "pi": "paññā",
@@ -1635,7 +1635,7 @@
   "paramita": {
     "title": "Pāramitā · perfection",
     "kind": "idea",
-    "match": ["perfection", "pāramitā"],
+    "match": ["perfection of patience", "perfection of giving", "pāramitā"],
     "zh": "波羅蜜",
     "sa": "pāramitā",
     "pi": "pāramī, pāramitā",
@@ -1791,7 +1791,7 @@
   "ru": {
     "title": "如 · like, thus, suchness",
     "kind": "character",
-    "match": ["like", "thus"],
+    "match": ["thus"],
     "zh": "如",
     "body": "如 means like, as, or thus. It is one of the busiest characters in the sutra, in 29 of the 32 sections.\n\nIt opens the text: 如是我聞, thus I heard (Section 1). It gives the Buddha’s name 如來, thus come. It carries the similes: like a raft (Section 6), like a dream, like dew (Section 32). And it becomes suchness: 如如不動, unmoved in suchness (Section 32).\n\nThe shape joins 女, woman, which gives the sound, with 口, mouth.",
     "more": "Only Sections 9, 16 and 28 go without it.\n\nSubhūti and the Buddha use it to agree. 如是，如是, just so, just so (Sections 14, 17, 22, and 26, where it is 如是！如是！). In Section 26 he says it too soon, and then he changes his mind.\n\nSection 17 joins the name and the idea: 如來者，即諸法如義, Tathāgata means the suchness of all things. In Section 14 the Tathāgata is 如語者, one who speaks of things as they are.\n\nOne small character holds the comparison (like this) and the reality (just this). See [[Tathāgata|tathagata]] and [[suchness|suchness]].",

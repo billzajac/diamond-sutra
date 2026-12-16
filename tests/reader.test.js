@@ -857,7 +857,7 @@ test('Section 32 shows its words under the Chinese, longest first', async (t) =>
   const chips = [...d.querySelectorAll('.chips button.term')].map((b) => b.dataset.term)
   assert.deepEqual(chips, ['menghuan', 'lu'])
   assert.equal(d.querySelector('.chips .zh').lang, 'zh-Hant')
-  assert.ok(!d.querySelector('.chinese button'), 'no buttons inside the Chinese')
+  assert.equal(d.querySelector('.chinese-slot').childNodes.length, 0, 'the Chinese waits until its details opens')
 })
 
 test('the history: Begin is the path; the timeline and the map are side trips that lead back', async (t) => {
@@ -1206,7 +1206,27 @@ test('the Chinese reads in columns; a character, a margin phrase and an English 
   assert.ok(d.querySelector('.sheet .appears button.term[data-term="banruo"]'), 'its word drawer')
   d.querySelector('.sheet button[aria-label="Close"]').click()
   await until(() => !d.querySelector('.sheet-root:not([hidden])'))
+  // One Tab stop for the characters; the arrow keys move in reading order, by character and by clause.
+  const hans = [...column.querySelectorAll('button.han')]
+  assert.deepEqual(hans.filter((b) => b.tabIndex === 0).length, 1)
+  hans[0].focus()
+  hans[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+  assert.equal(d.activeElement, hans[1])
+  assert.equal(hans[1].tabIndex, 0)
+  assert.equal(hans[0].tabIndex, -1)
+  hans[1].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+  assert.equal(d.activeElement.textContent, '須', 'the next clause: 爾時， then 須菩提')
+  assert.ok(d.querySelector('.column-text').textContent === zh, 'the whole text for screen readers')
+  // A layout button keeps focus when pressed.
+  const printed = d.querySelector('.column-layout button[data-layout="printed"]')
+  printed.focus()
+  printed.click()
+  assert.equal(d.activeElement, printed)
+  assert.equal(printed.getAttribute('aria-pressed'), 'true')
+  assert.ok(!column.classList.contains('lines'))
+  d.querySelector('.column-layout button[data-layout="lines"]').click()
   // The margin phrase opens the note in the sheet.
+  assert.equal(d.querySelector('a.mark').getAttribute('aria-label'), book[12].noteAt + ', margin note')
   const mark = d.querySelector('a.mark[data-note="13"]')
   assert.equal(mark.hash, '#/p/13/note', 'without the sheet, the link opens the note')
   assert.equal(mark.textContent, book[12].noteAt)

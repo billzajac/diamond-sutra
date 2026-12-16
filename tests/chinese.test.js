@@ -14,9 +14,10 @@ const lexicon = read('app/data/lexicon.json')
 const readings = read('app/data/readings.json')
 const isHan = (c) => /\p{Script=Han}/u.test(c)
 
-test('every character of the sutra has a lexicon entry with a reading, and a recording or the device voice', () => {
+test('every character a reader can tap has a lexicon entry with a reading', () => {
   const audio = new Set(read('app/audio/index.json'))
-  for (const c of new Set([...sections.map((s) => s.zh).join('')].filter(isHan))) {
+  const pages = ['sections', 'glossary', 'history', 'practice'].map((f) => readFileSync(`app/data/${f}.json`, 'utf8')).join('')
+  for (const c of new Set([...pages].filter(isHan))) {
     assert.ok(lexicon[c]?.py?.length, c)
     assert.ok(lexicon[c].def || lexicon[c].senses, c + ' has a meaning')
   }
@@ -45,6 +46,8 @@ test('hereReadings: longer words win, places count code points like the column',
   assert.equal(here.get(cells.find((c) => c.c === '著').at).py, 'zhuó')
   assert.deepEqual(readingsFirst({ py: ['bān', 'bō'] }, { py: 'bō' }), ['bō', 'bān'])
   assert.deepEqual(readingsFirst({ py: ['bān'] }), ['bān'])
+  for (const [c, py] of Object.entries({ 佛: 'fó', 地: 'dì', 還: 'huán', 相: 'xiàng', 著: 'zhuó' }))
+    assert.equal(lexicon[c].py[0], py, `${c} reads ${py} first, as the sutra does`)
 })
 
 test('each section has one margin phrase, found once in its English and outside its drawer links', () => {
@@ -73,6 +76,10 @@ test('drawer matches are words; a character or word drawer matches only where th
   assert.deepEqual(ids('a raft', { zh: null }), ['raft'])
   assert.deepEqual(ids('Huineng', { zh: null, skip: 'huineng' }), [], 'a drawer does not link to itself')
   assert.deepEqual(ids('no perfection of wisdom', { zh: '般若波羅蜜', inside: ['Perfection of Wisdom'] }), [], 'inside a link')
+  assert.deepEqual(ids('Chan teachers', { zh: null, inside: ['Chang’an'] }), ['chan'], 'a whole word of a link, not a part')
+  assert.deepEqual(ids('titans or anti-gods', { zh: null }), [], 'a hyphen is part of the word')
+  assert.deepEqual(ids('great merit', { zh: '功德' }), ['merit'], 'an idea drawer matches in any section')
+  assert.deepEqual(ids('like a dream', { zh: '如夢幻泡影' }), ['menghuan'], '"like" is not a drawer word')
   const seen = new Set(['tathagata'])
   assert.deepEqual(ids('the Tathāgata’s words', { zh: '如來', seen }), [], 'a block names a drawer once')
   assert.deepEqual(ids('the Tathāgata’s words', { zh: '如來' }), ['tathagata'], 'a closing apostrophe is a boundary')

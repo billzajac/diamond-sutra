@@ -390,16 +390,22 @@ button.han {
   display: inline;
   padding: 0;
   border: 0;
+  border-radius: 3px;
   background: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
-  text-decoration: underline 1px color-mix(in srgb, var(--muted) 70%, transparent);
+  text-decoration: underline 1.5px color-mix(in srgb, var(--muted) 70%, transparent);
   text-underline-offset: 0.3em;
   text-decoration-skip-ink: none;
 }
 .column button.han {
+  display: inline-block;
   text-decoration: none;
+}
+/* The tapped character keeps its wash only while its drawer is open. */
+html:not(.sheet-open) .column button.han.open:not(:active) {
+  background-color: transparent;
 }
 @media (hover: hover) {
   button.han:hover {
@@ -407,14 +413,16 @@ button.han {
   }
 }
 /* The phrase that opens the section's margin note. */
+/* Solid green, where a drawer link is dotted gold: the line's shape says which is which, not only its colour. */
 a.mark,
 .page a.mark {
   color: inherit;
-  text-decoration: underline dashed var(--green);
-  text-decoration-thickness: 1.5px;
+  text-decoration: underline solid var(--green);
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
 a.mark::after {
+  content: "\2009✎"; /* for a browser without alt text in content, which drops the next line */
   content: "\2009✎" / "";
   color: var(--green);
   font-size: 0.8em;

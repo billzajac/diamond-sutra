@@ -47,8 +47,8 @@ export function charDrawer(c, entry, here, drawers = []) {
   const nodes = [h('p', { class: 'big-han', lang: 'zh-Hant', 'aria-hidden': 'true' }, c)]
   if (here) {
     nodes.push(h('p', { class: 'here' }, 'Here it reads ', h('b', {}, here.py),
-      here.word.length > 1 ? [', in ', zhSpan(here.word)] : '', '. ',
-      h('a', { class: 'source', href: here.source, target: '_blank', rel: 'noopener' }, 'Source ↗')))
+      [...here.word].length > 1 ? [', in ', zhSpan(here.word)] : '', '. ',
+      h('a', { class: 'source', href: here.source, target: '_blank', rel: 'noopener' }, 'Source for this reading ↗')))
   }
   if (readings.length) {
     nodes.push(h('p', { class: 'say-row' }, h('span', { class: 'say-label' }, 'Hear it in Mandarin'),
