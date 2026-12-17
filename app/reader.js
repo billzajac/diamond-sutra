@@ -343,22 +343,27 @@ function voiceArt(name) {
   }
   return svg
 }
+let voiceIds = 0
 function voiceCard(s) {
   const who = VOICES[s.voice.by]
   const elsewhere = books.p.filter((x) => x.voice?.by === s.voice.by && x.n !== s.n)
   const about = details(
     'Who was ' + who.name + '?',
     ...text(who.about),
-    el(
-      'p',
-      'voice-also',
-      'He speaks in the margin of ',
-      ...elsewhere.flatMap((x, i) => [
-        i ? (i === elsewhere.length - 1 ? ' and ' : ', ') : '',
-        route('p/' + x.n + '/note', 'Section ' + x.n),
-      ]),
-      '.',
-    ),
+    ...(elsewhere.length
+      ? [
+          el(
+            'p',
+            'voice-also',
+            who.he + ' speaks in the margin of ',
+            ...elsewhere.flatMap((x, i) => [
+              i ? (i === elsewhere.length - 1 ? ' and ' : ', ') : '',
+              route('p/' + x.n + '/note', 'Section ' + x.n),
+            ]),
+            '.',
+          ),
+        ]
+      : []),
     ...who.sources.map((v) => link(v.url, v.title + ' ↗', 'source')),
   )
   about.dataset.name = 'voice-' + s.n
@@ -370,12 +375,19 @@ function voiceCard(s) {
       'div',
       'voice-head',
       voiceArt(s.voice.art),
-      el('div', '', el('div', 'label', 'Another voice'), el('p', 'voice-name', who.name), el('p', 'voice-book', who.book)),
+      el(
+        'div',
+        '',
+        el('div', 'label', 'Another voice'),
+        Object.assign(el('p', 'voice-name', who.name), { id: 'voice-name-' + ++voiceIds }),
+        el('p', 'voice-book', who.dates + ' · ' + who.book),
+      ),
     ),
-    ...text(s.voice.text),
+    // The note's scope: a character or word drawer matches here as in the note.
+    ...text(s.voice.text, { n: s.n }),
     about,
   )
-  card.setAttribute('aria-label', 'Another voice: ' + who.name)
+  card.setAttribute('aria-labelledby', 'voice-name-' + voiceIds) // unique: the page and the sheet both hold a card
   return card
 }
 function margin(s) {
@@ -856,6 +868,7 @@ function figure(id) {
   const a = books.art?.[id]
   if (!a) return []
   const more = button('About this image', () => {
+    noteLeft(more)
     remember()
     store()
     openSheet(artView(id), more)
@@ -966,6 +979,7 @@ function wayBack(cls, words) {
       event.preventDefault()
       // The page being left keeps its place first; the page-wide click handler must not save the chapter instead.
       event.stopPropagation()
+      noteLeft(a)
       remember()
       store()
       try {
@@ -1211,6 +1225,7 @@ function mapPage() {
     if (g.places.length === 1) dot.dataset.term = g.places[0].id
     else
       dot.onclick = () => {
+        noteLeft(dot)
         remember()
         store()
         openSheet(
@@ -1340,6 +1355,7 @@ let visit
 // when the reader has gone Back or on in the meantime.
 let pending
 let restoring = false
+let shownToken = null // the visit on screen before this render
 let restored = null // { at, y }: where this page was scrolled to, and the place it was meant to reach
 // Browsers limit replaceState calls (WebKit: 100 in 10 s) and throw past that; the place in memory still holds.
 function keep(state) {
@@ -1378,6 +1394,8 @@ function detailsNamed() {
 function remember() {
   if (!visit || restoring || sheetOpen()) return
   visit.y = window.scrollY
+  // Read on by more than half a screen: the link left by is no longer where the reader is.
+  if (visit.left && Math.abs(visit.y - visit.left.y) > window.innerHeight / 2) visit.left = null
   visit.open = Object.fromEntries(detailsNamed().map(([name, d]) => [name, d.open]))
   // How far each built column was scrolled from its right edge, where reading starts.
   visit.cols = Object.fromEntries(
@@ -1390,26 +1408,47 @@ function remember() {
 // The link, word or character the reader left this page by (or opened a drawer from). Back to the page finds it
 // again, and it blinks when it is on screen (js/core/trail.js, as in the Tao reader). Anything outside the page
 // (the header's links) leaves no mark.
+// The record keeps the scroll at the time: once the reader has read on, it is dropped (remember()).
 configureTrail({ view: 'main', bar: 'header' })
 function noteLeft(node) {
   if (!visit) return
-  visit.left = node && main.contains(node) ? recordOf(main, node) : null
+  visit.left = node && main.contains(node) ? { ...recordOf(main, node), y: scrollY } : null
 }
+// Whole on the screen, and inside the column it sits in (a column scrolls sideways).
+function inView(node) {
+  const r = node.getBoundingClientRect()
+  const box = node.closest('.column-wrap')?.getBoundingClientRect()
+  const fits = (b) => r.top >= b.top && r.bottom <= b.bottom && r.left >= b.left && r.right <= b.right
+  return (
+    fits({ top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth }) && (!box || fits(box))
+  )
+}
+let lateBlink = null // { rec, page }: a record to try again once the glossary's words are buttons
 function blinkLeft(rec) {
+  if (!rec) return
+  const page = main.firstChild
   // After this turn, once the page has its place.
   setTimeout(() => {
-    const node = rec && findRecord(main, rec)
-    if (!node || !onScreen(node)) return
+    if (main.firstChild !== page || sheetOpen()) return
+    const node = findRecord(main, rec)
+    if (!node) {
+      if (!books.glossary) lateBlink = { rec, page }
+      return
+    }
+    if (!inView(node)) return
     blink(node)
     focusQuiet(node)
   })
 }
+const plainClick = (event) =>
+  !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 window.addEventListener('scroll', remember, { passive: true })
 main.addEventListener('toggle', remember, true)
 document.addEventListener('click', (event) => {
   const a = event.target.closest('a')
   if (a && !sheetOpen()) {
-    noteLeft(a)
+    // A link opened in another tab or window leaves this page as it is.
+    if (plainClick(event)) noteLeft(a)
     remember()
     store()
   }
@@ -1511,6 +1550,9 @@ function render() {
         if (restored && y === restored.at && restored.y !== y) window.scrollTo(0, restored.y)
         else if (top && scrollY === y && top.getBoundingClientRect().top !== before)
           window.scrollTo(0, y + top.getBoundingClientRect().top - before)
+        // The word left by may be one of the buttons that just came.
+        if (lateBlink?.page === shown) blinkLeft(lateBlink.rec)
+        lateBlink = null
       },
       () => {},
     )
@@ -1543,6 +1585,8 @@ function render() {
     token = location.hash + '-' + Date.now().toString(36) + '-' + (visits.size + 1)
     keep({ visit: token })
   }
+  const was = shownToken
+  shownToken = token
   const inMemory = visits.get(token)
   const saved = inMemory ? null : placeOf(token)
   const previous =
@@ -1562,7 +1606,8 @@ function render() {
       if (columns.has(slot) && previous.cols?.[slot.dataset.n] > 0) columns.get(slot).goTo(previous.cols[slot.dataset.n])
     window.scrollTo(0, previous.y)
     restored = { at: scrollY, y: previous.y }
-    blinkLeft(previous.left)
+    // A return, not this page drawn again (a filter, a draw).
+    if (token !== was) blinkLeft(previous.left)
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
     if (!inMemory && document.fonts && document.fonts.status !== 'loaded') {
       restoring = true

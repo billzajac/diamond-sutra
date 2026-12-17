@@ -1322,3 +1322,22 @@ test('another voice speaks in a card, not a drawer, and says who it was', async 
   )
   assert.ok(!d.querySelector('button.term[data-term="alan-watts"]'))
 })
+
+test('back to a drawer opens its More again, so the link inside it blinks', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1', shown)
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await tick()
+  d.querySelector('main button.term[data-term="shravasti"]').click()
+  await tick(20)
+  const more = [...d.querySelectorAll('.sheet details')].find((x) => x.querySelector('summary').textContent === 'More')
+  more.open = true
+  more.querySelector('button.term[data-term="xuanzang"]').click()
+  await tick(20)
+  d.querySelector('.sheet button[aria-label="Back"]').click()
+  const again = [...d.querySelectorAll('.sheet details')].find((x) => x.querySelector('summary').textContent === 'More')
+  assert.ok(again.open, 'More is open again')
+  const led = again.querySelector('button.term[data-term="xuanzang"]')
+  assert.ok(led.classList.contains('trail-blink'))
+  assert.equal(d.activeElement, led)
+})

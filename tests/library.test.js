@@ -3,6 +3,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { plainText } from '../app/markup.js'
+import { VOICES } from '../app/voices.js'
+
+// A note with its voice, as the Library holds it.
+const voiced = (s) =>
+  s.voice
+    ? [s.note, VOICES[s.voice.by].name + ' · ' + VOICES[s.voice.by].book, s.voice.text].join('\n\n')
+    : s.note
 
 test('Library search, excerpts and section links match the current text', () => {
   const read = (name) => readFileSync(new URL('../app/data/' + name, import.meta.url))
@@ -27,7 +34,7 @@ test('Library search, excerpts and section links match the current text', () => 
   assert.deepEqual(
     ex.excerpts,
     sections.flatMap((s) =>
-      [s.en, s.voice ? s.note + '\n\n' + s.voice.text : s.note, s.question].map(plainText),
+      [s.en, voiced(s), s.question].map(plainText),
     ),
     'the Library shows the words a reader sees, with no drawer markup',
   )

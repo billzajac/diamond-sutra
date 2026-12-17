@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { parseMarkup, plainText } from '../app/markup.js'
+import { VOICES, VOICE_ART } from '../app/voices.js'
 
 const read = (name) => JSON.parse(readFileSync('app/data/' + name + '.json', 'utf8'))
 const sections = read('sections')
@@ -102,4 +103,15 @@ test('every drawer can be reached from the book or from another drawer', () => {
   )
   const lost = Object.keys(glossary).filter((id) => !ids.has(id) && !chips.includes(id))
   assert.deepEqual(lost, [])
+})
+
+test('each voice in a margin names a known voice and drawing, with https sources', () => {
+  for (const s of sections.filter((x) => x.voice)) {
+    assert.ok(VOICES[s.voice.by], `section ${s.n} names an unknown voice`)
+    assert.ok(VOICE_ART[s.voice.art], `section ${s.n} names an unknown drawing`)
+  }
+  for (const v of Object.values(VOICES)) {
+    assert.ok(v.name && v.dates && v.book && v.about && v.he)
+    for (const src of v.sources) assert.match(src.url, /^https:\/\//)
+  }
 })

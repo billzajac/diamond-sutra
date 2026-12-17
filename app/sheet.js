@@ -94,6 +94,8 @@ function showSheetTop(back = false) {
   showSheetCrumbs()
   sheetReturns.length = sheetViews.length
   const ret = back && sheetReturns.at(-1)
+  // The view is built again: its <details> ("More") open as they were, so the link inside shows again.
+  if (ret) sheetBody.querySelectorAll('details').forEach((d, i) => (d.open = !!ret.open[i]))
   const left = ret && findRecord(sheetBody, ret)
   if (left) {
     sheetBody.scrollTop = ret.scrollTop
@@ -168,11 +170,15 @@ export function openSheet(view, opener = document.activeElement) {
 
 export function pushSheet(view, opener = document.activeElement) {
   // The link tapped in this view, so going back to it finds it again.
-  if (opener && sheetBody.contains(opener))
-    sheetReturns[sheetViews.length - 1] = {
-      ...recordOf(sheetBody, opener, sheetBody),
-      scrollTop: sheetBody.scrollTop,
-    }
+  // Anything else leaves no record, so an older one does not blink.
+  sheetReturns[sheetViews.length - 1] =
+    opener && sheetBody.contains(opener)
+      ? {
+          ...recordOf(sheetBody, opener, sheetBody),
+          scrollTop: sheetBody.scrollTop,
+          open: [...sheetBody.querySelectorAll('details')].map((d) => d.open),
+        }
+      : undefined
   // A drawer already in the trail: the sheet goes back to it, and the steps after it close.
   const open = view.key ? sheetViews.findIndex((v) => v.key === view.key) : -1
   if (open >= 0) sheetViews.length = open

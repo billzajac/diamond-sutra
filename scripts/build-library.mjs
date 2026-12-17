@@ -24,6 +24,7 @@ import {
 } from '../../library/site/search/deep.js'
 import { libraryEncoder } from '../../library/scripts/eval/deep-node.mjs'
 import { plainText } from '../app/markup.js'
+import { VOICES } from '../app/voices.js'
 
 const library = new URL('../../library/', import.meta.url)
 const data = new URL('../app/data/', import.meta.url)
@@ -46,10 +47,12 @@ const snip = (s, n = 170) => {
   return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t
 }
 // The Library sees the words a reader sees: drawer markup ([[text|id]]) is removed first.
-// A section's note holds its other voice too (the card in the margin).
+// A section's note holds its other voice too (the card in the margin), with the voice's name and book.
+const voiced = (note, voice) =>
+  voice ? note + '\n\n' + VOICES[voice.by].name + ' · ' + VOICES[voice.by].book + '\n\n' + voice.text : note
 const entries = sections.flatMap(({ n, title, en, note, voice, question, zh }) => [
   { n, title, type: 'section', body: plainText(en), zh },
-  { n, title, type: 'note', body: plainText(voice ? note + '\n\n' + voice.text : note) },
+  { n, title, type: 'note', body: plainText(voiced(note, voice)) },
   { n, title, type: 'question', body: plainText(question) },
 ])
 const docs = entries.map(({ n, title, type, body }) => ({

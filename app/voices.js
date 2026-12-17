@@ -5,6 +5,7 @@
 export const VOICES = {
   watts: {
     name: 'Alan Watts',
+    he: 'He', // how the card names them in “… speaks in the margin of”
     dates: '1915–1973',
     book: 'The Way of Zen, 1957',
     about:

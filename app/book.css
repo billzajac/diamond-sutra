@@ -376,7 +376,7 @@ details p {
   padding: 1rem 1.1rem 0.4rem;
   background: color-mix(in srgb, var(--bamboo) 16%, var(--paper));
   border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-radius: 18px 18px 18px 4px;
+  border-radius: 18px;
 }
 .voice::before {
   /* the bubble's tail, pointing up at the note it answers */
@@ -423,7 +423,7 @@ details p {
   to { stroke-dashoffset: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .voice-art path { animation: none; }
+  .voice-art path { animation: none; stroke-dasharray: none; }
 }
 .voice .label {
   margin: 0;
@@ -443,7 +443,12 @@ details p {
   border-top-color: color-mix(in srgb, var(--gold) 35%, transparent);
 }
 .voice-also a {
+  display: inline-flex; /* not the flex row that other links in <details> get: the commas stay in the sentence */
   white-space: nowrap;
+  text-decoration: underline;
+}
+@media (forced-colors: active) {
+  .voice-art { stroke: CanvasText; }
 }
 /* The Chinese in columns (css/column.css, a core copy): this book's colours and font. */
 .zh-column {
@@ -1584,17 +1589,32 @@ main[aria-busy="true"] {
 .trail-mark {
   box-shadow: 0 0 0 3px var(--gold);
 }
+/* A phrase that wraps gets a whole ring on each line. */
+.trail-blink,
+.trail-tap,
+.trail-mark {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* With the keyboard, the focus ring already shows the place: one ring, not two. */
+.trail-blink:focus-visible,
+.trail-mark:focus-visible {
+  animation: none;
+  box-shadow: none;
+}
 /* A crumb sits in a bar that clips outside it: its ring is drawn inside. */
 .sheet .crumb.trail-blink {
   animation-name: trail-blink-in;
 }
 @keyframes trail-blink-in {
+  0%, 33%, 66%, 100% { box-shadow: inset 0 0 0 2px transparent; }
   16%, 50%, 83% { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
 }
 .sheet .crumb.trail-mark {
   box-shadow: inset 0 0 0 2px var(--gold);
 }
 @media (forced-colors: active) {
-  .trail-blink, .trail-tap { animation: none; }
+  .trail-blink, .trail-tap, .sheet .crumb.trail-blink { animation: none; }
   .trail-blink, .trail-tap, .trail-mark { outline: 2px solid Highlight; }
+  .sheet .crumb.trail-blink, .sheet .crumb.trail-mark { outline-offset: -2px; }
 }
