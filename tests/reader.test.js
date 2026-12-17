@@ -1366,3 +1366,12 @@ test('Read the Sanskrit opens under the Chinese, with its source, and comes back
   const again = d.querySelectorAll('main details')[1]
   assert.ok(again.open && again.querySelector('p.sanskrit'), 'open, and filled before the place comes back')
 })
+
+test('the way from the Sanskrit to About lands on its own part', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/about/sanskrit')
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await tick()
+  assert.equal(d.activeElement.id, 'sanskrit')
+  assert.equal(d.activeElement.textContent, 'The Sanskrit and the Chinese')
+})

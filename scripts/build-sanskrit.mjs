@@ -42,7 +42,7 @@ const out = {
     url: 'https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_vajracchedikA-prajJApAramitA.xml',
     license: 'CC BY-NC-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
-    changes: 'Page marks removed; one sentence a line.',
+    changes: 'Split into its 32 sections; section numbers and page marks removed; one sentence a line.',
   },
   title: head.map(clean).join('\n'),
   end: clean(open[0]),
