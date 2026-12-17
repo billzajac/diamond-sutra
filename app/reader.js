@@ -1692,8 +1692,9 @@ function render() {
     ['note', 'question'].includes(target) &&
     main.querySelector('article')
   ) {
-    // The section's unnamed <details>: "Read the Chinese", then "In the margin" (the Sanskrit one has a name).
-    const note = main.querySelectorAll('details:not([data-name])')[1]
+    const note = [...main.querySelectorAll('details')].find(
+      (d) => d.querySelector('summary').textContent === 'In the margin',
+    )
     if (target === 'note') note.open = true
     const focus =
       target === 'note' ? note.querySelector('summary') : main.querySelector('.reflection')
@@ -1703,8 +1704,10 @@ function render() {
   } else if (type === 'about' && id === 'sanskrit') {
     // "Why the Chinese and the Sanskrit differ": the part about them, not the top of the page.
     const part = main.querySelector('#sanskrit')
-    part.focus({ preventScroll: true })
-    part.scrollIntoView({ block: 'start' })
+    if (part) {
+      part.focus({ preventScroll: true })
+      part.scrollIntoView({ block: 'start' })
+    }
   } else if (type === 'timeline' && id) {
     // A chapter's own time: the first century shown from there on (a century with no events has no section).
     const at = [...main.querySelectorAll('section.century')].find(

@@ -115,3 +115,17 @@ test('each voice in a margin names a known voice and drawing, with https sources
     for (const src of v.sources) assert.match(src.url, /^https:\/\//)
   }
 })
+
+test('the Sanskrit has 32 clean sections, with its title, colophon and license', () => {
+  const sa = JSON.parse(readFileSync(new URL('../app/data/sanskrit.json', import.meta.url), 'utf8'))
+  assert.equal(sa.sections.length, 32)
+  for (const [i, text] of sa.sections.entries()) {
+    assert.ok(!/vaidya|@/.test(text), `section ${i + 1} keeps a page mark or @`)
+    // A verse keeps its own number (Section 26 ends "|| 2 ||"); the section's number goes.
+    assert.ok(!text.endsWith('|| ' + (i + 1) + ' ||'), `section ${i + 1} keeps its number`)
+  }
+  assert.match(sa.title, /^vajracchedikā/)
+  assert.match(sa.end, /samāptā/)
+  assert.match(sa.sections[0], /^evaṃ mayā śrutam/)
+  assert.equal(sa.source.license, 'CC BY-NC-SA 4.0')
+})
