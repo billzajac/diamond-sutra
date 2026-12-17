@@ -15,6 +15,7 @@ npm test             # node --test tests/*.test.js tests/core/*.test.js (Node 22
 npm run serve        # local D1 schema, then wrangler dev on http://localhost:5183 (app/_headers: CSP, CORS);
                      # needs .dev.vars (git-ignored): RP_ID=localhost, ORIGIN=http://localhost:5183
 npm run portable     # write "The Diamond Sutra.html", one self-contained offline copy (git-ignored)
+node scripts/build-sanskrit.mjs   # rebuild app/data/sanskrit.json from sources/vajracchedika-gretil.txt
 npm run library      # rebuild app/data/search/ for the Library (needs ../library with npm ci and npm run build)
 npm run lexicon      # rebuild app/data/lexicon.json and readings.json, then copy new syllables into app/audio/
                      # (needs ../book-of-changes with its Unihan file, ../tao-of-power, and the network)
@@ -62,6 +63,11 @@ any change to the reader. Run `npm run library` after any change to
     trail is not stacked again. Going back shows the earlier drawer at its scroll, and the link that led on
     from it blinks (core `trail.js`, as in the Tao reader); a step deeper blinks its crumb; Close blinks the
     word that opened the sheet.
+  - "Read the Sanskrit", under "Read the Chinese" (`sanskritBlock`, `fillSanskrit`): the section's Sanskrit from
+    `data/sanskrit.json`, loaded when it first opens (or before a visit's place is restored with it open; its
+    `<details>` is named `sanskrit-N`). The text is P. L. Vaidya's edition (1961) as GRETIL gives it, under
+    CC BY-NC-SA 4.0: `sources/vajracchedika-gretil.txt`, split into the edition's 32 sections by
+    `scripts/build-sanskrit.mjs` (page marks removed, one sentence a line). Keep the credit and the license link.
   - `voices.js`: other voices in the margin (Alan Watts). A section's `voice` (`{ by, art, text }`) is a card
     under its note, with a line drawing (`VOICE_ART`) and "Who was …?" (`VOICES`: who they were, and sources).
     A voice is not a drawer. Its text counts as the note's for the hash test, links and the Library.

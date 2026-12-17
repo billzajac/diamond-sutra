@@ -454,6 +454,46 @@ function charView(button) {
   view.key = 'char:' + c + ':' + (button.dataset.n || '') + ':' + (button.dataset.at || '')
   return view
 }
+// The Sanskrit of a section (data/sanskrit.json, P. L. Vaidya's edition at GRETIL), loaded when "Read the Sanskrit"
+// first opens. Its 32 sections are the edition's; they follow the Chinese divisions closely.
+function sanskritBlock(n) {
+  const slot = el('div', 'sanskrit-slot')
+  slot.dataset.n = n
+  const block = details('Read the Sanskrit', slot)
+  block.dataset.name = 'sanskrit-' + n
+  return block
+}
+function fillSanskrit(block) {
+  const slot = block.querySelector('.sanskrit-slot:not([data-state])')
+  if (!slot) return
+  const show = () => {
+    const sa = books.sanskrit
+    const n = Number(slot.dataset.n)
+    const lines = (t) => Object.assign(el('p', 'sanskrit', t), { lang: 'sa-Latn' })
+    slot.dataset.state = 'shown'
+    slot.replaceChildren(
+      ...(n === 1 ? [lines(sa.title)] : []),
+      lines(sa.sections[n - 1]),
+      ...(n === books.p.length ? [lines(sa.end)] : []),
+      el(
+        'p',
+        'sanskrit-source',
+        'P. L. Vaidya’s edition (1961), entered by the Digital Sanskrit Buddhist Canon. ' + sa.source.changes + ' ',
+        link(sa.source.licenseUrl, sa.source.license + ' ↗'),
+      ),
+      link(sa.source.url, 'The Sanskrit at GRETIL ↗', 'source'),
+      route('about', 'Why the Chinese and the Sanskrit differ  →'),
+    )
+  }
+  if (books.sanskrit) return show()
+  slot.dataset.state = 'loading'
+  slot.replaceChildren(el('p', 'sanskrit-source', 'Opening the Sanskrit…'))
+  loadData('sanskrit').then(show, () => {
+    // Closing and opening it again tries again.
+    delete slot.dataset.state
+    slot.replaceChildren(el('p', 'sanskrit-source', 'The Sanskrit didn’t load. Check the connection, then close this and open it again.'))
+  })
+}
 const columns = new WeakMap() // a built slot → its column (its sideways place)
 // The Chinese of a section as columns (js/core/column.js), built when "Read the Chinese" first opens: #/all
 // holds every section, and most readers never open most of them. Each character is a button for its drawer.
@@ -516,6 +556,7 @@ function reading(s, continuous = false) {
       ...(books.glossary ? chips(s) : [chipsSlot(s.n)]),
       route('about', 'About the source  →'),
     ),
+    sanskritBlock(s.n),
     details('In the margin', ...margin(s)),
     ...(continuous
       ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
@@ -1329,6 +1370,18 @@ function about() {
         'Read the Chinese source ↗',
         'source',
       ),
+      heading('h2', 'The Sanskrit and the Chinese'),
+      ...text(
+        'The Chinese is itself a translation. The sutra was composed in India, in a Buddhist form of [[Sanskrit|sanskrit]]. Its Sanskrit name is Vajracchedikā Prajñāpāramitā, the perfection of wisdom that cuts like a diamond. No one knows exactly when it was composed. Scholars have argued for dates from the second to the fifth century.\n\n[[Kumārajīva|kumarajiva]]’s team made this Chinese in 401 or 402. As far as we know, that is older than any Sanskrit copy that survives. The oldest Sanskrit copies are birch-bark manuscripts: one found at [[Gilgit|gilgit]] in 1931, and one from Bamiyan in Afghanistan, now in the Schøyen Collection. So the oldest witness to the sutra’s words is a translation.\n\nOthers translated it again from Sanskrit: Bodhiruci in 509, Paramārtha in 558, Xuanzang twice in the seventh century, and Yijing in 703. There are Tibetan translations and Central Asian versions too. Kumārajīva’s Chinese is the one most people chanted. It is the text of the printed scroll of 868, and the one Chan grew up with.\n\nOpen “Read the Sanskrit” under the Chinese to see the Sanskrit of each section. It comes from a modern edition, P. L. Vaidya’s (1961), so it doesn’t always say what Kumārajīva’s Chinese says. Its thirty-two divisions follow the Chinese ones closely, not exactly. I love finding the differences. In Section 26 the Sanskrit gives two verses, and the Chinese keeps only the first.',
+      ),
+      route('history/5', 'A room full of translators  →', 'source'),
+      link('https://en.wikipedia.org/wiki/Diamond_Sutra', 'Wikipedia · Diamond Sutra ↗', 'source'),
+      link(
+        'https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_vajracchedikA-prajJApAramitA.xml',
+        'The Sanskrit at GRETIL (CC BY-NC-SA 4.0) ↗',
+        'source',
+      ),
+      heading('h2', 'Reading here'),
       ...text(
         'I’ve kept the repetitions. Sometimes I need to hear a question several times. Sometimes it takes me that long to notice that the answer has changed.\n\nOpen “In the margin” for a personal reading. The reflections, questions and meditations are ours. The historical chapters link to their sources.',
       ),
@@ -1464,6 +1517,13 @@ function needs(type, id) {
   if (type === 'history' && id) return { extras: ['timeline', 'art', 'glossary'] }
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
+  // A section whose place comes back with "Read the Sanskrit" open: the Sanskrit first, so the place is right.
+  if (type === 'p' || type === 'all') {
+    const token = history.state?.visit
+    const open = token && (visits.get(token) || placeOf(token))?.open
+    if (open && Object.entries(open).some(([name, on]) => on && name.startsWith('sanskrit-')))
+      return { extras: ['sanskrit'] }
+  }
   return {}
 }
 let waitedFor = '' // the hash whose data was waited for once, so a failed load does not wait again
@@ -1600,7 +1660,11 @@ function render() {
     // A place saved by the version before names were used holds a list.
     for (const [name, d] of detailsNamed()) {
       d.open = !!previous.open[name]
-      if (d.open) fillChinese(d) // now, so the place below it is right; the toggle event comes too late
+      if (d.open) {
+        // now, so the place below it is right; the toggle event comes too late
+        fillChinese(d)
+        fillSanskrit(d)
+      }
     }
     for (const slot of main.querySelectorAll('.chinese-slot'))
       if (columns.has(slot) && previous.cols?.[slot.dataset.n] > 0) columns.get(slot).goTo(previous.cols[slot.dataset.n])
@@ -1622,7 +1686,8 @@ function render() {
     ['note', 'question'].includes(target) &&
     main.querySelector('article')
   ) {
-    const note = main.querySelectorAll('details')[1]
+    // The section's unnamed <details>: "Read the Chinese", then "In the margin" (the Sanskrit one has a name).
+    const note = main.querySelectorAll('details:not([data-name])')[1]
     if (target === 'note') note.open = true
     const focus =
       target === 'note' ? note.querySelector('summary') : main.querySelector('.reflection')
@@ -1665,7 +1730,15 @@ try {
   startJournal()
   window.addEventListener('hashchange', render)
   // "Read the Chinese" builds its column the first time it opens.
-  main.addEventListener('toggle', (event) => event.target.open && fillChinese(event.target), true)
+  main.addEventListener(
+    'toggle',
+    (event) => {
+      if (!event.target.open) return
+      fillChinese(event.target)
+      fillSanskrit(event.target)
+    },
+    true,
+  )
   // A column's sideways scroll is part of the place too (a scroll event does not bubble; capture hears it).
   main.addEventListener('scroll', (event) => event.target.classList?.contains('column-wrap') && remember(), true)
   // A tap on a margin phrase opens that section's note; a tap on a character opens its drawer.

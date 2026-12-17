@@ -368,6 +368,19 @@ summary {
 details p {
   font-size: 1.22rem;
 }
+/* The Sanskrit (reader.js fillSanskrit): one sentence a line, in its own voice. */
+.sanskrit {
+  white-space: pre-line;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  hyphens: none;
+  color: var(--ink);
+}
+.sanskrit-source {
+  font: 500 0.88rem/1.5 var(--sans);
+  color: var(--muted);
+}
 /* Another voice in the margin (reader.js voiceCard): a card that answers the note, with a line drawing that
    draws itself in when the card shows. */
 .voice {

@@ -143,7 +143,8 @@ test('read, navigate, write, save and return, with and without storage', async (
   goTo(w, '#/p/99')
   assert.equal(d.querySelector('h1').textContent, 'Page not found')
   goTo(w, '#/p/7/note')
-  assert.ok(d.querySelectorAll('details')[1].open)
+  const margin = [...d.querySelectorAll('details')].find((x) => x.querySelector('summary').textContent === 'In the margin')
+  assert.ok(margin.open, 'the note opens, not the Sanskrit above it')
   goTo(w, '#/p/7/question')
   assert.equal(d.activeElement.className, 'reflection')
   const box = d.querySelector('.reflection textarea')
@@ -154,14 +155,14 @@ test('read, navigate, write, save and return, with and without storage', async (
     JSON.parse(readFileSync('app/data/sections.json', 'utf8'))[6].question,
   )
   goTo(w, '#/all')
-  const sections = d.querySelectorAll('details')
+  const sections = d.querySelectorAll('details:not([data-name])')
   sections[2].open = true // the second section's Chinese: the summaries repeat, so the place counts
   w.scrollTo(0, 1234)
   w.dispatchEvent(new w.Event('scroll'))
   goTo(w, '#/p/2')
   await back(w)
   assert.deepEqual(
-    [...d.querySelectorAll('details')].slice(0, 4).map((x) => x.open),
+    [...d.querySelectorAll('details:not([data-name])')].slice(0, 4).map((x) => x.open),
     [false, false, true, false],
   )
   assert.equal(w.scrollY, 1234)
@@ -194,7 +195,7 @@ test('a reload or a discarded tab returns to the same place, also from a place s
   t.after(() => older.window.close())
   assert.equal(older.window.scrollY, 300)
   assert.deepEqual(
-    [...older.window.document.querySelectorAll('details')].map((x) => x.open),
+    [...older.window.document.querySelectorAll('details:not([data-name])')].map((x) => x.open),
     [false, true],
   )
 })
@@ -1340,4 +1341,28 @@ test('back to a drawer opens its More again, so the link inside it blinks', asyn
   const led = again.querySelector('button.term[data-term="xuanzang"]')
   assert.ok(led.classList.contains('trail-blink'))
   assert.equal(d.activeElement, led)
+})
+
+test('Read the Sanskrit opens under the Chinese, with its source, and comes back open', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/26')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  await tick()
+  const [zh, sa] = d.querySelectorAll('main details')
+  assert.equal(zh.querySelector('summary').textContent, 'Read the Chinese')
+  assert.equal(sa.querySelector('summary').textContent, 'Read the Sanskrit')
+  sa.open = true
+  sa.dispatchEvent(new w.Event('toggle'))
+  await until(() => sa.querySelector('p.sanskrit'))
+  const text = sa.querySelector('p.sanskrit')
+  assert.equal(text.lang, 'sa-Latn')
+  assert.match(text.textContent, /ye māṃ rūpeṇa cādrākṣur/, 'the verse of Section 26')
+  assert.ok(!/vaidya|@/.test(text.textContent), 'no page marks')
+  assert.ok(sa.querySelector('a[href="https://creativecommons.org/licenses/by-nc-sa/4.0/"]'))
+  w.dispatchEvent(new w.Event('scroll'))
+  goTo(w, '#/p/27')
+  await back(w)
+  const again = d.querySelectorAll('main details')[1]
+  assert.ok(again.open && again.querySelector('p.sanskrit'), 'open, and filled before the place comes back')
 })
