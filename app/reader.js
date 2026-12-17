@@ -63,7 +63,10 @@ const hanTap = (p) =>
   )
 // "Section 22" or "Sections 12, 15 and 32" in a note, a drawer or a chapter: each number links to its section.
 // The words stay as they are (the plain-text hash does not change).
-const SECTION_REFS = /\bSections? \d{1,2}(?:(?:, and |, or |, | and | or | to | through |[–—-])\d{1,2})*\b/gi
+// "Section" takes a range only ("Section 20 through 22"); a list needs "Sections", so "Section 1, 20 years later"
+// links 1 alone.
+const SECTION_REFS =
+  /\bSections \d{1,2}(?:(?:, and |, or |, | and | or | to | through |[–—-])\d{1,2})*\b|\bSection \d{1,2}(?:(?: to | through |[–—-])\d{1,2})?\b/gi
 function sectionLinks(s) {
   const out = []
   let last = 0
@@ -1606,10 +1609,23 @@ function reopenTrail() {
       return history.back()
     }
     const opener = visit?.left ? findRecord(main, visit.left) : null
-    // A character drawer opened from the column: its character is marked again, as on a tap.
-    if (opener?.matches?.('button.han') && trail.keys[0].startsWith('char:')) {
-      for (const old of document.querySelectorAll('button.han.open')) old.classList.remove('open')
-      opener.classList.add('open')
+    // A character drawer opened from the column: its character is marked again, as on a tap. Found by its place
+    // in the key (section and index), so it is marked even when the record of the link left by was dropped.
+    if (trail.keys[0].startsWith('char:')) {
+      const [, , n, at] = trail.keys[0].split(':').map((part) => {
+        try {
+          return decodeURIComponent(part)
+        } catch {
+          return part
+        }
+      })
+      const char =
+        (/^\d+$/.test(n) && /^\d+$/.test(at) && main.querySelector(`button.han[data-n="${n}"][data-at="${at}"]`)) ||
+        (opener?.matches?.('button.han') ? opener : null)
+      if (char) {
+        for (const old of document.querySelectorAll('button.han.open')) old.classList.remove('open')
+        char.classList.add('open')
+      }
     }
     reopenSheet(views, trail, opener)
   })

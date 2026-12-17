@@ -1472,7 +1472,7 @@ test('section numbers joined by a hyphen, a dash or "through" link each number',
   await tick(20)
   w.diamondBook.glossary = {
     ...w.diamondBook.glossary,
-    ranges: { title: 'Ranges', kind: 'idea', body: 'See Sections 12-15, Section 20 through 22 and sections 7—9.', sources: [{ title: 'S', url: 'https://example.org/' }] },
+    ranges: { title: 'Ranges', kind: 'idea', body: 'See Sections 12-15, Section 20 through 22 and sections 7—9. Section 1, 20 years later.', sources: [{ title: 'S', url: 'https://example.org/' }] },
   }
   const term = d.createElement('button')
   term.className = 'term'
@@ -1483,8 +1483,9 @@ test('section numbers joined by a hyphen, a dash or "through" link each number',
   const links = [...d.querySelectorAll('.sheet-body a.section-link')].map((a) => [a.textContent, a.getAttribute('href')])
   assert.deepEqual(links, [
     ['Sections 12', '#/p/12'], ['15', '#/p/15'], ['Section 20', '#/p/20'], ['22', '#/p/22'], ['sections 7', '#/p/7'], ['9', '#/p/9'],
-  ])
-  assert.equal(d.querySelector('.sheet-body p').textContent, 'See Sections 12-15, Section 20 through 22 and sections 7—9.')
+    ['Section 1', '#/p/1'],
+  ], 'a list needs "Sections": the 20 of "20 years" stays plain')
+  assert.equal(d.querySelector('.sheet-body p').textContent, 'See Sections 12-15, Section 20 through 22 and sections 7—9. Section 1, 20 years later.')
 })
 
 test('a kept character drawer opens again from its key', async (t) => {
@@ -1538,4 +1539,29 @@ test('a place keeps the block at the top of the screen; a page change does not g
   await back(w)
   await tick(20)
   assert.equal(w.scrollY, 1010)
+})
+
+test('a kept character drawer: a run with a colon keeps its key, and its character in the column is marked', async (t) => {
+  const key = ['char', '如', '', '', '如:是', '0'].map(encodeURIComponent).join(':')
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1', (w) => {
+    w.history.replaceState({ visit: 'c' }, '')
+    w.history.pushState({ visit: 'c', sheet: true, trail: { id: 'c2', keys: [key], returns: [], scroll: 0, open: [], left: null } }, '')
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  await until(() => d.querySelector('[role="dialog"]') && !d.querySelector('[role="dialog"]').closest('[hidden]'))
+  // The drawer built again gives the same key: what the page keeps on leaving.
+  w.dispatchEvent(new w.Event('pagehide'))
+  assert.equal(w.history.state.trail.keys[0], key)
+
+  const col = ['char', '如', '1', '0', '', ''].map(encodeURIComponent).join(':')
+  const page = openBook('https://diamond.windupworkshop.com/#/p/1', (w2) => {
+    w2.history.replaceState({ visit: 'm', y: 0, open: { 0: true } }, '')
+    w2.history.pushState({ visit: 'm', y: 0, open: { 0: true }, sheet: true, trail: { id: 'c3', keys: [col], returns: [], scroll: 0, open: [], left: null } }, '')
+  })
+  t.after(() => page.window.close())
+  const p = page.window.document
+  await until(() => p.querySelector('[role="dialog"]') && !p.querySelector('[role="dialog"]').closest('[hidden]'))
+  assert.ok(p.querySelector('button.han[data-n="1"][data-at="0"]')?.classList.contains('open'), 'the character is marked')
 })
