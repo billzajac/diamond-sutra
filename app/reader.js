@@ -159,7 +159,7 @@ function home() {
       'cover',
       Object.assign(label('金 剛 般 若 波 羅 蜜 經'), { lang: 'zh-Hant' }),
       heading('h1', 'The Diamond Sutra'),
-      el('i', '', 'Where do I end?'),
+      el('p', 'tagline', 'Where do I end?'),
       el(
         'div',
         'actions',
@@ -865,9 +865,9 @@ function drawerView(id) {
     const tongue = (key, name) =>
       key !== id && books.glossary[key] ? termButton(key, name) : name
     if (g.sa)
-      forms.push(el('span', '', tongue('sanskrit', 'Sanskrit'), ' ', Object.assign(el('i', '', g.sa), { lang: 'sa-Latn' })))
+      forms.push(el('span', '', tongue('sanskrit', 'Sanskrit'), ' ', Object.assign(el('span', 'foreign', g.sa), { lang: 'sa-Latn' })))
     if (g.pi)
-      forms.push(el('span', '', tongue('pali', 'Pāli'), ' ', Object.assign(el('i', '', g.pi), { lang: 'pi-Latn' })))
+      forms.push(el('span', '', tongue('pali', 'Pāli'), ' ', Object.assign(el('span', 'foreign', g.pi), { lang: 'pi-Latn' })))
     // The page under the sheet is where the reader already is: it is left out.
     // The timeline at a century is still the timeline.
     const [kind, at] = location.hash.slice(2).split('/')

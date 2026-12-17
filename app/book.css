@@ -4,11 +4,12 @@
   font-weight: 400 600;
   font-display: swap;
 }
-@font-face {
-  font-family: Book;
-  src: url(fonts/ebgaramond-italic.woff2);
-  font-style: italic;
-  font-display: swap;
+/* No italics anywhere: they read poorly on a phone. Verses sit on a tinted panel, a foreign word takes the
+   gold, a title takes weight. Nothing asks the browser to slant the font. */
+i,
+em,
+cite {
+  font-style: normal;
 }
 :root {
   --paper: #faf6ed;
@@ -170,8 +171,10 @@ h2 {
   font-size: clamp(2.8rem, 5.6vw, 5.1rem);
   margin: 0.38em 0 0.06em;
 }
-.cover i {
+.cover .tagline {
   display: block;
+  margin: 0;
+  letter-spacing: 0.01em;
   color: #f7e7be;
   font-size: clamp(1.6rem, 2.7vw, 2.3rem);
 }
@@ -335,9 +338,10 @@ p {
 }
 .verse {
   white-space: pre-line;
-  font-style: italic;
   border-left: 2px solid var(--gold);
-  padding-left: 1em;
+  padding: 0.6em 1em;
+  background: color-mix(in srgb, var(--bamboo) 14%, var(--paper));
+  border-radius: 0 10px 10px 0;
 }
 svg {
   display: block;
@@ -452,7 +456,7 @@ details p {
 }
 .voice .voice-book {
   margin: 0.1rem 0 0;
-  font: italic 500 0.96rem/1.4 var(--sans);
+  font: 500 0.96rem/1.4 var(--sans);
   color: var(--muted);
 }
 .voice .voice-who {
@@ -1466,7 +1470,7 @@ figure.art figcaption {
 }
 figure.art .art-title {
   color: var(--ink);
-  font-style: italic;
+  font-weight: 600;
 }
 button.about-art {
   min-height: 44px;
@@ -1640,4 +1644,9 @@ a.section-link {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
+}
+/* A Sanskrit or Pāli word beside a drawer's title: upright, in the gold. */
+.forms .foreign {
+  color: var(--gold);
+  font-weight: 500;
 }
