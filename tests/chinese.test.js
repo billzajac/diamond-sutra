@@ -58,6 +58,9 @@ test('each section has one margin phrase, found once in its English and outside 
     for (const m of s.en.matchAll(/\[\[[^\]]*\]\]/g))
       assert.ok(at >= m.index + m[0].length || at + s.noteAt.length <= m.index, `section ${s.n}: outside links`)
     assert.ok(!s.noteAt.includes('\n\n'), `section ${s.n}: in one paragraph`)
+    // A verse renders line by line (reader.js verseLine), so the phrase and every drawer link stay on one line.
+    assert.ok(!s.noteAt.includes('\n'), `section ${s.n}: in one verse line`)
+    for (const m of s.en.matchAll(/\[\[[^\]]*\]\]/g)) assert.ok(!m[0].includes('\n'), `section ${s.n}: a link in one line`)
   }
 })
 

@@ -37,7 +37,7 @@ test('markup changes no word the reader sees', () => {
     .join('\u0000')
   assert.equal(
     createHash('sha256').update(plain).digest('hex'),
-    '211b5a263877a7d798ea01f9044e47b97541e94a1e2490b51e7b06ea3a8bbb65',
+    'c77a4c6b752c76c8be8836bcb1ec47de06ed0992760b9e949dcf3d4ef7ce1267',
   )
 })
 
