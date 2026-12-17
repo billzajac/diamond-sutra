@@ -1634,3 +1634,10 @@ main[aria-busy="true"] {
   .trail-blink, .trail-tap, .trail-mark { outline: 2px solid Highlight; }
   .sheet .crumb.trail-blink, .sheet .crumb.trail-mark { outline-offset: -2px; }
 }
+/* "Section 22" in a note, a drawer or a chapter (reader.js sectionLinks): a link in the sentence, as in a page. */
+a.section-link {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}

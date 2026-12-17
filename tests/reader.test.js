@@ -801,7 +801,8 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.ok(dialog().closest('[hidden]'))
   assert.ok(!w.history.state?.sheet)
-  // A link that leaves the page: the sheet's entry goes first, so Back finds the page with no sheet.
+  // A link that leaves the page: the sheet's entry stays with its trail, so Back finds the page with the same
+  // drawers open again (a back swipe on a phone).
   term.click()
   await tick()
   const leave = d.createElement('a')
@@ -818,6 +819,12 @@ test('a drawer is one history entry: open, go deeper, Back closes it all, links 
     w.history.back()
   })
   assert.equal(w.location.hash, '#/p/1')
+  assert.equal(w.history.state?.sheet, true)
+  await until(() => !dialog().closest('[hidden]'))
+  assert.equal(dialog().querySelector('h2').textContent, 'Huineng', 'the drawer is open again')
+  // Close: Back from the sheet's entry finds the page with no sheet.
+  await back()
+  assert.ok(dialog().closest('[hidden]'))
   assert.ok(!w.history.state?.sheet)
 })
 
@@ -1374,4 +1381,41 @@ test('the way from the Sanskrit to About lands on its own part', async (t) => {
   await tick()
   assert.equal(d.activeElement.id, 'sanskrit')
   assert.equal(d.activeElement.textContent, 'The Sanskrit and the Chinese')
+})
+
+test('a section named in a note is a link, and Back from it brings the note and its drawers again', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/23', shown)
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  await tick()
+  // "Section N" in any text the reader writes is a link (here in a drawer of the glossary).
+  const named = [...d.querySelectorAll('main a.section-link')]
+  assert.ok(named.every((a) => /^#\/p\/\d+$/.test(a.getAttribute('href'))))
+  d.querySelector('main a.mark').click()
+  await until(() => d.querySelector('.sheet aside.voice'))
+  const who = d.querySelector('.sheet .voice-who')
+  who.open = true
+  const link = [...who.querySelectorAll('.voice-also a')].find((a) => a.textContent === 'Section 3')
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    link.click()
+  })
+  assert.equal(w.location.hash, '#/p/3/note')
+  await back(w)
+  await until(() => !d.querySelector('.sheet-root').hidden)
+  assert.equal(d.querySelector('.sheet-kind').textContent, 'In the margin')
+  assert.match(d.querySelector('.sheet h2').textContent, /Section 23/)
+  assert.ok(d.querySelector('.sheet .voice-who').open, 'the open part is open again')
+  const again = [...d.querySelectorAll('.sheet .voice-also a')].find((a) => a.textContent === 'Section 3')
+  assert.ok(again.classList.contains('trail-blink'), 'the link left by blinks')
+})
+
+test('Section numbers in text become links to their sections', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/about')
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await tick()
+  const link = [...d.querySelectorAll('main a.section-link')].find((a) => a.textContent === 'Section 26')
+  assert.equal(link?.getAttribute('href'), '#/p/26')
 })

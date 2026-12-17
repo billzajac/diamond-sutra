@@ -2,7 +2,7 @@ import { landscape } from './landscape.js'
 import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
 import { parseMarkup, plainText } from './markup.js'
-import { openSheet, sheetOpen } from './sheet.js'
+import { openSheet, reopenSheet, sheetOpen } from './sheet.js'
 import { centuryOf, centuryText, yearText } from './time.js'
 import { drawMap, mapSpot, viewFor } from './map.js'
 import {
@@ -61,6 +61,26 @@ const hanTap = (p) =>
         })
       : [t],
   )
+// "Section 22" or "Sections 12, 15 and 32" in a note, a drawer or a chapter: each number links to its section.
+// The words stay as they are (the plain-text hash does not change).
+const SECTION_REFS = /\bSections? \d{1,2}(?:(?:, and |, | and | or | to |–)\d{1,2})*\b/g
+function sectionLinks(s) {
+  const out = []
+  let last = 0
+  for (const m of s.matchAll(SECTION_REFS)) {
+    out.push(s.slice(last, m.index))
+    // The first link holds the word too ("Section 22"), so it is easy to tap; the others are their numbers.
+    const parts = m[0].split(/(\d+)/)
+    parts.splice(0, 2, parts[0] + parts[1])
+    for (const part of parts) {
+      const n = Number(part.match(/\d+$/)?.[0])
+      out.push(/\d$/.test(part) && books.p[n - 1] ? route('p/' + n, part, 'section-link') : part)
+    }
+    last = m.index + m[0].length
+  }
+  out.push(s.slice(last))
+  return out.filter((x) => x !== '')
+}
 // A drawer link is a button that names its glossary entry; an id the glossary lacks shows as plain words.
 // `at` is { n, noteAt } for a section's English: the phrase noteAt opens that section's margin note.
 const inline = (s, at = null) => {
@@ -74,7 +94,7 @@ const inline = (s, at = null) => {
     return [...inline(s.slice(0, anchor)), mark, ...inline(s.slice(anchor + at.noteAt.length))]
   }
   return parseMarkup(s).flatMap((part) => {
-    if (typeof part === 'string') return hanTap(part)
+    if (typeof part === 'string') return sectionLinks(part).flatMap((x) => (typeof x === 'string' ? hanTap(x) : [x]))
     // Before the glossary loads, every link is a button; settleTerms() turns unknown ones back into words.
     if (books.glossary && !Object.hasOwn(books.glossary, part.id)) return han(part.text)
     const term = el('button', 'term', ...han(part.text))
@@ -451,7 +471,10 @@ function charView(button) {
       .map(([id, g]) => termButton(id, el('span', '', ...han(g.title))))
     return charDrawer(c, books.lexicon[c], here, drawers)
   }
-  view.key = 'char:' + c + ':' + (button.dataset.n || '') + ':' + (button.dataset.at || '')
+  // Everything the drawer needs, so a kept trail can build it again (viewOf).
+  view.key = ['char', c, button.dataset.n, button.dataset.at, button.dataset.run, button.dataset.i]
+    .map((x) => x ?? '')
+    .join(':')
   return view
 }
 // The Sanskrit of a section (data/sanskrit.json, P. L. Vaidya's edition at GRETIL), loaded when "Read the Sanskrit"
@@ -1473,6 +1496,42 @@ function remember() {
 // (the header's links) leaves no mark.
 // The record keeps the scroll at the time: once the reader has read on, it is dropped (remember()).
 configureTrail({ view: 'main', bar: 'header' })
+// A drawer built again from its key (a trail kept in a sheet's history entry), or null.
+function viewOf(key) {
+  const [kind, a = '', b = '', c = '', d = '', e = ''] = key.split(':')
+  if (kind === 'margin') return books.p[a - 1] ? marginView(Number(a)) : null
+  if (kind === 'drawer') return knownTerm(a) ? drawerView(a) : null
+  if (kind === 'char' && books.lexicon)
+    return charView({ dataset: { char: a, n: b || undefined, at: c || undefined, run: d || undefined, i: e || undefined } })
+  return null
+}
+// Back to a sheet's history entry that keeps a trail: once the page is shown, its drawers open again.
+let reopening = null
+function reopenTrail() {
+  const state = history.state
+  const trail = state?.sheet && state.trail
+  if (!trail || sheetOpen() || reopening === state) return
+  reopening = state
+  const page = main.firstChild
+  const chars = trail.keys.some((k) => k.startsWith('char:'))
+  Promise.allSettled([
+    loadGlossary(),
+    ...['timeline', 'routes', 'art'].map(loadData),
+    ...(chars ? [loadData('lexicon'), loadData('readings')] : []),
+  ]).then(() => {
+    reopening = null
+    if (history.state !== state || main.firstChild !== page || sheetOpen()) return
+    if (books.glossary) settleTerms()
+    const views = []
+    for (const key of trail.keys) {
+      const view = viewOf(key)
+      if (!view) break
+      views.push(view)
+    }
+    const opener = visit?.left ? findRecord(main, visit.left) : null
+    reopenSheet(views, trail, opener)
+  })
+}
 function noteLeft(node) {
   if (!visit) return
   visit.left = node && main.contains(node) ? { ...recordOf(main, node), y: scrollY } : null
@@ -1510,13 +1569,22 @@ main.addEventListener('toggle', remember, true)
 document.addEventListener('click', (event) => {
   const a = event.target.closest('a')
   if (a && !sheetOpen()) {
-    // A link opened in another tab or window leaves this page as it is.
-    if (plainClick(event)) noteLeft(a)
+    // A link opened in another tab or window leaves this page as it is. A link in the sheet (its handler
+    // took the click) keeps the mark of what opened the sheet.
+    if (plainClick(event) && !event.defaultPrevented) noteLeft(a)
     remember()
     store()
   }
 })
 window.addEventListener('pagehide', store)
+// Back or Forward onto a sheet's entry on the page already shown (no render follows): its drawers open again.
+// When the page changes too, render() opens them once the page is in place.
+let shownHash = null
+window.addEventListener('popstate', () =>
+  setTimeout(() => {
+    if (shownHash === location.hash) reopenTrail()
+  }),
+)
 // Back means the reader moved on: a drawer still loading does not open after it.
 window.addEventListener('popstate', () => {
   termWanted = null
@@ -1735,6 +1803,8 @@ function render() {
       }
     } else window.scrollTo(0, 0)
   } else window.scrollTo(0, 0)
+  shownHash = location.hash
+  reopenTrail()
 }
 try {
   if (!globalThis.diamondBook)

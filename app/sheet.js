@@ -195,7 +195,8 @@ export function closeSheet() {
   } else hideSheet()
 }
 
-function hideSheet() {
+// leaving: the reader follows a link out of the sheet; the opener neither takes focus nor blinks.
+function hideSheet({ leaving = false } = {}) {
   sheetViews = []
   sheetLabels = []
   sheetReturns = []
@@ -208,6 +209,7 @@ function hideSheet() {
   const leaveTo = sheetLeaveTo
   sheetLeaveTo = ''
   // A link to the page already open needs no navigation: focus goes back as on a plain close.
+  if (leaving) return
   if (leaveTo && leaveTo !== location.hash) location.hash = leaveTo
   else if (sheetOpener?.isConnected) {
     // The word or phrase that opened the sheet blinks where it is.
@@ -216,13 +218,77 @@ function hideSheet() {
   } else document.querySelector('main')?.focus({ preventScroll: true })
 }
 
-// A link to another page in this book: the sheet's history entry goes first, then the page opens.
+// A link to another page in this book. The sheet's history entry stays, with the trail of drawers in it
+// (`trail`), so Back (or a back swipe) comes to the page with the same drawers open, at the same place.
 function leaveFromSheet(event) {
   const a = event.target.closest?.('a[href^="#"]')
   if (!a || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return
   event.preventDefault()
-  sheetLeaveTo = a.getAttribute('href')
-  closeSheet()
+  const href = a.getAttribute('href')
+  const trail = sheetTrail(a)
+  if (href === location.hash || !history.state?.sheet || !trail) {
+    sheetLeaveTo = href
+    return closeSheet()
+  }
+  try {
+    history.replaceState({ ...history.state, trail }, '')
+  } catch {
+    sheetLeaveTo = href
+    return closeSheet()
+  }
+  hideSheet({ leaving: true })
+  location.hash = href
+}
+
+// What the sheet shows, in a form a history entry can keep: each drawer's key, the link that led on from each,
+// the top drawer's scroll and open <details>, and the link the reader left by. Only drawers with a key can come
+// back: the trail stops before the first one without.
+function sheetTrail(left) {
+  const keys = []
+  for (const view of sheetViews) {
+    if (!view.key) break
+    keys.push(view.key)
+  }
+  if (!keys.length) return null
+  const top = keys.length === sheetViews.length
+  return {
+    keys,
+    returns: sheetReturns.slice(0, keys.length),
+    scroll: top ? sheetBody.scrollTop : 0,
+    open: top ? [...sheetBody.querySelectorAll('details')].map((d) => d.open) : [],
+    left: top && left && sheetBody.contains(left) ? recordOf(sheetBody, left, sheetBody) : null,
+  }
+}
+
+/**
+ * Shows a kept trail again (Back to a sheet's history entry): `views` are the drawers rebuilt from its keys.
+ * The history entry is already the sheet's, so nothing is pushed. The link left by blinks.
+ */
+export function reopenSheet(views, trail, opener = null) {
+  buildSheet()
+  if (sheetOpen() || !views.length) return
+  sheetViews = views
+  sheetReturns = (trail.returns || []).slice(0, views.length)
+  sheetLabels = views.map((view) => {
+    const shown = view()
+    const title = sheetEl('span', '', shown.title)
+    return title.textContent.trim() ? [...title.childNodes] : [shown.kind || 'Note']
+  })
+  sheetOpener = opener
+  sheetClosing = false
+  setPageInert(true)
+  document.documentElement.classList.add('sheet-open')
+  sheetRoot.hidden = false
+  showSheetTop()
+  if (views.length !== trail.keys.length) return
+  sheetBody.querySelectorAll('details').forEach((d, i) => (d.open = !!trail.open?.[i]))
+  sheetBody.scrollTop = trail.scroll || 0
+  const left = trail.left && findRecord(sheetBody, trail.left)
+  if (left) {
+    alignTo(left, trail.left.top, sheetBody)
+    blink(left)
+    focusQuiet(left)
+  }
 }
 
 function keepFocusIn(event) {
@@ -300,10 +366,11 @@ function pullToClose() {
 if (typeof window !== 'undefined') {
   // A reload (or a return from a source link) lands on the sheet's entry with no sheet on screen. Step back
   // onto the page's own entry, so the next Back leaves the page and does not stop on a twin of it.
-  if (history.state?.sheet) history.back()
+  // An entry with a kept trail stays: the reader opens its drawers again (reopenSheet).
+  if (history.state?.sheet && !history.state.trail) history.back()
   window.addEventListener('popstate', () => {
     if (sheetOpen() && !history.state?.sheet) hideSheet()
-    // Forward onto an old sheet entry: there is no sheet to show, so step back over it.
-    else if (!sheetOpen() && history.state?.sheet) history.back()
+    // Forward onto an old sheet entry with no trail: there is no sheet to show, so step back over it.
+    else if (!sheetOpen() && history.state?.sheet && !history.state.trail) history.back()
   })
 }
