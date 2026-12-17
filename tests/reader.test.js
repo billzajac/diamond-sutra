@@ -1498,3 +1498,44 @@ test('a kept character drawer opens again from its key', async (t) => {
   await until(() => d.querySelector('[role="dialog"]') && !d.querySelector('[role="dialog"]').closest('[hidden]'))
   assert.match(d.querySelector('.sheet h2').textContent, /如/)
 })
+
+test('a place keeps the block at the top of the screen; a page change does not give the old visit the new page\'s block', async (t) => {
+  const ANCHORS = 'h1, h2, h3, p, li, summary, figcaption'
+  // A layout for jsdom: each block of the page 100 px below the one before, 50 px tall; `extra` pushes them all down.
+  let extra = 0
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1', (w) => {
+    w.innerHeight = 800
+    w.HTMLElement.prototype.getBoundingClientRect = function () {
+      const blocks = [...w.document.querySelectorAll('main ' + ANCHORS.split(', ').join(', main '))]
+      const i = blocks.indexOf(this)
+      if (i < 0) return { top: 0, bottom: 0, height: 0, left: 0, right: 0, width: 0 }
+      const top = extra + i * 100 - (w.scrollY || 0)
+      return { top, bottom: top + 50, height: 50, left: 0, right: 100, width: 100 }
+    }
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  await tick(20)
+  const blocks = () => [...d.querySelectorAll('main ' + ANCHORS.split(', ').join(', main '))]
+  const at = blocks()[4]
+  w.scrollTo(0, 410)
+  w.dispatchEvent(new w.Event('scroll'))
+  await tick(350)
+  const token = w.history.state.visit
+  const saved = () => JSON.parse(w.sessionStorage.getItem(Object.keys(w.sessionStorage).find((k) => k.includes(token))))
+  assert.equal(saved().anchor.text, at.textContent.trim().slice(0, 80))
+  assert.equal(saved().anchor.top, -10)
+  // Leave for another page: the old visit keeps its own block.
+  await new Promise((resolve) => {
+    w.addEventListener('hashchange', resolve, { once: true })
+    w.location.hash = '#/p/2'
+  })
+  await tick(350)
+  assert.equal(saved().anchor.text, at.textContent.trim().slice(0, 80), 'not the new page\'s block')
+  // Something above grows by 600 px while away: Back finds the block, not the old y.
+  extra = 600
+  await back(w)
+  await tick(20)
+  assert.equal(w.scrollY, 1010)
+})

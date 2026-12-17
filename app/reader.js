@@ -532,7 +532,7 @@ function fillSanskrit(block) {
     if (!slot.isConnected) return
     show()
     // A place restored while the Sanskrit was still missing: if the reader has not moved, go to the place again.
-    if (restored && scrollY === restored.at && restored.y !== scrollY) window.scrollTo(0, restored.y)
+    if (restored && scrollY === restored.at) restoreAgain()
   }, () => slot.isConnected && failed())
 }
 const columns = new WeakMap() // a built slot → its column (its sideways place)
@@ -1443,7 +1443,7 @@ let visit
 let pending
 let restoring = false
 let shownToken = null // the visit on screen before this render
-let restored = null // { at, y }: where this page was scrolled to, and the place it was meant to reach
+let restored = null // { at, y, place }: where this page was scrolled to, the place it was meant to reach, its record
 // Browsers limit replaceState calls (WebKit: 100 in 10 s) and throw past that; the place in memory still holds.
 function keep(state) {
   try {
@@ -1463,7 +1463,8 @@ function store() {
   clearTimeout(pending)
   pending = undefined
   if (!visit || restoring) return
-  visit.anchor = anchorOf()
+  // Right after a page change the old visit is stored once more: the screen shows the new page then.
+  if (visit.page === main.firstChild) visit.anchor = anchorOf()
   const place = { y: visit.y, open: visit.open, cols: visit.cols, left: visit.left, anchor: visit.anchor }
   try {
     sessionStorage.setItem(placeKey(visit.token), JSON.stringify(place))
@@ -1477,8 +1478,9 @@ function anchorOf() {
   for (const node of main.querySelectorAll(ANCHORS)) {
     const box = node.getBoundingClientRect()
     if (box.bottom <= 0 || !box.height) continue
+    if (box.top >= window.innerHeight) return null
     const text = node.textContent.trim().slice(0, 80)
-    return text ? { text, top: Math.round(box.top) } : null
+    if (text) return { text, top: Math.round(box.top) }
   }
   return null
 }
@@ -1495,6 +1497,14 @@ function placeY(place) {
     if (best === null || Math.abs(y - place.y) < Math.abs(best - place.y)) best = y
   }
   return best === null ? place.y : Math.max(0, Math.round(best))
+}
+// Something above the place changed its height after the restore (the Sanskrit came, the underlines wrapped):
+// go to the place again, found by its anchor.
+function restoreAgain() {
+  const y = restored.place ? placeY(restored.place) : restored.y
+  if (y === scrollY) return
+  window.scrollTo(0, y)
+  restored = { ...restored, at: scrollY, y }
 }
 // Each <details> by a stable name: its data-name, "more" for the Sync box's More, else its place among the
 // unnamed ones (the Journal page's number of <details> changes; the sections' ones do not).
@@ -1758,7 +1768,7 @@ function render() {
         const before = top?.getBoundingClientRect().top
         settleTerms()
         // The chips came after the place was restored. If the reader has not moved, go to the place again.
-        if (restored && y === restored.at && restored.y !== y) window.scrollTo(0, restored.y)
+        if (restored && y === restored.at) restoreAgain()
         else if (top && scrollY === y && top.getBoundingClientRect().top !== before)
           window.scrollTo(0, y + top.getBoundingClientRect().top - before)
         // The word left by may be one of the buttons that just came.
@@ -1804,6 +1814,7 @@ function render() {
     inMemory ||
     (saved && { token, y: saved.y, open: saved.open || {}, cols: saved.cols || {}, left: saved.left, anchor: saved.anchor })
   visit = previous || { token, y: 0, open: {} }
+  visit.page = main.firstChild // its anchor is read only while this page shows (store)
   visits.set(token, visit)
   if (type === 'history' && books.history[n - 1]) noteChapterVisit(n, token)
   main.focus({ preventScroll: true })
@@ -1823,7 +1834,7 @@ function render() {
       if (columns.has(slot) && previous.cols?.[slot.dataset.n] > 0) columns.get(slot).goTo(previous.cols[slot.dataset.n])
     const y = placeY(previous)
     window.scrollTo(0, y)
-    restored = { at: scrollY, y }
+    restored = { at: scrollY, y, place: previous }
     // A return, not this page drawn again (a filter, a draw).
     if (token !== was) blinkLeft(previous.left)
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
@@ -1835,7 +1846,7 @@ function render() {
         if (main.firstChild === page) {
           const y = placeY(previous)
           window.scrollTo(0, y)
-          restored = { at: scrollY, y }
+          restored = { at: scrollY, y, place: previous }
         }
       })
     }
