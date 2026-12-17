@@ -10,6 +10,12 @@ are not ours. They keep their own terms:
   public domain.
 - Fonts (app/fonts/): EB Garamond, SIL Open Font License
   (app/fonts/ebgaramond-OFL.txt).
+- Sanskrit text (P. L. Vaidya's edition, 1961, entered by the Digital Sanskrit
+  Buddhist Canon Input Project, via GRETIL; sources/vajracchedika-gretil.txt and
+  app/data/sanskrit.json, also inside the offline copy): CC BY-NC-SA 4.0
+  (sources/vajracchedika-gretil.LICENSE.txt). Non-commercial use only.
+- Mandarin syllable recordings (app/audio/): Chen Wang, CC BY-SA
+  (app/audio/LICENSE.txt).
 
 Thích Nhất Hạnh's teaching on the Diamond Sutra and his Touching the Earth
 practice inspired this project. His text is not included here.

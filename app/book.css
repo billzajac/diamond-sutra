@@ -381,6 +381,9 @@ details p {
   font: 500 0.88rem/1.5 var(--sans);
   color: var(--muted);
 }
+.sanskrit-source a {
+  display: inline-flex; /* not the flex row that other links in <details> get: it stays in the credit */
+}
 /* Another voice in the margin (reader.js voiceCard): a card that answers the note, with a line drawing that
    draws itself in when the card shows. */
 .voice {

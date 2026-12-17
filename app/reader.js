@@ -399,7 +399,7 @@ function margin(s) {
       ? [
           ...text(PARALLELS[s.n]),
           link(
-            'https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_vajracchedikA-prajJApAramitA.xml',
+            'https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm',
             'Compare the Sanskrit at GRETIL ↗',
             'source',
           ),
@@ -488,17 +488,21 @@ function fillSanskrit(block) {
     )
   }
   if (books.sanskrit) return show()
+  const failed = () => {
+    // Closing and opening it again tries again (the toggle listener clears the state).
+    slot.dataset.state = 'failed'
+    slot.replaceChildren(el('p', 'sanskrit-source', 'The Sanskrit didn’t load. Check the connection, then close this and open it again.'))
+  }
+  // A place restored after the wait for the Sanskrit failed: no second request now.
+  if (failedExtras.has('sanskrit') && block.dataset.restoring) return failed()
   slot.dataset.state = 'loading'
   slot.replaceChildren(el('p', 'sanskrit-source', 'Opening the Sanskrit…'))
   loadData('sanskrit').then(() => {
+    if (!slot.isConnected) return
     show()
     // A place restored while the Sanskrit was still missing: if the reader has not moved, go to the place again.
     if (restored && scrollY === restored.at && restored.y !== scrollY) window.scrollTo(0, restored.y)
-  }, () => {
-    // Closing and opening it again tries again.
-    delete slot.dataset.state
-    slot.replaceChildren(el('p', 'sanskrit-source', 'The Sanskrit didn’t load. Check the connection, then close this and open it again.'))
-  })
+  }, () => slot.isConnected && failed())
 }
 const columns = new WeakMap() // a built slot → its column (its sideways place)
 // The Chinese of a section as columns (js/core/column.js), built when "Read the Chinese" first opens: #/all
@@ -1378,12 +1382,12 @@ function about() {
       ),
       Object.assign(heading('h2', 'The Sanskrit and the Chinese'), { id: 'sanskrit', tabIndex: -1 }),
       ...text(
-        'The Chinese is itself a translation. The sutra was composed in India, and it survives in a Buddhist form of [[Sanskrit|sanskrit]]. Some scholars think the earliest copies may have been in another Indian language. Its Sanskrit name is Vajracchedikā Prajñāpāramitā, the perfection of wisdom that cuts like a diamond. No one knows how long before 401 it was composed. Guesses start in the first or second century.\n\n[[Kumārajīva|kumarajiva]]’s team made this Chinese in 401 or 402. As far as we know, that is older than any Sanskrit copy that survives. The Sanskrit copies we have are later manuscripts and fragments: some found near Khotan on the [[Silk Road|silk-road]], one among the [[Gilgit|gilgit]] manuscripts, first found in 1931, and one said to come from Bamiyan in Afghanistan, now in the Schøyen Collection. So the oldest witness to the sutra’s words is a translation.\n\nOthers translated it again from Sanskrit, among them Bodhiruci in 509, Paramārtha around 560, Dharmagupta around 590, Xuanzang twice in the seventh century, and Yijing in 703. There are Tibetan translations and Central Asian versions too. Kumārajīva’s Chinese is the one most people chanted. It is the text of the printed scroll of 868, and the one Chan grew up with.\n\nOpen “Read the Sanskrit” under the Chinese to see the Sanskrit of each section. It comes from a modern edition, P. L. Vaidya’s (1961), so it doesn’t always say what Kumārajīva’s Chinese says. Its thirty-two divisions follow the Chinese ones closely, not exactly. I love finding the differences. In Section 26 the Sanskrit gives two verses, and Kumārajīva’s Chinese has only the first.',
+        'The Chinese is itself a translation. The sutra was composed in India, and it survives in a Buddhist form of [[Sanskrit|sanskrit]]. Some scholars think the earliest copies may have been in another Indian language. Its Sanskrit name is Vajracchedikā Prajñāpāramitā, the perfection of wisdom that cuts like a diamond. No one knows how long before 401 it was composed. Guesses start in the first or second century.\n\n[[Kumārajīva|kumarajiva]]’s team made this Chinese in 401 or 402. As far as we know, that is older than any Sanskrit copy that survives. The Sanskrit copies we have are later manuscripts and fragments: some found near Khotan on the [[Silk Road|silk-road]], one among the [[Gilgit|gilgit]] manuscripts, first found in 1931, and one said to come from Bamiyan in Afghanistan, now in the Schøyen Collection. So the oldest witness to the sutra’s words is a translation.\n\nOthers translated it again from Sanskrit, among them Bodhiruci in 509, Paramārtha around 560, Dharmagupta around 605, Xuanzang in 648, and Yijing in 703. There are Tibetan translations and Central Asian versions too. Kumārajīva’s Chinese is the one most people chanted. It is the text of the printed scroll of 868, and the one Chan grew up with.\n\nOpen “Read the Sanskrit” under the Chinese to see the Sanskrit of each section. It comes from a modern edition, P. L. Vaidya’s (1961), so it doesn’t always say what Kumārajīva’s Chinese says. The manuscripts have no divisions. The edition uses the Chinese thirty-two, and the wording inside them often differs. I love finding the differences. In Section 26 the Sanskrit gives two verses, and Kumārajīva’s Chinese has only the first.',
       ),
       route('history/5', 'A room full of translators  →', 'source'),
       link('https://en.wikipedia.org/wiki/Diamond_Sutra', 'Wikipedia · Diamond Sutra ↗', 'source'),
       link(
-        'https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_vajracchedikA-prajJApAramitA.xml',
+        'https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm',
         'The Sanskrit at GRETIL (CC BY-NC-SA 4.0) ↗',
         'source',
       ),
@@ -1669,7 +1673,9 @@ function render() {
       if (d.open) {
         // now, so the place below it is right; the toggle event comes too late
         fillChinese(d)
+        d.dataset.restoring = '1'
         fillSanskrit(d)
+        delete d.dataset.restoring
       }
     }
     for (const slot of main.querySelectorAll('.chinese-slot'))
@@ -1747,7 +1753,11 @@ try {
   main.addEventListener(
     'toggle',
     (event) => {
-      if (!event.target.open) return
+      if (!event.target.open) {
+        const failed = event.target.querySelector?.('.sanskrit-slot[data-state="failed"]')
+        if (failed) delete failed.dataset.state
+        return
+      }
       fillChinese(event.target)
       fillSanskrit(event.target)
     },

@@ -109,7 +109,13 @@ export const portable = () => {
     )
     .replace(
       '</html>',
-      '<!-- ' + read('fonts/ebgaramond-OFL.txt').replaceAll('--', '—') + ' --></html>',
+      () =>
+        '<!-- ' +
+        (read('fonts/ebgaramond-OFL.txt') +
+          '\n\n' +
+          readFileSync('sources/vajracchedika-gretil.LICENSE.txt', 'utf8')
+        ).replaceAll('--', '—') +
+        ' --></html>',
     )
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)

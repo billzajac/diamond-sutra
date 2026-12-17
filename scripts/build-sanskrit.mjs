@@ -5,7 +5,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const raw = readFileSync('sources/vajracchedika-gretil.txt', 'utf8')
-const body = raw.slice(raw.indexOf('\n# Text\n') + 8)
+const at = raw.indexOf('\n# Text\n')
+if (at < 0) throw Error('no "# Text" heading in the GRETIL file')
+const body = raw.slice(at + 8)
 // The title and the homage come before section 1, and the colophon after section 32.
 const lines = body.split('\n').map((l) => l.trim()).filter(Boolean)
 const start = lines.findIndex((l) => l.startsWith('evaṃ mayā śrutam'))
@@ -39,7 +41,7 @@ const out = {
   source: {
     title: 'Vajracchedikā Prajñāpāramitā, ed. P. L. Vaidya, Mahāyāna-sūtra-saṃgrahaḥ 1 (Darbhanga 1961)',
     entry: 'Digital Sanskrit Buddhist Canon Input Project, via GRETIL (SUB Göttingen)',
-    url: 'https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_vajracchedikA-prajJApAramitA.xml',
+    url: 'https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm',
     license: 'CC BY-NC-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
     changes: 'Split into its 32 sections; section numbers and page marks removed; a new line after each daṇḍa.',
