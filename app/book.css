@@ -337,9 +337,8 @@ p {
   text-underline-offset: 4px;
 }
 .verse {
-  white-space: pre-line;
   border-left: 2px solid var(--gold);
-  padding: 0.6em 1em;
+  padding: 0.6em 1em 0.6em 1.3em;
   background: color-mix(in srgb, var(--bamboo) 14%, var(--paper));
   border-radius: 0 10px 10px 0;
 }
@@ -1640,6 +1639,10 @@ main[aria-busy="true"] {
 }
 /* "Section 22" in a note, a drawer or a chapter (reader.js sectionLinks): a link in the sentence, as in a page. */
 a.section-link {
+  display: inline;
+  min-height: 0;
+  min-width: 0;
+  width: auto;
   color: var(--green);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1649,4 +1652,16 @@ a.section-link {
 .forms .foreign {
   color: var(--gold);
   font-weight: 500;
+}
+/* Each verse line is its own block with a hanging indent: a wrapped line's rest sits further in. */
+.verse .line {
+  display: block;
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+.verse .hang {
+  display: inline-block;
+  width: 0.45em;
+  margin-left: -0.45em;
+  text-indent: 0;
 }

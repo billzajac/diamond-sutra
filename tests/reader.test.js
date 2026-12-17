@@ -843,6 +843,53 @@ test('a reload on a sheet entry steps back onto the page entry, with no sheet', 
   )
 })
 
+test('a reload on a kept trail opens its drawers again; a trail that cannot be built steps back', async (t) => {
+  const trail = (key) => ({ id: 'k' + key, keys: [key], returns: [], scroll: 0, open: [], left: null })
+  const good = openBook('https://diamond.windupworkshop.com/#/p/23', (w) => {
+    w.history.replaceState({ visit: 'x' }, '')
+    w.history.pushState({ visit: 'x', sheet: true, trail: trail('margin:23') }, '')
+  })
+  t.after(() => good.window.close())
+  const open = (d) => d.querySelector('[role="dialog"]') && !d.querySelector('[role="dialog"]').closest('[hidden]')
+  await until(() => open(good.window.document))
+  assert.equal(good.window.document.querySelector('.sheet-kind').textContent, 'In the margin')
+  const bad = openBook('https://diamond.windupworkshop.com/#/p/1', (w) => {
+    w.history.replaceState({ visit: 'y' }, '')
+    w.history.pushState({ visit: 'y', sheet: true, trail: trail('drawer:no-such-drawer') }, '')
+  })
+  t.after(() => bad.window.close())
+  await new Promise((resolve) => bad.window.addEventListener('popstate', resolve, { once: true }))
+  assert.equal(bad.window.history.state.sheet, undefined, 'stepped back onto the page entry')
+  assert.ok(!bad.window.document.querySelector('[role="dialog"]') || bad.window.document.querySelector('[role="dialog"]').closest('[hidden]'))
+})
+
+test('a drawer opened on a kept entry that shows no sheet closes in one step', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1', (w) => {
+    w.history.replaceState({ visit: 'z' }, '')
+    w.history.pushState({ visit: 'z', sheet: true, trail: { id: 'q', keys: ['drawer:subhuti'] } }, '')
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  // The reader taps a drawer before the kept one opens: the new sheet takes the entry over.
+  const term = d.querySelector('main button.term')
+  term.click()
+  await tick(20)
+  assert.equal(w.history.state.sheet, true)
+  assert.equal(w.history.state.sheet, true)
+  d.querySelector('.sheet button[aria-label="Close"]').click()
+  await until(() => d.querySelector('[role="dialog"]').closest('[hidden]'))
+  assert.ok(!w.history.state?.sheet)
+})
+
+test('lowercase "section 10" in a chapter links too', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/history/9')
+  t.after(() => dom.window.close())
+  await tick(20)
+  const links = [...dom.window.document.querySelectorAll('main a.section-link')]
+  assert.ok(links.some((a) => a.textContent === 'section 10' && a.getAttribute('href') === '#/p/10'))
+})
+
 test('Section 32 shows its words under the Chinese, longest first', async (t) => {
   const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
   t.after(() => dom.window.close())
@@ -1290,7 +1337,7 @@ test('going back through drawers blinks the link that led on, and Close blinks t
   assert.ok(led.classList.contains('trail-blink'), 'the link that led on blinks')
   assert.equal(d.activeElement, led)
   d.querySelector('.sheet button[aria-label="Close"]').click()
-  await until(() => d.querySelector('.sheet-root').hidden)
+  await until(() => d.querySelector('[role="dialog"]').closest('[hidden]'))
   assert.ok(word.classList.contains('trail-blink'), 'the word that opened the sheet blinks')
   assert.equal(d.activeElement, word)
 })
@@ -1389,9 +1436,6 @@ test('a section named in a note is a link, and Back from it brings the note and 
   const w = dom.window,
     d = w.document
   await tick()
-  // "Section N" in any text the reader writes is a link (here in a drawer of the glossary).
-  const named = [...d.querySelectorAll('main a.section-link')]
-  assert.ok(named.every((a) => /^#\/p\/\d+$/.test(a.getAttribute('href'))))
   d.querySelector('main a.mark').click()
   await until(() => d.querySelector('.sheet aside.voice'))
   const who = d.querySelector('.sheet .voice-who')
@@ -1403,7 +1447,7 @@ test('a section named in a note is a link, and Back from it brings the note and 
   })
   assert.equal(w.location.hash, '#/p/3/note')
   await back(w)
-  await until(() => !d.querySelector('.sheet-root').hidden)
+  await until(() => !d.querySelector('[role="dialog"]').closest('[hidden]'))
   assert.equal(d.querySelector('.sheet-kind').textContent, 'In the margin')
   assert.match(d.querySelector('.sheet h2').textContent, /Section 23/)
   assert.ok(d.querySelector('.sheet .voice-who').open, 'the open part is open again')

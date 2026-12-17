@@ -63,7 +63,7 @@ const hanTap = (p) =>
   )
 // "Section 22" or "Sections 12, 15 and 32" in a note, a drawer or a chapter: each number links to its section.
 // The words stay as they are (the plain-text hash does not change).
-const SECTION_REFS = /\bSections? \d{1,2}(?:(?:, and |, | and | or | to |–)\d{1,2})*\b/g
+const SECTION_REFS = /\bSections? \d{1,2}(?:(?:, and |, | and | or | to |–)\d{1,2})*\b/gi
 function sectionLinks(s) {
   const out = []
   let last = 0
@@ -104,13 +104,21 @@ const inline = (s, at = null) => {
     return [term]
   })
 }
+// A verse line: a line that wraps indents its rest (a hanging indent), so a wrap never looks like a new line.
+// An opening quote mark hangs in the margin, so the words of every line start at one edge.
+function verseLine(line, scope) {
+  const quote = /^[“‘"]/.test(line) ? el('span', 'hang', line[0]) : null
+  return el('span', 'line', ...(quote ? [quote] : []), ...inline(quote ? line.slice(1) : line, scope))
+}
 // Paragraphs. `scope` is { n } for a section's own text (with noteAt for its English): the drawers' English words
 // are matched there by the section's Chinese. Each call is one block: a drawer is underlined once in it.
 let blocks = 0
 const text = (body, scope = null) => {
   const block = String(++blocks)
   return body.split('\n\n').map((p) => {
-    const node = el('p', p.includes('\n') ? 'verse' : '', ...inline(p, scope?.noteAt ? scope : null))
+    const node = p.includes('\n')
+      ? el('p', 'verse', ...p.split('\n').map((line) => verseLine(line, scope?.noteAt ? scope : null)))
+      : el('p', '', ...inline(p, scope?.noteAt ? scope : null))
     node.dataset.block = block
     if (scope?.n) node.dataset.n = scope.n
     return node
@@ -1302,14 +1310,7 @@ function mapPage() {
         noteLeft(dot)
         remember()
         store()
-        openSheet(
-          () => ({
-            kind: 'Places',
-            title: names,
-            nodes: [el('div', 'appears', ...g.places.map((p) => termButton(p.id, p.name)))],
-          }),
-          dot,
-        )
+        openSheet(placesView(g.places), dot)
       }
     frame.append(dot)
   }
@@ -1496,12 +1497,27 @@ function remember() {
 // (the header's links) leaves no mark.
 // The record keeps the scroll at the time: once the reader has read on, it is dropped (remember()).
 configureTrail({ view: 'main', bar: 'header' })
+// Close places on the map share one button, and its drawer lists them. Its key keeps their ids.
+function placesView(places) {
+  const view = () => ({
+    kind: 'Places',
+    title: places.map((p) => p.name).join(', '),
+    nodes: [el('div', 'appears', ...places.map((p) => termButton(p.id, p.name)))],
+  })
+  view.key = 'places:' + places.map((p) => p.id).join(',')
+  return view
+}
 // A drawer built again from its key (a trail kept in a sheet's history entry), or null.
 function viewOf(key) {
   const [kind, a = '', b = '', c = '', d = '', e = ''] = key.split(':')
   if (kind === 'margin') return books.p[a - 1] ? marginView(Number(a)) : null
   if (kind === 'drawer') return knownTerm(a) ? drawerView(a) : null
-  if (kind === 'char' && books.lexicon)
+  if (kind === 'places') {
+    const all = new Map(allPlaces().map((p) => [p.id, p]))
+    const places = a.split(',').map((id) => all.get(id))
+    return places.length && places.every(Boolean) ? placesView(places) : null
+  }
+  if (kind === 'char' && books.lexicon && books.readings)
     return charView({ dataset: { char: a, n: b || undefined, at: c || undefined, run: d || undefined, i: e || undefined } })
   return null
 }
@@ -1510,23 +1526,40 @@ let reopening = null
 function reopenTrail() {
   const state = history.state
   const trail = state?.sheet && state.trail
-  if (!trail || sheetOpen() || reopening === state) return
-  reopening = state
+  // A saved place (store) rewrites the entry while drawers load, so the trail is known by its id.
+  if (!Array.isArray(trail?.keys) || sheetOpen() || reopening === trail.id) return
+  reopening = trail.id
   const page = main.firstChild
   const chars = trail.keys.some((k) => k.startsWith('char:'))
   Promise.allSettled([
     loadGlossary(),
-    ...['timeline', 'routes', 'art'].map(loadData),
+    ...(trail.keys.some((k) => /^(drawer|places):/.test(k))
+      ? ['timeline', 'routes', 'art', 'map'].map(loadData)
+      : []),
     ...(chars ? [loadData('lexicon'), loadData('readings')] : []),
   ]).then(() => {
-    reopening = null
-    if (history.state !== state || main.firstChild !== page || sheetOpen()) return
+    if (reopening === trail.id) reopening = null
+    if (history.state?.trail?.id !== trail.id || main.firstChild !== page || sheetOpen()) return
     if (books.glossary) settleTerms()
     const views = []
+    // A drawer that cannot be built (its data did not come) ends the trail there.
     for (const key of trail.keys) {
       const view = viewOf(key)
-      if (!view) break
+      try {
+        if (!view) break
+        view()
+      } catch {
+        break
+      }
       views.push(view)
+    }
+    // Nothing to rebuild: the entry is a plain sheet entry with no sheet, so step back over it, as on a reload.
+    if (!views.length) {
+      const { trail: _, ...rest } = history.state
+      try {
+        history.replaceState(rest, '')
+      } catch {}
+      return history.back()
     }
     const opener = visit?.left ? findRecord(main, visit.left) : null
     reopenSheet(views, trail, opener)
@@ -1551,7 +1584,8 @@ function blinkLeft(rec) {
   const page = main.firstChild
   // After this turn, once the page has its place.
   setTimeout(() => {
-    if (main.firstChild !== page || sheetOpen()) return
+    // A kept sheet opens over the page: its own link blinks instead.
+    if (main.firstChild !== page || sheetOpen() || history.state?.trail) return
     const node = findRecord(main, rec)
     if (!node) {
       if (!books.glossary) lateBlink = { rec, page }

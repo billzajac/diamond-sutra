@@ -8,6 +8,7 @@
 import { alignTo, blink, findRecord, focusQuiet, recordOf } from './js/core/trail.js'
 
 let sheetViews = [] // functions that each give { kind, title, nodes }
+let sheetHash = null // the page the sheet opened on
 let sheetLabels = [] // a copy of each shown view's title (Chinese keeps its lang), for the crumbs
 let sheetReturns = [] // for each view left by a tap inside it: that link's record and the view's scroll
 let sheetRoot, sheetPanel, sheetKind, sheetTitle, sheetBody, sheetBackButton, sheetCrumbs, sheetOpener
@@ -80,7 +81,8 @@ function buildSheet() {
 }
 
 // back: an earlier view shows again, at its scroll, and the link that led on from it blinks.
-function showSheetTop(back = false) {
+// quiet: a kept trail opens again; it focuses and blinks its own link (reopenSheet).
+function showSheetTop(back = false, quiet = false) {
   const view = sheetViews.at(-1)()
   sheetKind.textContent = view.kind
   sheetTitle.replaceChildren(view.title)
@@ -104,6 +106,7 @@ function showSheetTop(back = false) {
     focusQuiet(left)
     return
   }
+  if (quiet) return
   sheetTitle.focus({ preventScroll: true })
   // A step deeper: the crumb of where the reader is now blinks.
   if (!back && sheetViews.length > 1) blink(sheetCrumbs.querySelector('.crumb.here'))
@@ -159,8 +162,13 @@ export function openSheet(view, opener = document.activeElement) {
   sheetOpener = opener
   sheetClosing = false
   // Without a history entry (a browser that refuses one), × and Escape still close the sheet.
+  // On a sheet's kept entry that shows no sheet (its drawers are still loading, or could not be built), the new
+  // sheet takes that entry over, so × and Back close it in one step.
+  sheetHash = location.hash
   try {
-    history.pushState({ ...history.state, sheet: true }, '')
+    const { trail, ...state } = history.state || {}
+    if (trail) history.replaceState({ ...state, sheet: true }, '')
+    else history.pushState({ ...history.state, sheet: true }, '')
   } catch {}
   setPageInert(true)
   document.documentElement.classList.add('sheet-open')
@@ -252,6 +260,7 @@ function sheetTrail(left) {
   if (!keys.length) return null
   const top = keys.length === sheetViews.length
   return {
+    id: Math.random().toString(36).slice(2),
     keys,
     returns: sheetReturns.slice(0, keys.length),
     scroll: top ? sheetBody.scrollTop : 0,
@@ -269,7 +278,8 @@ export function reopenSheet(views, trail, opener = null) {
   if (sheetOpen() || !views.length) return
   sheetViews = views
   sheetReturns = (trail.returns || []).slice(0, views.length)
-  sheetLabels = views.map((view) => {
+  // The top drawer's label comes from showSheetTop, so each drawer is built once.
+  sheetLabels = views.slice(0, -1).map((view) => {
     const shown = view()
     const title = sheetEl('span', '', shown.title)
     return title.textContent.trim() ? [...title.childNodes] : [shown.kind || 'Note']
@@ -279,8 +289,9 @@ export function reopenSheet(views, trail, opener = null) {
   setPageInert(true)
   document.documentElement.classList.add('sheet-open')
   sheetRoot.hidden = false
-  showSheetTop()
-  if (views.length !== trail.keys.length) return
+  sheetHash = location.hash
+  showSheetTop(false, true)
+  if (views.length !== trail.keys.length) return sheetTitle.focus({ preventScroll: true })
   sheetBody.querySelectorAll('details').forEach((d, i) => (d.open = !!trail.open?.[i]))
   sheetBody.scrollTop = trail.scroll || 0
   const left = trail.left && findRecord(sheetBody, trail.left)
@@ -288,7 +299,7 @@ export function reopenSheet(views, trail, opener = null) {
     alignTo(left, trail.left.top, sheetBody)
     blink(left)
     focusQuiet(left)
-  }
+  } else sheetTitle.focus({ preventScroll: true })
 }
 
 function keepFocusIn(event) {
@@ -366,10 +377,20 @@ function pullToClose() {
 if (typeof window !== 'undefined') {
   // A reload (or a return from a source link) lands on the sheet's entry with no sheet on screen. Step back
   // onto the page's own entry, so the next Back leaves the page and does not stop on a twin of it.
+  // A reopened sheet can change (deeper, back, a scroll): what it shows when the page goes is what a reload
+  // or a return from another site opens.
+  window.addEventListener('pagehide', () => {
+    if (!sheetOpen() || !history.state?.trail) return
+    const trail = sheetTrail(null)
+    try {
+      history.replaceState({ ...history.state, trail: trail || undefined }, '')
+    } catch {}
+  })
   // An entry with a kept trail stays: the reader opens its drawers again (reopenSheet).
   if (history.state?.sheet && !history.state.trail) history.back()
   window.addEventListener('popstate', () => {
-    if (sheetOpen() && !history.state?.sheet) hideSheet()
+    // A jump (the browser's history list) from a sheet to another page's sheet entry: this sheet closes.
+    if (sheetOpen() && (!history.state?.sheet || location.hash !== sheetHash)) hideSheet()
     // Forward onto an old sheet entry with no trail: there is no sheet to show, so step back over it.
     else if (!sheetOpen() && history.state?.sheet && !history.state.trail) history.back()
   })

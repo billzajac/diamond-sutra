@@ -62,7 +62,11 @@ any change to the reader. Run `npm run library` after any change to
     Inside it, "←" goes back one drawer, and a crumb goes back to any earlier one; a drawer already in the
     trail is not stacked again. Going back shows the earlier drawer at its scroll, and the link that led on
     from it blinks (core `trail.js`, as in the Tao reader); a step deeper blinks its crumb; Close blinks the
-    word that opened the sheet.
+    word that opened the sheet. A link out of the sheet keeps the sheet's entry with its trail (`trail`: each
+    drawer's `key`, the top drawer's scroll and open parts, the link left by), so Back returns to the page with
+    the same drawers (`reopenTrail` in `reader.js` rebuilds them with `viewOf(key)`).
+  - "Section 22" and "Sections 12, 15 and 32" in notes, drawers and chapters link to their sections
+    (`sectionLinks`); the words do not change.
   - "Read the Sanskrit", under "Read the Chinese" (`sanskritBlock`, `fillSanskrit`): the section's Sanskrit from
     `data/sanskrit.json`, loaded when it first opens (or before a visit's place is restored with it open; its
     `<details>` is named `sanskrit-N`). The text is P. L. Vaidya's edition (1961) as GRETIL gives it, under
@@ -126,3 +130,4 @@ any change to the reader. Run `npm run library` after any change to
   Thích Nhất Hạnh's teaching inspired the meditations; do not copy his text or any modern translation.
   History chapters link to their sources.
 - Light and dark themes follow the system setting.
+- No italics (they read poorly on a phone): a verse sits on a tinted panel, a foreign word takes the gold.
