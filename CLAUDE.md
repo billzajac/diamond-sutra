@@ -111,7 +111,8 @@ any change to the reader. Run `npm run library` after any change to
   are side trips (`sideTrips()`), offered on the contents page and in every chapter. Their way back
   (`wayBack()`) reopens the chapter's own visit, so its place and open `<details>` return; across days it uses
   the chapter number in `diamond:history:last`.
-- **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
+- **Back.** Each visit keeps its scroll place (and `anchor`: the start of the block at the top of the screen, so a
+  change above it does not move the place) and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place. A built Chinese column's sideways place (its
   distance from the right edge) is part of it (`cols`), and so is the link, word or character the reader left by
   (`left`, a `trail.js` record): it blinks on the way back when it is on screen.

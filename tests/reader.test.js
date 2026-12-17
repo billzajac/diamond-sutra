@@ -1463,3 +1463,38 @@ test('Section numbers in text become links to their sections', async (t) => {
   const link = [...d.querySelectorAll('main a.section-link')].find((a) => a.textContent === 'Section 26')
   assert.equal(link?.getAttribute('href'), '#/p/26')
 })
+
+test('section numbers joined by a hyphen, a dash or "through" link each number', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  await tick(20)
+  w.diamondBook.glossary = {
+    ...w.diamondBook.glossary,
+    ranges: { title: 'Ranges', kind: 'idea', body: 'See Sections 12-15, Section 20 through 22 and sections 7—9.', sources: [{ title: 'S', url: 'https://example.org/' }] },
+  }
+  const term = d.createElement('button')
+  term.className = 'term'
+  term.dataset.term = 'ranges'
+  d.querySelector('article p').append(term)
+  term.click()
+  await tick(20)
+  const links = [...d.querySelectorAll('.sheet-body a.section-link')].map((a) => [a.textContent, a.getAttribute('href')])
+  assert.deepEqual(links, [
+    ['Sections 12', '#/p/12'], ['15', '#/p/15'], ['Section 20', '#/p/20'], ['22', '#/p/22'], ['sections 7', '#/p/7'], ['9', '#/p/9'],
+  ])
+  assert.equal(d.querySelector('.sheet-body p').textContent, 'See Sections 12-15, Section 20 through 22 and sections 7—9.')
+})
+
+test('a kept character drawer opens again from its key', async (t) => {
+  const key = ['char', '如', '1', '0', '', ''].map(encodeURIComponent).join(':')
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/1', (w) => {
+    w.history.replaceState({ visit: 'c' }, '')
+    w.history.pushState({ visit: 'c', sheet: true, trail: { id: 'c1', keys: [key], returns: [], scroll: 0, open: [], left: null } }, '')
+  })
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await until(() => d.querySelector('[role="dialog"]') && !d.querySelector('[role="dialog"]').closest('[hidden]'))
+  assert.match(d.querySelector('.sheet h2').textContent, /如/)
+})

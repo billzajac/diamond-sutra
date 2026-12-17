@@ -63,7 +63,7 @@ const hanTap = (p) =>
   )
 // "Section 22" or "Sections 12, 15 and 32" in a note, a drawer or a chapter: each number links to its section.
 // The words stay as they are (the plain-text hash does not change).
-const SECTION_REFS = /\bSections? \d{1,2}(?:(?:, and |, | and | or | to |–)\d{1,2})*\b/gi
+const SECTION_REFS = /\bSections? \d{1,2}(?:(?:, and |, or |, | and | or | to | through |[–—-])\d{1,2})*\b/gi
 function sectionLinks(s) {
   const out = []
   let last = 0
@@ -481,7 +481,7 @@ function charView(button) {
   }
   // Everything the drawer needs, so a kept trail can build it again (viewOf).
   view.key = ['char', c, button.dataset.n, button.dataset.at, button.dataset.run, button.dataset.i]
-    .map((x) => x ?? '')
+    .map((x) => encodeURIComponent(x ?? ''))
     .join(':')
   return view
 }
@@ -1463,11 +1463,38 @@ function store() {
   clearTimeout(pending)
   pending = undefined
   if (!visit || restoring) return
-  const place = { y: visit.y, open: visit.open, cols: visit.cols, left: visit.left }
+  visit.anchor = anchorOf()
+  const place = { y: visit.y, open: visit.open, cols: visit.cols, left: visit.left, anchor: visit.anchor }
   try {
     sessionStorage.setItem(placeKey(visit.token), JSON.stringify(place))
   } catch {}
   if (history.state?.visit === visit.token) keep({ ...history.state, ...place })
+}
+// The block at the top of the screen, by the start of its text, and how far down the screen it was. A return goes
+// back to it, so a place survives a change above it (a new block, an underline that wraps a line, the font).
+const ANCHORS = 'h1, h2, h3, p, li, summary, figcaption'
+function anchorOf() {
+  for (const node of main.querySelectorAll(ANCHORS)) {
+    const box = node.getBoundingClientRect()
+    if (box.bottom <= 0 || !box.height) continue
+    const text = node.textContent.trim().slice(0, 80)
+    return text ? { text, top: Math.round(box.top) } : null
+  }
+  return null
+}
+// Where a saved place is now: its anchor block, the one with that text nearest the old place, else the old y.
+function placeY(place) {
+  const a = place.anchor
+  if (!a?.text) return place.y
+  let best = null
+  for (const node of main.querySelectorAll(ANCHORS)) {
+    if (!node.textContent.trim().startsWith(a.text)) continue
+    const box = node.getBoundingClientRect()
+    if (!box.height) continue
+    const y = scrollY + box.top - a.top
+    if (best === null || Math.abs(y - place.y) < Math.abs(best - place.y)) best = y
+  }
+  return best === null ? place.y : Math.max(0, Math.round(best))
 }
 // Each <details> by a stable name: its data-name, "more" for the Sync box's More, else its place among the
 // unnamed ones (the Journal page's number of <details> changes; the sections' ones do not).
@@ -1509,7 +1536,14 @@ function placesView(places) {
 }
 // A drawer built again from its key (a trail kept in a sheet's history entry), or null.
 function viewOf(key) {
-  const [kind, a = '', b = '', c = '', d = '', e = ''] = key.split(':')
+  // Each part is URI-encoded, so a run that holds ":" splits right (older keys have no "%", and decode as they are).
+  const [kind, a = '', b = '', c = '', d = '', e = ''] = key.split(':').map((part) => {
+    try {
+      return decodeURIComponent(part)
+    } catch {
+      return part
+    }
+  })
   if (kind === 'margin') return books.p[a - 1] ? marginView(Number(a)) : null
   if (kind === 'drawer') return knownTerm(a) ? drawerView(a) : null
   if (kind === 'places') {
@@ -1562,6 +1596,11 @@ function reopenTrail() {
       return history.back()
     }
     const opener = visit?.left ? findRecord(main, visit.left) : null
+    // A character drawer opened from the column: its character is marked again, as on a tap.
+    if (opener?.matches?.('button.han') && trail.keys[0].startsWith('char:')) {
+      for (const old of document.querySelectorAll('button.han.open')) old.classList.remove('open')
+      opener.classList.add('open')
+    }
     reopenSheet(views, trail, opener)
   })
 }
@@ -1763,7 +1802,7 @@ function render() {
   const saved = inMemory ? null : placeOf(token)
   const previous =
     inMemory ||
-    (saved && { token, y: saved.y, open: saved.open || {}, cols: saved.cols || {}, left: saved.left })
+    (saved && { token, y: saved.y, open: saved.open || {}, cols: saved.cols || {}, left: saved.left, anchor: saved.anchor })
   visit = previous || { token, y: 0, open: {} }
   visits.set(token, visit)
   if (type === 'history' && books.history[n - 1]) noteChapterVisit(n, token)
@@ -1782,8 +1821,9 @@ function render() {
     }
     for (const slot of main.querySelectorAll('.chinese-slot'))
       if (columns.has(slot) && previous.cols?.[slot.dataset.n] > 0) columns.get(slot).goTo(previous.cols[slot.dataset.n])
-    window.scrollTo(0, previous.y)
-    restored = { at: scrollY, y: previous.y }
+    const y = placeY(previous)
+    window.scrollTo(0, y)
+    restored = { at: scrollY, y }
     // A return, not this page drawn again (a filter, a draw).
     if (token !== was) blinkLeft(previous.left)
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
@@ -1792,7 +1832,11 @@ function render() {
       const page = main.firstChild
       document.fonts.ready.then(() => {
         restoring = false
-        if (main.firstChild === page) window.scrollTo(0, previous.y)
+        if (main.firstChild === page) {
+          const y = placeY(previous)
+          window.scrollTo(0, y)
+          restored = { at: scrollY, y }
+        }
       })
     }
   } else if (
