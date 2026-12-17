@@ -368,7 +368,7 @@ summary {
 details p {
   font-size: 1.22rem;
 }
-/* The Sanskrit (reader.js fillSanskrit): one sentence a line, in its own voice. */
+/* The Sanskrit (reader.js fillSanskrit): a new line after each daṇḍa. */
 .sanskrit {
   white-space: pre-line;
   font-size: 1.12rem;

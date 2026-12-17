@@ -14,4 +14,4 @@ The MIT license of this repository does not apply to these two files.
 vajracchedika-gretil.txt is GRETIL's plain-text transformation, unchanged.
 Changes in app/data/sanskrit.json: the text is split into the edition's 32 sections, plus the title and the
 colophon; each section's closing number "|| n ||", the page marks "(vajr, vaidya n)" and a stray "@" are removed;
-each sentence (after a single daṇḍa "|") starts a new line. app/data/sanskrit.json is under the same license.
+a new line starts after each single daṇḍa "|". app/data/sanskrit.json is under the same license.

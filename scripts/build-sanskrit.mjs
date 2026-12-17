@@ -31,7 +31,7 @@ const clean = (s) =>
     .replace(/@/g, '')
     .replace(/\s*\|\|\s*\d+\s*\|\|\s*$/, ' ||') // the section's own number: the reader shows it
     .replace(/[ \t]+/g, ' ')
-    // One sentence a line: after each single daṇḍa (a verse's "||" keeps its line).
+    // A new line after each single daṇḍa (a verse's "||" keeps its line).
     .replace(/ \| (?!\|)/g, ' |\n')
     .trim()
 
@@ -42,7 +42,7 @@ const out = {
     url: 'https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_vajracchedikA-prajJApAramitA.xml',
     license: 'CC BY-NC-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
-    changes: 'Split into its 32 sections; section numbers and page marks removed; one sentence a line.',
+    changes: 'Split into its 32 sections; section numbers and page marks removed; a new line after each daṇḍa.',
   },
   title: head.map(clean).join('\n'),
   end: clean(open[0]),

@@ -490,7 +490,11 @@ function fillSanskrit(block) {
   if (books.sanskrit) return show()
   slot.dataset.state = 'loading'
   slot.replaceChildren(el('p', 'sanskrit-source', 'Opening the Sanskrit…'))
-  loadData('sanskrit').then(show, () => {
+  loadData('sanskrit').then(() => {
+    show()
+    // A place restored while the Sanskrit was still missing: if the reader has not moved, go to the place again.
+    if (restored && scrollY === restored.at && restored.y !== scrollY) window.scrollTo(0, restored.y)
+  }, () => {
     // Closing and opening it again tries again.
     delete slot.dataset.state
     slot.replaceChildren(el('p', 'sanskrit-source', 'The Sanskrit didn’t load. Check the connection, then close this and open it again.'))
@@ -1374,7 +1378,7 @@ function about() {
       ),
       Object.assign(heading('h2', 'The Sanskrit and the Chinese'), { id: 'sanskrit', tabIndex: -1 }),
       ...text(
-        'The Chinese is itself a translation. The sutra was composed in India, and it survives in a Buddhist form of [[Sanskrit|sanskrit]]. Some scholars think the earliest copies may have been in another Indian language. Its Sanskrit name is Vajracchedikā Prajñāpāramitā, the perfection of wisdom that cuts like a diamond. No one knows how long before 401 it was composed. Guesses start in the first or second century.\n\n[[Kumārajīva|kumarajiva]]’s team made this Chinese in 401 or 402. As far as we know, that is older than any Sanskrit copy that survives. The oldest Sanskrit copies are later manuscripts: one among the [[Gilgit|gilgit]] manuscripts, first found in 1931, and one said to come from Bamiyan in Afghanistan, now in the Schøyen Collection. So the oldest witness to the sutra’s words is a translation.\n\nOthers translated it again from Sanskrit, among them Bodhiruci in 509, Paramārtha around 560, Dharmagupta around 590, Xuanzang twice in the seventh century, and Yijing in 703. There are Tibetan translations and Central Asian versions too. Kumārajīva’s Chinese is the one most people chanted. It is the text of the printed scroll of 868, and the one Chan grew up with.\n\nOpen “Read the Sanskrit” under the Chinese to see the Sanskrit of each section. It comes from a modern edition, P. L. Vaidya’s (1961), so it doesn’t always say what Kumārajīva’s Chinese says. Its thirty-two divisions follow the Chinese ones closely, not exactly. I love finding the differences. In Section 26 the Sanskrit gives two verses, and Kumārajīva’s Chinese has only the first.',
+        'The Chinese is itself a translation. The sutra was composed in India, and it survives in a Buddhist form of [[Sanskrit|sanskrit]]. Some scholars think the earliest copies may have been in another Indian language. Its Sanskrit name is Vajracchedikā Prajñāpāramitā, the perfection of wisdom that cuts like a diamond. No one knows how long before 401 it was composed. Guesses start in the first or second century.\n\n[[Kumārajīva|kumarajiva]]’s team made this Chinese in 401 or 402. As far as we know, that is older than any Sanskrit copy that survives. The Sanskrit copies we have are later manuscripts and fragments: some found near Khotan on the [[Silk Road|silk-road]], one among the [[Gilgit|gilgit]] manuscripts, first found in 1931, and one said to come from Bamiyan in Afghanistan, now in the Schøyen Collection. So the oldest witness to the sutra’s words is a translation.\n\nOthers translated it again from Sanskrit, among them Bodhiruci in 509, Paramārtha around 560, Dharmagupta around 590, Xuanzang twice in the seventh century, and Yijing in 703. There are Tibetan translations and Central Asian versions too. Kumārajīva’s Chinese is the one most people chanted. It is the text of the printed scroll of 868, and the one Chan grew up with.\n\nOpen “Read the Sanskrit” under the Chinese to see the Sanskrit of each section. It comes from a modern edition, P. L. Vaidya’s (1961), so it doesn’t always say what Kumārajīva’s Chinese says. Its thirty-two divisions follow the Chinese ones closely, not exactly. I love finding the differences. In Section 26 the Sanskrit gives two verses, and Kumārajīva’s Chinese has only the first.',
       ),
       route('history/5', 'A room full of translators  →', 'source'),
       link('https://en.wikipedia.org/wiki/Diamond_Sutra', 'Wikipedia · Diamond Sutra ↗', 'source'),

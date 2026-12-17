@@ -67,7 +67,7 @@ any change to the reader. Run `npm run library` after any change to
     `data/sanskrit.json`, loaded when it first opens (or before a visit's place is restored with it open; its
     `<details>` is named `sanskrit-N`). The text is P. L. Vaidya's edition (1961) as GRETIL gives it, under
     CC BY-NC-SA 4.0: `sources/vajracchedika-gretil.txt`, split into the edition's 32 sections by
-    `scripts/build-sanskrit.mjs` (page marks removed, one sentence a line). Keep the credit and the license link.
+    `scripts/build-sanskrit.mjs` (page marks removed, a new line after each daṇḍa). Keep the credit and the license link.
   - `voices.js`: other voices in the margin (Alan Watts). A section's `voice` (`{ by, art, text }`) is a card
     under its note, with a line drawing (`VOICE_ART`) and "Who was …?" (`VOICES`: who they were, and sources).
     A voice is not a drawer. Its text counts as the note's for the hash test, links and the Library.
