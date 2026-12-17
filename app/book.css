@@ -1122,7 +1122,9 @@ button.term.chip .zh {
   margin: 2rem 0;
   padding-top: 1rem;
 }
-.sync-box h2 {
+/* The Journal page's two headings, Sync and Entries, share one size. */
+.sync-box h2,
+.entries-head {
   font-size: clamp(1.7rem, 3vw, 2.2rem);
 }
 .sync-card {
