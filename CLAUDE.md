@@ -59,7 +59,12 @@ any change to the reader. Run `npm run library` after any change to
     gives the words a reader sees (previews and the Library export use it).
   - `sheet.js`: the drawer sheet. The whole sheet is one history entry (`sheet: true`); Back closes it.
     Inside it, "←" goes back one drawer, and a crumb goes back to any earlier one; a drawer already in the
-    trail is not stacked again.
+    trail is not stacked again. Going back shows the earlier drawer at its scroll, and the link that led on
+    from it blinks (core `trail.js`, as in the Tao reader); a step deeper blinks its crumb; Close blinks the
+    word that opened the sheet.
+  - `voices.js`: other voices in the margin (Alan Watts). A section's `voice` (`{ by, art, text }`) is a card
+    under its note, with a line drawing (`VOICE_ART`) and "Who was …?" (`VOICES`: who they were, and sources).
+    A voice is not a drawer. Its text counts as the note's for the hash test, links and the Library.
   - `map.js`: maps as SVG from `data/map.json` (built once by `scripts/build-map.py` from Natural Earth 1:50m:
     land, lakes, rivers, no borders). Place buttons sit over the drawing; close places share one button.
   - `time.js`: `yearText()` and centuries for the timeline.
@@ -98,7 +103,8 @@ any change to the reader. Run `npm run library` after any change to
   the chapter number in `diamond:history:last`.
 - **Back.** Each visit keeps its scroll place and open `<details>` in memory, in `sessionStorage` (by visit token) and in `history.state`,
   so Back, a reload and a discarded tab return to the same place. A built Chinese column's sideways place (its
-  distance from the right edge) is part of it (`cols`).
+  distance from the right edge) is part of it (`cols`), and so is the link, word or character the reader left by
+  (`left`, a `trail.js` record): it blinks on the way back when it is on screen.
 - **Margin.** Each section's `noteAt` is a phrase found once in its English, outside its drawer links. It opens
   "In the margin" in the sheet (`marginView`); the details at the end stay. `tests/chinese.test.js` checks it.
 - **Drawers.** Markup changes no word: `tests/glossary.test.js` holds a hash of the plain text. Link a term in a

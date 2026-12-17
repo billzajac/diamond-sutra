@@ -1258,3 +1258,67 @@ test('the Chinese reads in columns; a character, a margin phrase and an English 
   const plain = [...d.querySelectorAll('article > p[data-n]')].map((p) => p.textContent).join('\n\n')
   assert.equal(plain.replace(/\u2009/g, ''), book[12].en.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1'))
 })
+
+// js/core/trail.js finds an element again only when it is shown; jsdom lays nothing out.
+const shown = (w) => {
+  w.Element.prototype.getClientRects = () => [{}]
+}
+
+test('going back through drawers blinks the link that led on, and Close blinks the word that opened them', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/2', shown)
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  await tick()
+  const word = d.querySelector('main button.term[data-term="anuttara"]')
+  word.click()
+  await tick(20)
+  d.querySelector('.sheet .forms button.term[data-term="sanskrit"]').click()
+  await tick(20)
+  assert.equal(d.querySelector('.sheet-kind').textContent, 'Language')
+  assert.ok(d.querySelector('.sheet .crumb.here').classList.contains('trail-blink'), 'the new step blinks')
+  d.querySelector('.sheet button[aria-label="Back"]').click()
+  const led = d.querySelector('.sheet .forms button.term[data-term="sanskrit"]')
+  assert.ok(led.classList.contains('trail-blink'), 'the link that led on blinks')
+  assert.equal(d.activeElement, led)
+  d.querySelector('.sheet button[aria-label="Close"]').click()
+  await until(() => d.querySelector('.sheet-root').hidden)
+  assert.ok(word.classList.contains('trail-blink'), 'the word that opened the sheet blinks')
+  assert.equal(d.activeElement, word)
+})
+
+test('Back to a page blinks the link the reader left it by', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/2', shown)
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  w.addEventListener('click', (event) => event.preventDefault())
+  await tick()
+  const next = d.querySelector('nav.steps a')
+  next.dispatchEvent(new w.MouseEvent('click', { bubbles: true }))
+  goTo(w, next.getAttribute('href'))
+  await back(w)
+  await until(() => d.querySelector('main .trail-blink'))
+  const blinking = d.querySelector('main .trail-blink')
+  assert.equal(blinking?.getAttribute('href'), next.getAttribute('href'))
+  assert.equal(d.activeElement, blinking)
+})
+
+test('another voice speaks in a card, not a drawer, and says who it was', async (t) => {
+  const dom = openBook('https://diamond.windupworkshop.com/#/p/23')
+  t.after(() => dom.window.close())
+  const d = dom.window.document
+  await tick()
+  const card = d.querySelector('main aside.voice')
+  assert.ok(card, 'the margin holds the card')
+  assert.equal(card.querySelector('.voice-name').textContent, 'Alan Watts')
+  assert.ok(card.querySelectorAll('svg.voice-art path').length >= 3, 'the bamboo is drawn')
+  assert.match(card.textContent, /Here is a tall bamboo; there is a short one!/)
+  const who = card.querySelector('details.voice-who')
+  assert.match(who.querySelector('summary').textContent, /Who was Alan Watts\?/)
+  assert.deepEqual(
+    [...who.querySelectorAll('.voice-also a')].map((a) => a.getAttribute('href')),
+    ['#/p/3/note', '#/p/10/note', '#/p/22/note'],
+  )
+  assert.ok(!d.querySelector('button.term[data-term="alan-watts"]'))
+})

@@ -26,7 +26,9 @@ test('Library search, excerpts and section links match the current text', () => 
   )
   assert.deepEqual(
     ex.excerpts,
-    sections.flatMap((s) => [s.en, s.note, s.question].map(plainText)),
+    sections.flatMap((s) =>
+      [s.en, s.voice ? s.note + '\n\n' + s.voice.text : s.note, s.question].map(plainText),
+    ),
     'the Library shows the words a reader sees, with no drawer markup',
   )
   assert.deepEqual(

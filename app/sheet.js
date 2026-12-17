@@ -2,10 +2,14 @@
 // drawer to drawer happens inside it (its own "←", and the crumbs: a tap on an earlier step goes back to it).
 // A drawer already in the trail is not stacked again: the sheet goes back to it.
 // The page under it keeps its visit token and scroll place.
+// Going back (←, a crumb, Close) brings the drawer or page to where the reader left it, and the thing tapped there
+// blinks (js/core/trail.js, as in the Tao reader), so a web of drawers can be walked back one step at a time.
 // The portable copy joins every module into one script, so each top-level name here is unique.
+import { alignTo, blink, findRecord, focusQuiet, recordOf } from './js/core/trail.js'
 
 let sheetViews = [] // functions that each give { kind, title, nodes }
 let sheetLabels = [] // a copy of each shown view's title (Chinese keeps its lang), for the crumbs
+let sheetReturns = [] // for each view left by a tap inside it: that link's record and the view's scroll
 let sheetRoot, sheetPanel, sheetKind, sheetTitle, sheetBody, sheetBackButton, sheetCrumbs, sheetOpener
 let sheetLeaveTo = '' // a page to open once the sheet's history entry is gone
 let sheetClosing = false // a close waits for its popstate; a second close in that time does nothing
@@ -36,7 +40,7 @@ function buildSheet() {
   sheetTitle.tabIndex = -1
   sheetBackButton = sheetButton('←', 'Back', () => {
     sheetViews.pop()
-    showSheetTop()
+    showSheetTop(true)
   })
   sheetCrumbs = sheetEl('nav', 'crumbs')
   sheetCrumbs.setAttribute('aria-label', 'What you opened here')
@@ -75,7 +79,8 @@ function buildSheet() {
   })
 }
 
-function showSheetTop() {
+// back: an earlier view shows again, at its scroll, and the link that led on from it blinks.
+function showSheetTop(back = false) {
   const view = sheetViews.at(-1)()
   sheetKind.textContent = view.kind
   sheetTitle.replaceChildren(view.title)
@@ -87,7 +92,19 @@ function showSheetTop() {
     ? [...sheetTitle.cloneNode(true).childNodes]
     : [view.kind || 'Note']
   showSheetCrumbs()
+  sheetReturns.length = sheetViews.length
+  const ret = back && sheetReturns.at(-1)
+  const left = ret && findRecord(sheetBody, ret)
+  if (left) {
+    sheetBody.scrollTop = ret.scrollTop
+    alignTo(left, ret.top, sheetBody)
+    blink(left)
+    focusQuiet(left)
+    return
+  }
   sheetTitle.focus({ preventScroll: true })
+  // A step deeper: the crumb of where the reader is now blinks.
+  if (!back && sheetViews.length > 1) blink(sheetCrumbs.querySelector('.crumb.here'))
 }
 
 // The trail of drawers opened in this sheet. Tap an earlier step to go back to it.
@@ -106,7 +123,7 @@ function showSheetCrumbs() {
       step.type = 'button'
       step.onclick = () => {
         sheetViews.length = i + 1
-        showSheetTop()
+        showSheetTop(true)
       }
     }
     if (!i) return sheetEl('li', '', step)
@@ -134,8 +151,9 @@ function setPageInert(on) {
 /** Opens the sheet with one view, or adds the view on top when the sheet is already open. */
 export function openSheet(view, opener = document.activeElement) {
   buildSheet()
-  if (sheetOpen()) return pushSheet(view)
+  if (sheetOpen()) return pushSheet(view, opener)
   sheetViews = [view]
+  sheetReturns = []
   sheetOpener = opener
   sheetClosing = false
   // Without a history entry (a browser that refuses one), × and Escape still close the sheet.
@@ -148,12 +166,18 @@ export function openSheet(view, opener = document.activeElement) {
   showSheetTop()
 }
 
-export function pushSheet(view) {
+export function pushSheet(view, opener = document.activeElement) {
+  // The link tapped in this view, so going back to it finds it again.
+  if (opener && sheetBody.contains(opener))
+    sheetReturns[sheetViews.length - 1] = {
+      ...recordOf(sheetBody, opener, sheetBody),
+      scrollTop: sheetBody.scrollTop,
+    }
   // A drawer already in the trail: the sheet goes back to it, and the steps after it close.
   const open = view.key ? sheetViews.findIndex((v) => v.key === view.key) : -1
   if (open >= 0) sheetViews.length = open
   sheetViews.push(view)
-  showSheetTop()
+  showSheetTop(open >= 0)
 }
 
 /** Closes the whole sheet through history, so the sheet's entry is gone and Back finds the page. */
@@ -168,6 +192,7 @@ export function closeSheet() {
 function hideSheet() {
   sheetViews = []
   sheetLabels = []
+  sheetReturns = []
   sheetCrumbs.replaceChildren()
   sheetClosing = false
   sheetRoot.hidden = true
@@ -178,8 +203,11 @@ function hideSheet() {
   sheetLeaveTo = ''
   // A link to the page already open needs no navigation: focus goes back as on a plain close.
   if (leaveTo && leaveTo !== location.hash) location.hash = leaveTo
-  else if (sheetOpener?.isConnected) sheetOpener.focus({ preventScroll: true })
-  else document.querySelector('main')?.focus({ preventScroll: true })
+  else if (sheetOpener?.isConnected) {
+    // The word or phrase that opened the sheet blinks where it is.
+    sheetOpener.focus({ preventScroll: true })
+    blink(sheetOpener)
+  } else document.querySelector('main')?.focus({ preventScroll: true })
 }
 
 // A link to another page in this book: the sheet's history entry goes first, then the page opens.

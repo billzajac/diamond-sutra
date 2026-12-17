@@ -46,9 +46,10 @@ const snip = (s, n = 170) => {
   return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t
 }
 // The Library sees the words a reader sees: drawer markup ([[text|id]]) is removed first.
-const entries = sections.flatMap(({ n, title, en, note, question, zh }) => [
+// A section's note holds its other voice too (the card in the margin).
+const entries = sections.flatMap(({ n, title, en, note, voice, question, zh }) => [
   { n, title, type: 'section', body: plainText(en), zh },
-  { n, title, type: 'note', body: plainText(note) },
+  { n, title, type: 'note', body: plainText(voice ? note + '\n\n' + voice.text : note) },
   { n, title, type: 'question', body: plainText(question) },
 ])
 const docs = entries.map(({ n, title, type, body }) => ({

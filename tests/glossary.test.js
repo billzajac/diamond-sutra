@@ -29,20 +29,20 @@ test('markup changes no word the reader sees', () => {
   // The plain text of the English, notes, questions and chapters before any drawer link was added.
   // When the words themselves change on purpose, update this hash (and run npm run library).
   const plain = [
-    ...sections.flatMap((s) => [s.en, s.note, s.question]),
+    ...sections.flatMap((s) => [s.en, s.note, s.voice?.text || '', s.question]),
     ...history.map((h) => h.body),
   ]
     .map(plainText)
     .join('\u0000')
   assert.equal(
     createHash('sha256').update(plain).digest('hex'),
-    'bbefb07daa9b693fd70e643d83960dc0b7b088a779aaee575aafc863f0cee1bd',
+    '764b991b89e39bb244c7c6f92c2112787596b04dc4e8e672618939ae8bf251fc',
   )
 })
 
 test('every drawer link names an entry, and sections stay light', () => {
   const fields = [
-    ...sections.flatMap((s) => [s.en, s.note, s.question]),
+    ...sections.flatMap((s) => [s.en, s.note, s.voice?.text || '', s.question]),
     ...history.map((h) => h.body),
     ...practice.flatMap((p) => [p.body, p.note, ...(p.steps || [])]),
     ...Object.values(glossary).flatMap((g) => [g.body, g.more]),
@@ -81,7 +81,7 @@ test('every drawer can be reached from the book or from another drawer', () => {
   const scan = (text) => {
     for (const part of parseMarkup(text || '')) if (part.id) ids.add(part.id)
   }
-  for (const s of sections) for (const f of ['en', 'note', 'question']) scan(s[f])
+  for (const s of sections) for (const f of [s.en, s.note, s.voice?.text, s.question]) scan(f)
   for (const c of history) scan(c.body)
   for (const p of practice) for (const f of [p.body, p.note, ...(p.steps || [])]) scan(f)
   for (const e of Object.values(glossary)) {

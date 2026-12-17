@@ -368,6 +368,83 @@ summary {
 details p {
   font-size: 1.22rem;
 }
+/* Another voice in the margin (reader.js voiceCard): a card that answers the note, with a line drawing that
+   draws itself in when the card shows. */
+.voice {
+  position: relative;
+  margin: 1.6rem 0 1.2rem;
+  padding: 1rem 1.1rem 0.4rem;
+  background: color-mix(in srgb, var(--bamboo) 16%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 18px 18px 18px 4px;
+}
+.voice::before {
+  /* the bubble's tail, pointing up at the note it answers */
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 30px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border: inherit;
+  border-width: 1px 0 0 1px;
+  border-radius: 3px 0 0 0;
+  transform: rotate(45deg);
+}
+.voice-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.voice-art {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  margin: 0;
+  max-width: none;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.voice-art path {
+  stroke-dasharray: 1;
+  animation: voice-draw 1.4s ease-out both;
+}
+.voice-art path:nth-child(2) { animation-delay: 0.25s; }
+.voice-art path:nth-child(3) { animation-delay: 0.5s; }
+.voice-art path:nth-child(4) { animation-delay: 0.7s; }
+.voice-art path:nth-child(n + 5) { animation-delay: 0.85s; }
+@keyframes voice-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-art path { animation: none; }
+}
+.voice .label {
+  margin: 0;
+}
+.voice .voice-name {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.voice .voice-book {
+  margin: 0.1rem 0 0;
+  font: italic 500 0.96rem/1.4 var(--sans);
+  color: var(--muted);
+}
+.voice .voice-who {
+  border-top-color: color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.voice-also a {
+  white-space: nowrap;
+}
 /* The Chinese in columns (css/column.css, a core copy): this book's colours and font. */
 .zh-column {
   --column-bg: #f1ebdc;
@@ -1485,4 +1562,37 @@ main[aria-busy="true"] {
   font: 500 0.95rem/1.3 var(--sans);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* Trail (js/core/trail.js, as in the Tao reader): the link, word or character a reader left by blinks when they
+   come back to it (Back, ←, a crumb, Close). A ring only: the element keeps its own fill and corners. */
+.trail-blink {
+  animation: trail-blink 1.05s ease 1;
+}
+@keyframes trail-blink {
+  0%, 33%, 66%, 100% { box-shadow: 0 0 0 3px transparent; }
+  16%, 50%, 83% { box-shadow: 0 0 0 3px var(--gold); }
+}
+.trail-tap {
+  animation: trail-tap 0.36s ease 1;
+}
+@keyframes trail-tap {
+  0%, 50%, 100% { box-shadow: 0 0 0 3px transparent; }
+  25%, 75% { box-shadow: 0 0 0 3px var(--gold); }
+}
+.trail-mark {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+/* A crumb sits in a bar that clips outside it: its ring is drawn inside. */
+.sheet .crumb.trail-blink {
+  animation-name: trail-blink-in;
+}
+@keyframes trail-blink-in {
+  16%, 50%, 83% { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
+}
+.sheet .crumb.trail-mark {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+@media (forced-colors: active) {
+  .trail-blink, .trail-tap { animation: none; }
+  .trail-blink, .trail-tap, .trail-mark { outline: 2px solid Highlight; }
 }

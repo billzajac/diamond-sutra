@@ -23,7 +23,9 @@ Diamond's own files around the core: `app/identity.js` (the journal store), `app
 journal), `app/store.js` (storage, state, syncer), `app/journal-view.js` (the section box and the Journal page),
 and `worker/pack.js` (the Wrangler entry).
 
-Not used here: `startTrail()` and `configureTrail()` (`ui.js` imports `trail.js`; Diamond keeps its own Back code),
+`trail.js` gives the blink on the way back: `sheet.js` and `reader.js` use `blink`, `recordOf`, `findRecord`,
+`alignTo`, `onScreen` and `focusQuiet`, and `configureTrail({ view: 'main', bar: 'header' })`; `book.css` holds
+the `.trail-*` classes. Not used here: `startTrail()` (Diamond keeps its own Back code and its own history state),
 and `configureTrack()` (`sync-ui.js` imports `track.js`; without it nothing is sent). The core `index.js` answers
 `/api/e`; with no `ANALYTICS_DB` binding and no events it stores nothing.
 

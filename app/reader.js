@@ -20,8 +20,10 @@ import { journalStore } from './identity.js'
 import { SYNC_EVENT } from './js/core/sync.js'
 import { fill } from './js/core/ui.js'
 import { zhColumn } from './js/core/column.js'
+import { blink, configureTrail, findRecord, focusQuiet, onScreen, recordOf } from './js/core/trail.js'
 import { charDrawer, hereReadings } from './chars.js'
 import { termMatcher } from './terms.js'
+import { VOICES, VOICE_ART } from './voices.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -326,10 +328,61 @@ const PARALLELS = {
   3: 'The Sanskrit here uses saṃjñā for the notion of a living being. The same word can mean perception. I wonder when noticing you turns into deciding who you are.',
   10: 'The Sanskrit gives us cittam, heart or mind, and apratiṣṭhitam, without a resting place. I hear both halves in the Chinese. The heart can arise. It doesn’t have to move in.',
 }
+// Another voice in the margin: a card with a small line drawing, the words, and who they were.
+const SVG = 'http://www.w3.org/2000/svg'
+function voiceArt(name) {
+  const svg = document.createElementNS(SVG, 'svg')
+  svg.setAttribute('viewBox', '0 0 64 64')
+  svg.setAttribute('class', 'voice-art')
+  svg.setAttribute('aria-hidden', 'true')
+  for (const d of VOICE_ART[name] || []) {
+    const path = document.createElementNS(SVG, 'path')
+    path.setAttribute('d', d)
+    path.setAttribute('pathLength', '1') // the stroke draws itself in (book.css)
+    svg.append(path)
+  }
+  return svg
+}
+function voiceCard(s) {
+  const who = VOICES[s.voice.by]
+  const elsewhere = books.p.filter((x) => x.voice?.by === s.voice.by && x.n !== s.n)
+  const about = details(
+    'Who was ' + who.name + '?',
+    ...text(who.about),
+    el(
+      'p',
+      'voice-also',
+      'He speaks in the margin of ',
+      ...elsewhere.flatMap((x, i) => [
+        i ? (i === elsewhere.length - 1 ? ' and ' : ', ') : '',
+        route('p/' + x.n + '/note', 'Section ' + x.n),
+      ]),
+      '.',
+    ),
+    ...who.sources.map((v) => link(v.url, v.title + ' ↗', 'source')),
+  )
+  about.dataset.name = 'voice-' + s.n
+  about.className = 'voice-who'
+  const card = el(
+    'aside',
+    'voice voice-' + s.voice.art,
+    el(
+      'div',
+      'voice-head',
+      voiceArt(s.voice.art),
+      el('div', '', el('div', 'label', 'Another voice'), el('p', 'voice-name', who.name), el('p', 'voice-book', who.book)),
+    ),
+    ...text(s.voice.text),
+    about,
+  )
+  card.setAttribute('aria-label', 'Another voice: ' + who.name)
+  return card
+}
 function margin(s) {
   const practices = books.practice.filter((b) => b.n === s.n)
   return [
     ...text(s.note, { n: s.n }),
+    ...(s.voice ? [voiceCard(s)] : []),
     ...(PARALLELS[s.n]
       ? [
           ...text(PARALLELS[s.n]),
@@ -685,7 +738,7 @@ function appearsIn(id) {
       }
     }
     for (const s of books.p)
-      for (const field of [s.en, s.note, s.question])
+      for (const field of [s.en, s.note, s.voice?.text, s.question])
         add(field, { key: 'p/' + s.n, name: 'Section ' + s.n + ' · ' + s.title })
     books.history.forEach((h, i) =>
       add(h.body, { key: 'history/' + (i + 1), name: 'Chapter ' + (i + 1) + ' · ' + h.title }),
@@ -1307,7 +1360,7 @@ function store() {
   clearTimeout(pending)
   pending = undefined
   if (!visit || restoring) return
-  const place = { y: visit.y, open: visit.open, cols: visit.cols }
+  const place = { y: visit.y, open: visit.open, cols: visit.cols, left: visit.left }
   try {
     sessionStorage.setItem(placeKey(visit.token), JSON.stringify(place))
   } catch {}
@@ -1334,10 +1387,29 @@ function remember() {
   )
   if (pending === undefined) pending = setTimeout(store, 300)
 }
+// The link, word or character the reader left this page by (or opened a drawer from). Back to the page finds it
+// again, and it blinks when it is on screen (js/core/trail.js, as in the Tao reader). Anything outside the page
+// (the header's links) leaves no mark.
+configureTrail({ view: 'main', bar: 'header' })
+function noteLeft(node) {
+  if (!visit) return
+  visit.left = node && main.contains(node) ? recordOf(main, node) : null
+}
+function blinkLeft(rec) {
+  // After this turn, once the page has its place.
+  setTimeout(() => {
+    const node = rec && findRecord(main, rec)
+    if (!node || !onScreen(node)) return
+    blink(node)
+    focusQuiet(node)
+  })
+}
 window.addEventListener('scroll', remember, { passive: true })
 main.addEventListener('toggle', remember, true)
 document.addEventListener('click', (event) => {
-  if (event.target.closest('a') && !sheetOpen()) {
+  const a = event.target.closest('a')
+  if (a && !sheetOpen()) {
+    noteLeft(a)
     remember()
     store()
   }
@@ -1473,7 +1545,9 @@ function render() {
   }
   const inMemory = visits.get(token)
   const saved = inMemory ? null : placeOf(token)
-  const previous = inMemory || (saved && { token, y: saved.y, open: saved.open || {}, cols: saved.cols || {} })
+  const previous =
+    inMemory ||
+    (saved && { token, y: saved.y, open: saved.open || {}, cols: saved.cols || {}, left: saved.left })
   visit = previous || { token, y: 0, open: {} }
   visits.set(token, visit)
   if (type === 'history' && books.history[n - 1]) noteChapterVisit(n, token)
@@ -1488,6 +1562,7 @@ function render() {
       if (columns.has(slot) && previous.cols?.[slot.dataset.n] > 0) columns.get(slot).goTo(previous.cols[slot.dataset.n])
     window.scrollTo(0, previous.y)
     restored = { at: scrollY, y: previous.y }
+    blinkLeft(previous.left)
     // After a reload the font may arrive later and change the height: scroll again then, and save nothing before.
     if (!inMemory && document.fonts && document.fonts.status !== 'loaded') {
       restoring = true
@@ -1557,6 +1632,7 @@ try {
     if (mark && (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))
       return
     if (!sheetOpen()) {
+      noteLeft(mark || char)
       remember()
       store()
     }
@@ -1611,6 +1687,7 @@ try {
     if (!term) return
     // The page's place goes into its history entry before the sheet's entry is added on top.
     if (!sheetOpen()) {
+      noteLeft(term)
       remember()
       store()
     }

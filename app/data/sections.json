@@ -21,10 +21,15 @@
     "n": 3,
     "title": "Every last one of us",
     "en": "The Buddha told Subhūti, “This is how great bodhisattvas settle their minds.\n\n“‘Every kind of living being there is, born from an egg, a womb, moisture or transformation, with form or without it, with perception, without perception, or neither with nor without perception.\n\n“‘I will guide them all into nirvāṇa with nothing left over. I will bring them all to freedom.’\n\n“And when these immeasurable, countless, boundless beings have all come to freedom, in truth no being at all has come to freedom.\n\n“Why? Subhūti, a bodhisattva who holds on to the notion of [[a self|four-marks]], a person, a living being, someone who lives on, is no bodhisattva.”",
-    "note": "I helped someone today. How lovely. And what an interesting collection of assumptions I managed to fit into four words. 相 can mean the features by which I recognize something. How did I recognize which of us was the helper?\n\n[[Alan Watts|alan-watts]] quotes this section in The Way of Zen. If no being is freed, he writes, then to seek nirvana is “the folly of looking for what one has never lost.” Maybe that goes for the helper too.",
+    "note": "I helped someone today. How lovely. And what an interesting collection of assumptions I managed to fit into four words. 相 can mean the features by which I recognize something. How did I recognize which of us was the helper?",
     "noteAt": "holds on to the notion of",
     "question": "Where did I get what I gave?",
-    "zh": "佛告須菩提：「諸菩薩摩訶薩，應如是降伏其心：所有一切眾生之類，若卵生、若胎生、若濕生、若化生；若有色、若無色；若有想、若無想、若非有想非無想，我皆令入無餘涅槃而滅度之。如是滅度無量無數無邊眾生，實無眾生得滅度者。何以故？須菩提！若菩薩有我相、人相、眾生相、壽者相，即非菩薩。」"
+    "zh": "佛告須菩提：「諸菩薩摩訶薩，應如是降伏其心：所有一切眾生之類，若卵生、若胎生、若濕生、若化生；若有色、若無色；若有想、若無想、若非有想非無想，我皆令入無餘涅槃而滅度之。如是滅度無量無數無邊眾生，實無眾生得滅度者。何以故？須菩提！若菩薩有我相、人相、眾生相、壽者相，即非菩薩。」",
+    "voice": {
+      "by": "watts",
+      "art": "enso",
+      "text": "Watts quotes this section: countless beings set free, and no being set free. For him it follows from letting go of grasping, and from this: “the ego is merely a convention.” Then to seek nirvana is “the folly of looking for what one has never lost.” Maybe that goes for the helper too."
+    }
   },
   {
     "n": 4,
@@ -84,10 +89,15 @@
     "n": 10,
     "title": "Let the heart arise",
     "en": "The Buddha asked Subhūti, “What do you think? Long ago, when the Tathāgata was with [[Dīpaṃkara|dipankara]] Buddha, did he acquire anything of the teaching?”\n\n“No, World-Honored One. With Dīpaṃkara Buddha, the Tathāgata acquired nothing at all of the teaching.”\n\n“Subhūti, what do you think? Do bodhisattvas adorn a buddha land?”\n\n“No, World-Honored One. Why? Adorning a buddha land is no adornment. That’s called adornment.”\n\n“So, Subhūti, this is how great bodhisattvas give rise to a clear heart. Let it arise without resting on a sight. Let it arise without resting on a sound, a smell, a taste, a touch or an object of mind.\n\n“Let the heart arise without resting anywhere.\n\n“Subhūti, imagine someone with a body like Sumeru, king of mountains. What do you think? Would that body be large?”\n\n“Very large, World-Honored One. Why? The Buddha says that body is no body. That’s what he calls a large body.”",
-    "note": "應無所住而生其心. I keep coming back to 生. To be born. To bring forth. I could spend so much time practicing letting go that I forget the invitation to let something be born.\n\nIn a later telling of the Platform Sutra, this is the line at which [[Huineng|huineng]] fully woke, when Hongren explained the sutra to him at night. [[Alan Watts|alan-watts]] points out that his first opening came before any teacher, from a stranger reading aloud. Something was born in him without anyone’s permission.",
+    "note": "應無所住而生其心. I keep coming back to 生. To be born. To bring forth. I could spend so much time practicing letting go that I forget the invitation to let something be born.\n\nIn a later telling of the Platform Sutra, this is the line at which [[Huineng|huineng]] fully woke, when Hongren explained the sutra to him at night.",
     "noteAt": "Let the heart arise without resting anywhere",
     "question": "What wants to come alive in me when I loosen my grip?",
-    "zh": "佛告須菩提：「於意云何？如來昔在燃燈佛所，於法有所得不？」\n\n「不也，世尊！如來在燃燈佛所，於法實無所得。」\n\n「須菩提！於意云何？菩薩莊嚴佛土不？」\n\n「不也，世尊！何以故？莊嚴佛土者，即非莊嚴，是名莊嚴。」\n\n「是故，須菩提！諸菩薩摩訶薩，應如是生清淨心，不應住色生心，不應住聲、香、味、觸、法生心，應無所住而生其心。」\n\n「須菩提！譬如有人，身如須彌山王，於意云何？是身為大不？」\n\n須菩提言：「甚大，世尊！何以故？佛說非身，是名大身。」"
+    "zh": "佛告須菩提：「於意云何？如來昔在燃燈佛所，於法有所得不？」\n\n「不也，世尊！如來在燃燈佛所，於法實無所得。」\n\n「須菩提！於意云何？菩薩莊嚴佛土不？」\n\n「不也，世尊！何以故？莊嚴佛土者，即非莊嚴，是名莊嚴。」\n\n「是故，須菩提！諸菩薩摩訶薩，應如是生清淨心，不應住色生心，不應住聲、香、味、觸、法生心，應無所住而生其心。」\n\n「須菩提！譬如有人，身如須彌山王，於意云何？是身為大不？」\n\n須菩提言：「甚大，世尊！何以故？佛說非身，是名大身。」",
+    "voice": {
+      "by": "watts",
+      "art": "sprout",
+      "text": "Watts tells the older part of the story. Almost as a boy, Huineng is said to have overheard someone reading this sutra, and he woke a first time, with no teacher at all. Watts sees “a clear connection” between this sutra and Chan’s sudden awakening: to attain awakening is not to attain anything. Something was born in Huineng without anyone’s permission."
+    }
   },
   {
     "n": 11,
@@ -192,19 +202,29 @@
     "n": 22,
     "title": "Even a little?",
     "en": "Subhūti asked the Buddha, “World-Honored One, when you attained unsurpassed complete awakening, did you gain nothing at all?”\n\nThe Buddha said, “Just so, just so. Subhūti, in unsurpassed complete awakening there wasn’t even the slightest thing for me to gain. We call this unsurpassed complete awakening.”",
-    "note": "得 can mean to get something. Sometimes I sit down to meditate and start checking to see if I’m any calmer yet. I love how quickly I can turn sitting still into a project.\n\n[[Alan Watts|alan-watts]] quotes this section twice in The Way of Zen. He hears in it the Chan phrase wu-shih, “nothing special.” I find that a relief. There’s nothing to check on.",
+    "note": "得 can mean to get something. Sometimes I sit down to meditate and start checking to see if I’m any calmer yet. I love how quickly I can turn sitting still into a project.",
     "noteAt": "did you gain nothing at all?",
     "question": "What am I hoping to get out of this breath?",
-    "zh": "須菩提白佛言：「世尊！佛得阿耨多羅三藐三菩提。為無所得耶？」\n\n佛言：「如是，如是。須菩提！我於阿耨多羅三藐三菩提乃至無有少法可得，是名阿耨多羅三藐三菩提。」"
+    "zh": "須菩提白佛言：「世尊！佛得阿耨多羅三藐三菩提。為無所得耶？」\n\n佛言：「如是，如是。須菩提！我於阿耨多羅三藐三菩提乃至無有少法可得，是名阿耨多羅三藐三菩提。」",
+    "voice": {
+      "by": "watts",
+      "art": "cup",
+      "text": "Watts quotes this section twice: the Buddha obtained not the least thing from [[unsurpassed complete awakening|anuttara]], and that is why it has the name. He hears in it the Chan phrase wu-shih, “nothing special.” I find that a relief. There’s nothing to check on."
+    }
   },
   {
     "n": 23,
     "title": "No higher, no lower",
     "en": "“And Subhūti, this Dharma is even, with nothing higher or lower. We call it unsurpassed complete awakening. With no self, no person, no living being, no one who lives on, one practices all that is wholesome and attains unsurpassed complete awakening.\n\n“Subhūti, what we call wholesome practices, the Tathāgata says, are no wholesome practices. We call them wholesome practices.”",
-    "note": "平等 means equal. 平 is level ground, flat and even. 等 is stranger: it can mean equal, and it can also mean a rank or a grade. One word holds the level field and the ladder. I’m curious how often I can find a way to be a little more equal than someone else. Even a little further along in my understanding of equality.\n\nThen look at what the sutra does. It says nothing is higher or lower, and in the same breath it calls this awakening unsurpassed, the one with nothing above it. I could read that as a contradiction. I hear it as a gentle joke on me: the top of the ladder is where the ladder goes away.\n\n[[Alan Watts|alan-watts]] retells a Chan story. A monk asked the teacher Ts’ui-wei about the meaning of Buddhism, and Ts’ui-wei walked him out to the bamboo grove: here is a tall bamboo, there is a short one. Even, here, doesn’t mean the same height. The tall one isn’t ahead of the short one. It’s just tall, and I’m just me, and the rank was a story I told about us.",
+    "note": "平等 means equal. 平 is level ground, flat and even. 等 is stranger: it can mean equal, and it can also mean a rank or a grade. One word holds the level field and the ladder. I’m curious how often I can find a way to be a little more equal than someone else. Even a little further along in my understanding of equality.\n\nThen look at what the sutra does. It says nothing is higher or lower, and in the same breath it calls this awakening unsurpassed, the one with nothing above it. I could read that as a contradiction. I hear it as a gentle joke on me: the top of the ladder is where the ladder goes away.",
     "noteAt": "this Dharma is even",
     "question": "Whose understanding have I been ranking against mine?",
-    "zh": "「復次，須菩提！是法平等，無有高下，是名『阿耨多羅三藐三菩提』；以無我、無人、無眾生、無壽者，修一切善法，則得阿耨多羅三藐三菩提。須菩提！所言善法者，如來說即非善法，是名善法。」"
+    "zh": "「復次，須菩提！是法平等，無有高下，是名『阿耨多羅三藐三菩提』；以無我、無人、無眾生、無壽者，修一切善法，則得阿耨多羅三藐三菩提。須菩提！所言善法者，如來說即非善法，是名善法。」",
+    "voice": {
+      "by": "watts",
+      "art": "bamboo",
+      "text": "Watts retells a Chan story. A monk asked the teacher Ts’ui-wei the meaning of Buddhism. Ts’ui-wei led him out to the bamboo grove and said, “Here is a tall bamboo; there is a short one!”\n\nEven, here, doesn’t mean the same height. The tall one isn’t ahead of the short one. It’s just tall, and I’m just me, and the rank was a story I told about us."
+    }
   },
   {
     "n": 24,
