@@ -94,7 +94,7 @@ any change to the reader. Run `npm run library` after any change to
     Chinese; `lineOf()` finds a listed line by its section and `id`. A tapped line opens its section at
     `#/p/N/line-ID` (`showLine`): each piece of its text gets a `span.here-line`, which blinks, then keeps a soft
     mark. In the page's text, `[[words|p/13/line-world]]` and `[[words|practice/before]]` link to places
-    (`PLACE` in `reader.js`), not drawers. A part or reading can hold `tryIt` (the four lines with the reader's own
+    (`PLACE` in `markup.js`), not drawers. A part or reading can hold `tryIt` (the four lines with the reader's own
     word, kept nowhere) or `scene`: `where.js`, "Where do I end?", points that stream in, hold a shape and stream
     on, with the four lines and the origins' names as buttons (canvas with a hand-written projection, no library;
     without a canvas or the observers it stays text). `docs/four-lines-conversation.md` keeps the models'

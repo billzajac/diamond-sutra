@@ -88,8 +88,9 @@ export function whereScene(scene) {
   }
   function go(i) {
     step = i
-    reroute(focus, -1)
+    const was = focus
     focus = -1
+    reroute(was)
     Object.assign(goal, STEPS[i])
     if (!ctx || reducedMotion()) Object.assign(now, goal)
     lineButtons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
