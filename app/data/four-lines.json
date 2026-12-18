@@ -7,7 +7,7 @@
     },
     {
       "h": "The pattern",
-      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than twenty times, and more than thirty with its close kin: to [[the Buddha’s teachings|p/8/line-teachings]], [[a body|p/10/line-body]], [[the perfection of wisdom|p/13/line-wisdom]], [[particles of dust|p/13/line-dust]], [[a world|p/13/line-world]], [[the thirty-two marks|p/13/line-marks]], [[minds|p/18/line-minds]], [[living beings|p/21/line-beings]], [[ordinary people|p/25/line-ordinary]] and [[a single whole|p/30/line-whole]], among others. Three of them:\n\nA world is not a world. That is called a world. (Section 13)\nAll these minds are not minds. That is called mind. (Section 18)\nOrdinary people are not ordinary people. That is called ordinary people. (Section 25)\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes [[是名|shiming]], “this is called”, the Sanskrit has [[tenocyate|shiming]], “for that reason it is called”. With its plural and two close forms, it closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit.\n\nThe two texts do not match line for line. This Sanskrit is a modern edition of later manuscripts, and Kumārajīva translated from a copy that is lost. In [[Sections 14|p/14/sanskrit]] and [[21|p/21/sanskrit]] the Chinese gives a name back where this Sanskrit stops after the negation. In [[Sections 9|p/9/sanskrit]] and [[17|p/17/sanskrit]], among others, the Sanskrit gives a name back that the Chinese does not. Each of these sections shows both texts at the top of “Read the Sanskrit”."
+      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than twenty times, and more than thirty with its close kin: to [[the Buddha’s teachings|p/8/line-teachings]], [[a body|p/10/line-body]], [[the perfection of wisdom|p/13/line-wisdom]], [[particles of dust|p/13/line-dust]], [[a world|p/13/line-world]], [[the thirty-two marks|p/13/line-marks]], [[minds|p/18/line-minds]], [[living beings|p/21/line-beings]], [[ordinary people|p/25/line-ordinary]] and [[a single whole|p/30/line-whole]], among others. Three of them:\n\nA world is not a world. That is called a world. (Section 13)\nAll these minds are not minds. That is called mind. (Section 18)\nOrdinary people are not ordinary people. That is called ordinary people. (Section 25)\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes [[是名|shiming]], “this is called”, the Sanskrit has [[tenocyate|shiming]], “for that reason it is called”. With its plural and two close forms, it closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit.\n\nThe two texts do not match line for line. This Sanskrit is a modern edition of later manuscripts, and Kumārajīva translated from a copy that is lost. In [[Section 14|p/14/sanskrit]] and [[Section 21|p/21/sanskrit]] the Chinese gives a name back where this Sanskrit stops after the negation. In [[Section 9|p/9/sanskrit]] and [[Section 17|p/17/sanskrit]], among others, the Sanskrit gives a name back that the Chinese does not. Each of these sections shows both texts at the top of “Read the Sanskrit”."
     },
     {
       "h": "Every place it appears",
@@ -133,7 +133,7 @@
                   "rain",
                   "seas",
                   "the first minutes",
-                  "stars"
+                  "old stars"
                 ],
                 "say": "Water: rain, rivers and seas. Its hydrogen goes back to the first minutes of the universe. Its oxygen was made in stars."
               },
@@ -277,7 +277,7 @@
       "body": "Try the four lines with something near you: a cup, your name, your own hand. Say what it is called. Look for it apart from everything it is made of and everything it depends on. Then call it by its name again, and notice whether the name feels any lighter.",
       "tryIt": {
         "prompt": "Name something near you. Nothing you type is kept.",
-        "placeholder": "a cup",
+        "placeholder": "this cup",
         "words": [
           "a cup",
           "this breath",

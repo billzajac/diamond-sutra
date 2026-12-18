@@ -504,14 +504,25 @@ function sanskritBlock(n) {
 // A section's `differs`: where Kumārajīva's Chinese and this Sanskrit say different things, each in its own words
 // with an English, at the top of "Read the Sanskrit" ("#/p/N/sanskrit" opens it there). It is in sections.json,
 // so it shows before the Sanskrit loads.
+// A label that a screen reader lists among the headings, with the label's look.
+const heading3 = (node) => {
+  node.setAttribute('role', 'heading')
+  node.setAttribute('aria-level', '3')
+  return node
+}
 function differs(s) {
   const d = s?.differs
   if (!d) return []
-  const quote = (cls, words, lang) => Object.assign(el('p', cls, ...(lang === 'zh-Hant' ? hanTap(words) : [words])), { lang })
+  // A Chinese mark of punctuation stays on the line of the character before it.
+  const keep = (words) =>
+    words
+      .split(/(\p{Script=Han}[、，。！？：；]+)/u)
+      .flatMap((t, i) => (i % 2 ? [el('span', 'nowrap', ...hanTap(t))] : hanTap(t)))
+  const quote = (cls, words, lang) => Object.assign(el('p', cls, ...(lang === 'zh-Hant' ? keep(words) : [words])), { lang })
   const box = el(
     'div',
     'differs',
-    label('Where the Chinese and the Sanskrit differ'),
+    heading3(label('Where the Chinese and the Sanskrit differ')),
     ...text(d.body),
     label('The Chinese'),
     quote('zh-quote', d.zh, 'zh-Hant'),

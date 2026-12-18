@@ -120,7 +120,7 @@ export function whereScene(scene) {
   }
   // Only a drawn scene can be turned.
   canvas.setAttribute('aria-label', scene.label)
-  if (scene.how) box.append(make('p', 'where-how', scene.how))
+  if (scene.how) box.insertBefore(make('p', 'where-how', scene.how), canvas)
 
   const rnd = seeded(108)
   // Each origin comes in from its own side; its own sources (`from`) fan out around that side, further back.
@@ -217,31 +217,45 @@ export function whereScene(scene) {
     if (!w || !h) return
     if (!colors) readColors()
     ctx.clearRect(0, 0, w, h)
-    for (const p of points) {
-      const { pos, part, fade } = place(p)
-      const s = toScreen(pos)
-      const dim = focus >= 0 && p.o !== focus ? 0.35 : 1
-      const a = now[part] * fade * dim * (0.45 + 0.55 * s.near)
-      if (a < 0.01) continue
-      const dot = dpr * (1.3 + 1.8 * s.near)
-      ctx.globalAlpha = a
-      ctx.fillStyle = colors.kinds[origins[p.o].kind % colors.kinds.length]
-      ctx.fillRect(s.x - dot / 2, s.y - dot / 2, dot, dot)
+    // A followed stream is drawn last, a little larger; the others step back.
+    const dots = (followed) => {
+      for (const p of points) {
+        if ((p.o === focus) !== followed) continue
+        const { pos, part, fade } = place(p)
+        const s = toScreen(pos)
+        const dim = focus >= 0 && !followed ? 0.12 : 1
+        const a = now[part] * fade * dim * (0.45 + 0.55 * s.near)
+        if (a < 0.01) continue
+        const dot = dpr * (1.3 + 1.8 * s.near + (followed && focus >= 0 ? 1 : 0))
+        ctx.globalAlpha = a
+        ctx.fillStyle = colors.kinds[origins[p.o].kind % colors.kinds.length]
+        ctx.fillRect(s.x - dot / 2, s.y - dot / 2, dot, dot)
+      }
     }
+    dots(false)
+    dots(true)
     // The names, where each stream comes in; a followed one shows its own sources instead.
     if (now.names > 0.01) {
       ctx.fillStyle = colors.ink
       ctx.font = '500 ' + Math.round(12 * dpr) + 'px ' + colors.font
       ctx.textAlign = 'center'
+      // Each name moves down until it is clear of the names already drawn.
+      const taken = []
+      const line = 15 * dpr
       const name = (text, d, r, alpha) => {
         const s = toScreen(d.map((x) => x * r))
-        ctx.globalAlpha = alpha * (0.5 + 0.5 * s.near)
         const half = ctx.measureText(text).width / 2 + 4 * dpr
-        ctx.fillText(text, Math.min(Math.max(s.x, half), w - half), Math.min(Math.max(s.y, 14 * dpr), h - 6 * dpr))
+        const x = Math.min(Math.max(s.x, half), w - half)
+        let y = Math.min(Math.max(s.y, line), h - 6 * dpr)
+        const hits = (b) => Math.abs(b.x - x) < b.half + half && Math.abs(b.y - y) < line
+        for (let i = 0; i < 8 && taken.some(hits); i++) y = y + line > h - 6 * dpr ? y - 2 * line : y + line
+        taken.push({ x, y, half })
+        ctx.globalAlpha = alpha * (0.5 + 0.5 * s.near)
+        ctx.fillText(text, x, y)
       }
       origins.forEach((o, k) => {
         if (k === focus && o.from.length) for (const f of o.from) name(f.label, f.d, EDGE * 1.08, now.names)
-        else name(o.label, o.d, EDGE, now.names * (focus >= 0 ? 0.4 : 1))
+        else if (focus < 0) name(o.label, o.d, EDGE, now.names)
       })
     }
     ctx.globalAlpha = 1
