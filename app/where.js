@@ -6,7 +6,7 @@
 // No canvas (jsdom, a very old browser): the lines, the names and their words still work as text.
 import { reducedMotion } from './js/core/trail.js'
 
-const POINTS = 420
+const POINTS = 640
 const VIEW = 9 // the camera's distance from the centre, in world units
 const EDGE = 3.4 // where the streams come in and go out
 
@@ -43,7 +43,7 @@ export function whereScene(scene) {
     if (words != null) node.textContent = words
     return node
   }
-  const box = make('figure', 'where')
+  const box = make('figure', 'where-scene')
   const canvas = make('canvas', 'where-canvas')
   canvas.setAttribute('role', 'img')
   const say = make('p', 'where-say')
@@ -118,13 +118,13 @@ export function whereScene(scene) {
     const side = unit([-d[2], 0.3, d[0]])
     const from = (o.from || []).map((label, j, all) => {
       const t = all.length > 1 ? j / (all.length - 1) - 0.5 : 0
-      return { label, d: unit(d.map((x, i) => x + side[i] * t * 1.1)) }
+      return { label, d: unit(d.map((x, i) => x + side[i] * t * 1.7)) }
     })
     return { ...o, d, from }
   })
   const inside = () => {
     const d = spread(Math.floor(rnd() * 1000), 1000)
-    const r = 0.85 * Math.cbrt(rnd())
+    const r = 1.3 * Math.cbrt(rnd())
     return d.map((x) => x * r)
   }
   const jitter = (d, by) => unit(d.map((x) => x + (rnd() - 0.5) * by))
@@ -133,7 +133,7 @@ export function whereScene(scene) {
     const o = origins[p.o]
     const opened = focus === p.o && o.from.length > 0
     const src = opened ? o.from[Math.floor(rnd() * o.from.length)].d : o.d
-    p.from = jitter(src, 0.35).map((x) => x * EDGE * (opened ? 1.25 : 1))
+    p.from = jitter(src, 0.35).map((x) => x * EDGE * (opened ? 1.08 : 1))
     p.at = inside()
     p.to = jitter(spread(Math.floor(rnd() * 1000), 1000), 0.2).map((x) => x * EDGE)
     p.bend = [0, 1, 2].map(() => (rnd() - 0.5) * 1.2)
@@ -209,7 +209,7 @@ export function whereScene(scene) {
       const dim = focus >= 0 && p.o !== focus ? 0.35 : 1
       const a = now[part] * fade * dim * (0.45 + 0.55 * s.near)
       if (a < 0.01) continue
-      const dot = dpr * (1.1 + 1.6 * s.near)
+      const dot = dpr * (1.3 + 1.8 * s.near)
       ctx.globalAlpha = a
       ctx.fillStyle = colors.kinds[origins[p.o].kind % colors.kinds.length]
       ctx.fillRect(s.x - dot / 2, s.y - dot / 2, dot, dot)
@@ -226,7 +226,7 @@ export function whereScene(scene) {
         ctx.fillText(text, Math.min(Math.max(s.x, half), w - half), Math.min(Math.max(s.y, 14 * dpr), h - 6 * dpr))
       }
       origins.forEach((o, k) => {
-        if (k === focus && o.from.length) for (const f of o.from) name(f.label, f.d, EDGE * 1.25, now.names)
+        if (k === focus && o.from.length) for (const f of o.from) name(f.label, f.d, EDGE * 1.08, now.names)
         else name(o.label, o.d, EDGE, now.names * (focus >= 0 ? 0.4 : 1))
       })
     }

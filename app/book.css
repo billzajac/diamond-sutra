@@ -1788,10 +1788,16 @@ a.section-link {
   margin: 0.4rem 0 1rem;
 }
 /* "Where do I end?" (where.js): the scene, its four lines as the controls, and what each step shows. */
-.where {
+.where-scene {
   margin: 1.2rem 0 1.6rem;
 }
-.where-canvas {
+/* Not the cover's canvas (a full-bleed picture behind the page): this one sits in the text. */
+.where-scene .where-canvas {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  height: auto;
+  object-fit: fill;
   display: block;
   width: 100%;
   aspect-ratio: 1;
