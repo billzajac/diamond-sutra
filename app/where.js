@@ -651,6 +651,9 @@ export function whereScene(scene, rich = (words) => [words]) {
     const o = c.getContext('2d')
     if (!o) return null
     o.translate(half, half)
+    // Mirrored, so that seen from the north the galaxy turns clockwise and its arms trail, as in the usual maps.
+    // The Sun is on the line x = 0, so the mirror leaves it in place.
+    o.scale(-1, 1)
     const rnd = seeded(7)
     const puff = (x, y, size, rgb, alpha) => {
       const g = o.createRadialGradient(x, y, 0, x, y, size)
@@ -661,6 +664,9 @@ export function whereScene(scene, rich = (words) => [words]) {
     }
     const glow = colors.glowRgb,
       star = rgb(colors.ink)
+    // On a light card, dark stars read as grit, so they are fainter there.
+    const light = rgb(colors.card).split(',').reduce((t, v) => t + +v, 0) > 382
+    const faint = light ? 0.45 : 1
     // The faint disc.
     puff(0, 0, r * 1.05, glow, 0.16)
     // The arms: soft light along each, and stars scattered round it, more of them near the arm's line.
@@ -678,13 +684,13 @@ export function whereScene(scene, rich = (words) => [words]) {
         const [x, y, rr] = along(arm, t)
         const fade = clamp((outer - rr) / 0.25) * clamp((rr - 0.17) / 0.12) * (major ? 1 : 0.7)
         puff(x * r, y * r, r * (0.05 + rr * 0.05), glow, (major ? 0.09 : 0.06) * fade)
-        for (let n = 0; n < (major ? 5 : 3); n++) {
+        for (let n = 0; n < (major ? 3 : 2); n++) {
           const spread = (rnd() - 0.5) * (rnd() - 0.5) * 0.22 * (0.5 + rr)
           const px = x + Math.cos(arm + t) * spread,
             py = y + Math.sin(arm + t) * spread
-          o.globalAlpha = (0.25 + rnd() * 0.6) * fade
+          o.globalAlpha = faint * ((0.25 + rnd() * 0.6) * fade)
           o.fillStyle = rnd() < 0.12 ? 'rgb(' + glow + ')' : 'rgb(' + star + ')'
-          const s = (rnd() < 0.08 ? 2.2 : 1) * dpr
+          const s = (rnd() < 0.08 ? 5 : 2.4) * dpr * (light ? 0.75 : 1) // the painting is shown at about 0.4 of its size, so a star is 1 px there
           o.fillRect(px * r - s / 2, py * r - s / 2, s, s)
         }
       }
@@ -698,18 +704,18 @@ export function whereScene(scene, rich = (words) => [words]) {
       puff(x * r, y * r, r * 0.045, glow, 0.08 * clamp(1 - Math.abs(t + 0.05) / 0.5))
       for (let n = 0; n < 3; n++) {
         const spread = (rnd() - 0.5) * 0.06
-        o.globalAlpha = 0.2 + rnd() * 0.5
+        o.globalAlpha = faint * (0.2 + rnd() * 0.5)
         o.fillStyle = 'rgb(' + star + ')'
-        o.fillRect((x + Math.cos(a) * spread) * r - dpr / 2, (y + Math.sin(a) * spread) * r - dpr / 2, dpr, dpr)
+        o.fillRect((x + Math.cos(a) * spread) * r - dpr, (y + Math.sin(a) * spread) * r - dpr, 2.4 * dpr, 2.4 * dpr)
       }
     }
     // Stars of the disc, between the arms.
-    for (let n = 0; n < 900; n++) {
+    for (let n = 0; n < 450; n++) {
       const a = rnd() * TAU,
         rr = Math.sqrt(rnd()) * 1.0
-      o.globalAlpha = 0.12 + rnd() * 0.3
+      o.globalAlpha = faint * (0.12 + rnd() * 0.3)
       o.fillStyle = 'rgb(' + star + ')'
-      o.fillRect(Math.cos(a) * rr * r, Math.sin(a) * rr * r, dpr, dpr)
+      o.fillRect(Math.cos(a) * rr * r, Math.sin(a) * rr * r, 2 * dpr, 2 * dpr)
     }
     o.globalAlpha = 1
     // The bar and the bulge: old stars, warm and dense at the centre.
