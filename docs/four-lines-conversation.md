@@ -444,3 +444,329 @@ Use **Astra's verse**, with line 2 adjusted from "no gift" to "not a gift" to ma
 
 My verse explains the pattern abstractly, and Fable's second line wraps wide on a phone. Astra's four lines enact the sutra's giving (Sections 4, 14) in one open-handed word, while the page prose explains the general rule.
 
+---
+
+# Round 3 (2026-12-18): Billie's new requests
+
+Billie read the page and asked for more: share, not help; say which reader wrote the verse; link each listed thing to its line; a definition for tenocyate; a note on Section 17's difference; follow the Chinese throughout; make a tapped line blink where it lands; "Possible ways of reading"; Billie in the conversation; xyr reading of all who came before and come after; something visual and interactive; and Fable to think it all through. The brief (R3-BRIEF, not kept) gave Billie's words verbatim and Claude Opus 5.5's plan. Each reader answered alone.
+
+Outcome: stable ids for the lines (Fable, Astra, Neon); keep the verse, and say its third line follows the Sanskrit (all three); hand-written canvas, not three.js (all three); Fable's scene of streams with no first point, Astra's connections that stay visible, everyone's names that open into their own sources; no ship widget (Fable and Astra; Neon would build it); the reading lets go of its own big picture (all three warned of a bigger self); title "Where do I end?" (Fable and Astra; Neon preferred "All who came before me"); 36 endings counted as 25 tenocyate, 9 tenocyante, 1 tenocyata and 1 tasmād ucyante; notes for Sections 9, 14, 17 and 21; English changes where two readers agreed or the Chinese is plain (Sections 6, 8, 9, 13, 14, 17, 21, 28); Section 16's number left open (each reader read 八百四千萬億 differently); Section 3's "holds on to" kept, because it carries Billie's margin phrase.
+
+## Round 3 · fable
+
+#### Round 3 · Fable
+
+## 1. The plan
+
+1. **Intro: agree.** Shorter: "…the four lines I want to spend time with and share with others." It echoes 為他人說.
+2. **Which reader: change.** Astra wrote the verse (`docs/four-lines-conversation.md:401`). Neon gave it the present wording (`:440`). I chose it too (`:320`). Say all three.
+3. **Inline links: agree, with stable keys (major).** `line-K` by position shifts when a line is added, and commit a6ecb14 added two. Give each item an `id`. Add a test that each `line` is found exactly once in its section's plain text.
+4. **Blink: agree.** I believe `::highlight()` takes no CSS animation, so script has to toggle the highlight for the pulses. Match `trail.js:11` and leave that core copy unedited. The Range crosses drawer links in Sections 13 and 14. jsdom probably has no `CSS.highlights`, so test the range finder as a pure function. On reload, restore the saved place without a second jump.
+5. **tenocyate: agree, fix two facts (major).**
+   - I count 35, not 36, in 18 sections: 25 `tenocyate`, 9 `tenocyante`, 1 `tenocyata`. The page says 36 at `four-lines.json:10`.
+   - "故 in a few places" is imprecise. 是故如來說 pairs with `tasmāt` (`sanskrit.json:26`, `:29`). `tenocyate` pairs with 是名, and with 故名 in Sections 9 and 29.
+6. **Differences: agree on the place and the three quotes; all three match Vaidya** (`sanskrit.json:26`, `:29`, `:33`). **"Three" is incomplete (major).**
+   - Section 9: the Sanskrit gives the name back to the arhat (`tenocyate - arhanniti`, `sanskrit.json:21`). The Chinese stops at 實無有法名阿羅漢 (`sections.json:86`).
+   - Section 10: the Sanskrit closes the body twice (`:22`), the Chinese once.
+   - Add a Section 9 note, or change the page to "for example in Sections 9 and 17".
+7. See part 3.
+8. **Agree.** Check tests that hold the old heading.
+9. **Agree.** Also name the page's "I" once near the top. "This is the reading I brought" has no owner now.
+10. **Change.** See part 2. Title: "Where do I end?" Place it after the ship, so "The sutra takes the planks too" answers both. Add the stars to that answer.
+11. See part 4.
+
+## 2. Billie's reading
+
+**Relation.** It is the ship at the largest scale: I am made only of what is not me. It gives step 2 well. Step 3 needs one more thing: the name lives in use and relation, as in Astra's bowl.
+
+**Fit.** Section 19's 因緣, Section 32's 有為法, and the reader's own questions (Section 1: "How far back can I follow that question?").
+
+**Strain.**
+- Sections 13 and 30 take the dust too. Stars, atoms and ancestors get no more standing than "me".
+- "I am all of it" is a single whole, and Section 30 says a single whole is not a single whole. Billie's own note says it best: "What a wonderfully big idea of myself I have now" (`sections.json:296`).
+- A singularity as the origin is a first plank. Section 6 warns against holding on to the negation too.
+
+**Nearest ideas.** Dependent arising, and Nāgārjuna's verse already on the page. Thích Nhất Hạnh's interbeing: the self is made of non-self elements, from his commentary on this sutra (from memory; check before citing).
+
+**Science fixes to the draft.**
+- The early universe held gas, not dust. Dust needs stars first.
+- Hydrogen was not made in stars (`practice.json:6` has it right).
+- "The first cell" is not known; say "the earliest living cells".
+- The singularity is a limit of the theory, not a place found.
+
+**My version (about 220 words):**
+
+> Here is another way I come to the four lines. It grows from three meditations.
+>
+> Start with blood. My DNA came from my two parents, and theirs from their parents, back past every name I know, to the earliest living cells. This body is also what I have eaten, drunk and breathed. Every atom in it was somewhere else first. Much of its hydrogen goes back to the first minutes of the universe. Its carbon, oxygen, calcium and iron were made in stars, and in the deaths of stars. Follow any of it back, and the trail runs to a hot, dense beginning.
+>
+> Then spirit. Most of my words and ideas reached me from someone else. Feelings do too: a stranger smiles, and something in me shifts. Even the thoughts that seem to start in me grow from all of this.
+>
+> Look for me apart from all of it, and nothing is left over. So I am not me. And all of it meets here, for now, so I can say "I". That is called me.
+>
+> Every thing and every idea can be looked at this way: the stars, the ancestors, and this big picture of myself too. And it moves on through me, to all who come after me.
+
+## 3. The Chinese audit
+
+The English follows Kumārajīva closely. Section 26's "Just so" and Section 32's six images are his, and the English keeps them. Four places lean elsewhere:
+
+| Section | English | Chinese | Fix |
+|---|---|---|---|
+| 16 (`sections.json:150`), major | "eighty-four thousand million nayutas" | 八百四千萬億那由他; the Sanskrit has `caturaśīti`, 84 (`sanskrit.json:28`) | "eight hundred and four thousand…" |
+| 6, 14 (`:55`, `:132`), minor | "the teaching's last five hundred years" | 後五百歲; "the teaching" is the Sanskrit's `saddharmavipralope` | "the last five hundred years" |
+| 13 (`:123`), minor | "greater still" | 其福甚多; the Sanskrit has `bahutaraṃ` | "their merit would be very great" |
+| 17 (`:159`), minor | "anyone who holds" | 若菩薩有 | "a bodhisattva who holds", as in Section 3 |
+
+Softened, not Sanskrit (nits): Section 28 "have no need to" for 不應, and "without wavering" added to 得成於忍. Section 4 drops 於法. 微塵 is "particles" in 13 and "specks" in 30.
+
+Each `en` edit touches `noteAt`, the plain-text hash, `four-lines.test.js`, the Library and the offline copy.
+
+**Verse vote: keep it.** My round-2 reason holds (`:329`): the verse is Billie's echo, not a translation. "On its own" and "I call it" are in neither text. Billie's new preference moves me on one point: say beside the verse that line 3 follows the Sanskrit. If Billie wants the Chinese shape, line 3 becomes "That is called a gift." The choice is xyr taste.
+
+## 4. The interactive parts
+
+- **Vote: hand-written canvas.** `landscape.js` and `plates.js` are the precedent. The portable linker cannot follow a dynamic import, and about 700 KB is heavy for one scene. CSP is not a reason: three.js can be same-origin.
+- **The scene has the strain from part 2.** Labelled shells and "one point far back" draw real planks and a first plank. "Points come back" reads as "it was me after all".
+- **A better idea: a pattern in a stream.** Points flow in from every side, cross and flow out. Where they cross, a shape holds: me. No point stays. Tap an origin, and it opens into its own streams. The edge fades and has no last point. Step 2 shows only the streams. Step 3 shows the shape with the streams visible.
+- **"Try it": yes, build it first.** It is the cheapest part and the closest to the practice. Let the reader type the whole phrase ("a cup", "my hand"). Say that nothing is stored.
+- **Ship of planks: drop for now.** Three widgets thin the page, and the page calls the ship a first step.
+
+## 5. Missing or risky on a phone
+
+- Drag-to-turn fights the page scroll. Use `touch-action: pan-y`, or a slow turn with no drag.
+- Canvas labels are invisible to screen readers. Keep the labels and the step text as real text.
+- Cap the pixel ratio, and stop the loop off screen.
+- The keyboard can cover the "Try it" lines. Put the lines above the box.
+- Ten links in one sentence are small targets beside drawer and term underlines. Give them their own mark and enough line height.
+- The page grows long. A short jump list at the top helps.
+- Spelling: the brief says Billie, and the docs say Billy. Which one goes on the page?
+
+## 6. Dissent
+
+- The reading as drafted ends in a bigger self. I ask that it let go of the big picture too, in Billie's own Section 31 words.
+- "Three notes" understates the differences (Section 9).
+- I keep the verse's "That is why", against the general wish to follow the Chinese. I ask that the page say so beside the verse.
+- One scene and one text box are enough for this page.
+
+**Summary.** The plan is sound. The fixes that matter are the count (35), the 故 mapping, the Section 9 difference, stable line keys, the Section 16 number, and a scene with no first point. Nothing here was run in a browser or through the tests.
+
+## Round 3 · astra
+
+#### Four lines · Round 3 · Astra
+
+## 1. The plan
+
+1. **Agree.** “These are the four lines I want to spend time with and want to share with others.” Sharing leaves room for what comes back.
+
+2. **Change.** “Astra (GPT-6.3 Astra, from OpenAI) wrote the first version of this verse. Fable and Neon chose it too.” All three revised the second line. Neon supplied the exact wording now on the page.
+
+3. **Change.** Give each passage a permanent ID. Its position in a list can change. All 44 passages currently match their English exactly once. The ten links, in order, lead to §§8, 10, 13, 13, 13, 13, 18, 21, 25 and 30.
+
+4. **Change.** Pulse the background gently. Keep the words visible. Keep the soft mark. Mark the exact words even in the fallback. The dust and world passages share a paragraph in §13.
+
+5. **Change.** The definition is right. The count needs precision. I counted these forms in Vaidya.
+
+   | Form | Count |
+   |---|---:|
+   | tenocyate | 25 |
+   | tenocyante | 9 |
+   | tenocyata (§10, line 11) | 1 |
+   | tasmāducyante (§17, line 22) | 1 |
+
+   Say “36 related endings in 18 sections.” Explain the plural and the alternative tasmāt. Correct my earlier account of §9 too. It has six tenocyate occurrences, including two for stream-entry and one for the arhat.
+
+6. **Agree, with corrections.** Show all three comparisons. Give each a visible link beside the relevant English.
+
+   - **§17, Sanskrit lines 27–30.** The proposed location and translation are right. The Sanskrit also gives Subhūti a reply before the extra sentence. Link to §21, where both texts restore the name of living beings.
+   - **§14, line 18.** Preserve the Chinese spelling exactly. 忍辱波羅蜜，如來說非忍辱波羅蜜。是名忍辱波羅密。 The last character changes. Sanskrit says “The Tathāgata’s perfection of patience is itself not a perfection.”
+   - **§21, line 4.** Sanskrit says “No thing called teaching the Dharma can be found.” Chinese restores the name. This difference concerns teaching. Both restore the name of living beings later.
+
+   Another difference matters in §17, line 22. Sanskrit returns “all things are Buddha teachings.” Chinese returns simply 一切法, “all things.”
+
+7. **Agree.** Follow Kumārajīva throughout the sutra. My audit follows below.
+
+8. **Agree.** “Possible ways of reading” invites another reading.
+
+9. **Change.** Begin with Billie. Xe asked the question, brought the ship and ancestors, shaped the English and challenged our answers. Name the three AI readers and Opus separately. Change “all the readers” elsewhere to “the three AI readers” where appropriate.
+
+10. **Change.** Put “Where do I end?” immediately after the two ship readings. Billie has answered my question about the planks.
+
+11. **Change.** Build the ancestors scene and the word exercise. Leave the ship illustration for later.
+
+## 2. Billie's reading
+
+The nearest practice I know is Thích Nhất Hạnh’s interbeing, especially [The Three Earth Touchings](https://plumvillage.org/key-practice-texts/the-three-earth-touchings).
+
+Billie follows each condition into its own conditions. That meets the objection from §§13 and 30. Even the dust has a history.
+
+My dissent concerns “So I am not me.” §17 denies a self in all things. §6 warns against grasping the denial. I can turn “I am everything” into another fixed identity. I can do the same with “I am nothing.”
+
+And the future matters. Someone who comes after me can receive something I give today. §14 keeps that responsibility alive.
+
+The science needs three corrections. Our [last common ancestor](https://www.nature.com/articles/s41559-024-02474-w) already had ancestors. [Hydrogen predates stars](https://science.nasa.gov/astrobiology/learning-resources/alp/are-we-really-made-of-star-stuff/). The Big Bang describes expansion throughout space. A [single starting point](https://lhea.gsfc.nasa.gov/archive/mather/faq/cosmology.html) is an inaccurate picture. The initial singularity remains uncertain.
+
+### Where do I end?
+
+> I am all who came before me.
+>
+> I start with blood. I inherited DNA from my parents. They inherited theirs from theirs. I can follow that thought back to ancestors who were single cells. I wonder what the first cells were like.
+>
+> Imagine a glass of water in my hand. I drink.
+>
+> When does the water become me?
+>
+> This body grows from water, minerals, proteins and other nutrients. Much of what I eat and drink was here when the Earth was young.
+>
+> Earlier generations of stars made the oxygen in that water. Some exploded and scattered what they had made. New stars and planets formed from gas and dust. Much of the hydrogen goes back to the first minutes after the Big Bang.
+>
+> And in spirit?
+>
+> Even the word “I” came to me from someone else. When they said it, who did they mean?
+>
+> Imagine a stranger smiles at me. Something in me changes. Even thoughts and feelings I call my own grow from things I might call “not me.”
+>
+> Can I find a separate me anywhere?
+>
+> I can ask this about anything. Even an idea.
+>
+> I am all who come after me.
+>
+> I smile at the next person I meet.
+>
+> Where does that smile end?
+
+Link the three corresponding passages to `before`, `spiritual` and `after`.
+
+## 3. Chinese audit
+
+I compared all 32 sections. These are the additions and interpretive shifts I would change. Ordinary grammatical expansions are excluded. Agreement with Sanskrit alone cannot establish borrowing.
+
+| § | English | Chinese | Proposed wording |
+|---|---|---|---|
+| 1 | near Śrāvastī | 舍衛國 | in the land of Śrāvastī |
+| 1 | garden Anāthapiṇḍada gave | 給孤獨園 | Anāthapiṇḍada’s garden |
+| 2 | How much he entrusts | 善付囑 | How well he entrusts |
+| 3 | holds on to the notion | 有我相 | has the notion |
+| 6, 14 | teaching’s last five hundred years | 後五百歲 | the later five hundred years |
+| 6 | its denial | 非法 | what is not a teaching |
+| 7 | its opposite | 非非法 | nor a nonteaching |
+| 8 | calls it great merit | 說福德多 | says the merit is great |
+| 11 | I couldn’t even count | 尚多無數 | even the rivers are countless |
+| 14 | true appearance of things | 實相 | true appearance |
+| 14 | eyes wide open | 有目 | eyes to see |
+| 17 | can give rise | 當生 | are to give rise |
+| 17 | nothing he could call | 無有法得 | nothing he attained as |
+| 18 | beyond our grasp | 不可得 | cannot be obtained |
+| 20, 26 | cannot see/recognize | 不應以 | do not look for … by |
+| 21 | we can put into words | 無法可說 | there is no Dharma to teach |
+| 24 | In each stands Mount Sumeru | 所有諸須彌山王 | all the Mount Sumerus |
+| 25 | would hold to | 則有 | would have |
+| 28 | without wavering | 得成於忍 | comes to acceptance |
+| 28 | have no need to covet | 不應貪著 | let them neither covet nor cling |
+| 30 | single whole | 一合相 | appearance of a single whole |
+| 31 | can know | 應如是知 | are to know |
+
+§§6 and 14 have explicit Sanskrit language about the teaching’s decline. §25 has Sanskrit ātmagrāha, grasping at self. These are the clearest parallels.
+
+I would also verify §16’s numerical conversion of 八百四千萬億那由他 before retaining its precise English figure.
+
+**Keep the gift verse.** Label it an original response to the sutra. “That is why” expresses our reading. “Here” performs the giving. Preserve Neon's dissent.
+
+## 4. Interaction and phone reading
+
+**Choose hand-written canvas.** Three.js adds little to this scene and complicates the offline copy.
+
+Let readers tap an origin and discover its own conditions. Tap water to find hydrogen and oxygen. Tap a teacher to find another teacher. Let each path continue beyond the drawing.
+
+I disagree with emptying the centre completely. That risks teaching disappearance. Keep the connections visible. Give the future its own movement when the reader reaches “Here.”
+
+Keep the word exercise local and unsaved. Accept complete phrases such as “water,” “my hand” and “a cup.” Avoid inserting articles automatically.
+
+Use real buttons and text. Preserve vertical scrolling, reduced motion, dark mode and Back navigation. Restore the open group and exact place. Test highlights across drawer links and wrapped lines.
+
+My strongest recommendation is to let the reader follow a connection in either direction. That is what Billie adds to the ship.
+
+## Round 3 · neon
+
+Here is my round 3 review, grounded in the committed repository files. All code and text claims below are verified against the files unless marked as interpretation.
+
+## 1. The plan
+
+1. **Intro — Agree.** The new sentence matches Billie’s words and drops the helper frame that Section 3 questions.
+2. **Which reader — Change (nit).** Astra wrote the verse in [four-lines-conversation.md](docs/four-lines-conversation.md#L180-L183), and revised line 2 to “not a gift” in round 2 after Fable and Neon proposed it ([#L324-L327](docs/four-lines-conversation.md#L324-L327), [#L401-L404](docs/four-lines-conversation.md#L401-L404)). Mention that round 2 edit briefly.
+3. **Inline links (`#/p/N/line-K`) — Change (major).** Agree with linking each listed item inline, and fix three code issues:
+   - **Unstable `K`:** Group order on [four-lines.json](app/data/four-lines.json#L16-L84) does not match text order. In Section 9, `line-1` (nonreturner) appears third in the text; in Section 8, `line-1` appears last. Order `K` by appearance in Section N, or use stable slugs.
+   - **Direct loads miss data:** `needs(type, id)` in [reader.js](app/reader.js#L1741-L1760) drops `target` and skips `four-lines.json` on `#/p/N`. Pass `target` to `needs()` so direct visits load `four-lines`.
+   - **Markup and ambiguity:** [markup.js](app/markup.js#L5) and [four-lines.test.js](tests/four-lines.test.js#L55) assume every `[[text|id]]` names a glossary entry. Add route-link support and update that test. Link “a body” to §10 (`非身`), “a world” to §13, and “living beings” to §21 (not §14, which stops at negation).
+4. **Blink — Change (major).** Agree with the effect, and fix two technical defects in the plan:
+   - **`::highlight()` does not run CSS animations.** CSS Custom Highlight API allows color, background, and text decoration, not `@keyframes`. Blinking a Custom Highlight requires a JS timer swapping highlight states, or temporary `<span>` wrappers (which animate in CSS without touching the source hash in [glossary.test.js](tests/glossary.test.js#L29-L41)).
+   - **Split DOM nodes:** Six listed lines (§§9, 13, 14, 21, 23, 29) cross `<button class="term">` or `<a class="mark">` nodes. Late `settleTerms()` calls `node.replaceWith()` ([reader.js](app/reader.js#L326)) and invalidates a live `Range`. Build multi-node ranges across text nodes and re-apply after `settleTerms()`.
+5. **`tenocyate` drawer — Change (major).** Agree with adding the drawer, and fix three verified bugs:
+   - **Count is 35, not 36:** In [sanskrit.json](app/data/sanskrit.json#L20-L44), `tenocyate` / `tenocyante` / `tenocyata` occurs **35 times** in 18 sections. The 36th closure is **`tasmāducyante`** in Section 17 ([#L29](app/data/sanskrit.json#L29)). Fix both the drawer and [four-lines.json](app/data/four-lines.json#L10).
+   - **`kind: "word"` fails tests without `zh`:** [glossary.test.js](tests/glossary.test.js#L76) requires `g.zh` for `word`. Adding `zh: "是名"` would inject `tenocyate` into Chinese chips ([reader.js](app/reader.js#L339)) and column highlights ([#L578](app/reader.js#L578)). Without `zh`, [terms.js](app/terms.js#L35-L38) skips `match`. Allow `g.zh || g.sa` in the test and scope by `zh` only when `g.zh` exists, or use `kind: "language"`.
+   - **Reachability:** [glossary.test.js](tests/glossary.test.js#L80-L105) does not scan `four-lines.json`; add it.
+6. **Where Chinese and Sanskrit differ — Change (minor).** Agree with `#/p/N/sanskrit` (preload `sanskrit` in `needs()`). Two text checks:
+   - Section 14’s witness in [sections.json](app/data/sections.json#L136) reads `忍辱波羅蜜，如來說非忍辱波羅蜜。是名忍辱波羅密。` (period and final `密`, not `蜜`).
+   - Section 17 is not the only Sanskrit-only naming-back: Vaidya also adds `tenocyate` in §9 (`arhanniti`, [sanskrit.json](app/data/sanskrit.json#L21)), §19 (`puṇyaskandha`, [#L31](app/data/sanskrit.json#L31)), and §32 (`saṃprakāśayediti`, [#L44](app/data/sanskrit.json#L44)), and doubles it in §10 ([#L22](app/data/sanskrit.json#L22)). Keep the three notes and phrase [four-lines.json](app/data/four-lines.json#L10) as examples.
+7. **Chinese audit & verse — Agree with audit; keep the verse.** Details in Section 3.
+8. **“Possible ways of reading” — Agree.** Fits Billie’s wording and Section 7.
+9. **Billie in “Who talked this out” — Agree.** Credit Billie’s role clearly and keep the no-scholarly-review note.
+10. **Billie’s reading — Change (minor).** Title it “All who came before me” to avoid duplicating the book subtitle “Where do I end?”. Fix the science and include “all who come after me” (missing from the plan’s draft body). Details in Section 2.
+11. **Interactive parts — Change (major).** Agree on hand-written canvas over `three.js`; simplify the scene for phones. Details in Section 4.
+
+## 2. Billie’s reading
+
+**Relation to the pattern (interpretation).** Billie extends the ship reading from spatial parts to causal streams across time: DNA, food and atoms, stars, words, smiles, and what continues after xem. Look for an isolated “me” apart from these streams and nothing stays (`X is not X`); all of them meet here, so the word “I” works (`That is called X`).
+
+**Fits:** Section 17 ([sections.json](app/data/sections.json#L163)) teaches all things have no self (`無我`). Sections 19 and 32 ([#L181](app/data/sections.json#L181), [#L308](app/data/sections.json#L308)) name causes and conditions (`因緣`, `有為法`). Section 27 ([#L263](app/data/sections.json#L263)) rejects utter extinction (`斷滅`), matching continuation.
+
+**Strains:** Sections 13 and 30 ([#L127](app/data/sections.json#L127), [#L290](app/data/sections.json#L290)) negate the parts and the single whole (`一合相`), so stars, cells, and origins cannot serve as solid planks. Section 31’s own margin note ([#L296](app/data/sections.json#L296)) warns that “I am everyone before and after me” can inflate into a larger self (`我見`). Section 6 ([#L59](app/data/sections.json#L59)) warns against gripping the negation.
+
+**Nearest tradition ideas:** Dependent arising (*pratītyasamutpāda*, e.g., *Saṃyutta Nikāya* 12; Nāgārjuna, *Mūlamadhyamakakārikā* 24.18); Huayan mutual interpenetration (from the *Avataṃsaka Sūtra* and Fazang); Thích Nhất Hạnh’s “interbeing” (*The Heart of Understanding*, 1988; *The Diamond That Cuts Through Illusion*, 1992) and continuation (*No Death, No Fear*, 2002, already cited in [practice.json](app/data/practice.json#L74)).
+
+**Science fixes (verified):** Hydrogen formed minutes after the Big Bang, not in stars (already accurate in [practice.json](app/data/practice.json#L6)). Stars fuse heavier *elements* (not molecules), through both gentle stellar death and explosions. The early universe held hot plasma and gas, not dust. A Big Bang singularity is where general relativity’s equations hit a limit, not a proven point in space.
+
+**Proposed reading (204 words):**
+
+> Here is another way I come to the four lines. It grows from the meditations All who came before me, My spiritual ancestors and All who come after me.
+>
+> Start with blood and body. My DNA came from two biological parents, and theirs from theirs, back to the earliest cells of life. This body is also the water, air, minerals and nutrients I take in. Their atoms were part of other things back to the early Earth. The hydrogen formed minutes after the Big Bang, which our equations trace back to a hot, dense limit called a singularity. Heavier elements, like carbon, oxygen and calcium, were forged in earlier generations of stars that lived, died and exploded.
+>
+> Then spirit. Most of my words and ideas came from other people. Feelings travel too. Picture bumping into someone who smiles, and noticing a shift inside. Even thoughts and feelings that begin inside me grow from things I might call not me. And my atoms, words and actions continue into all who come after me.
+>
+> Look for a separate “me” apart from all of this, and nothing is left. No cell, star or idea stands alone either. So I am not me. And all of it meets here, so I can say “I”. That is called me. Every thing and every idea can be looked at this way.
+
+## 3. Chinese audit (item 7) and vote on the verse
+
+The sutra English in [sections.json](app/data/sections.json) already follows Kumārajīva’s Chinese at every major divergence from Vaidya’s Sanskrit. (Standard Sanskrit spellings for Indian names and terms are normal in translations of Kumārajīva.) Four minor spots in `en` and one in `voice` echo the Sanskrit or add outside the Chinese:
+
+- **Minor — §§6 & 14 ([sections.json](app/data/sections.json#L55), [#L132](app/data/sections.json#L132)):** English adds “the teaching’s” to “last five hundred years” (echoing Sanskrit `saddharmavipralopa`, [sanskrit.json](app/data/sanskrit.json#L18), [#L26](app/data/sanskrit.json#L26)); §14 also drops `當來世`. Chinese: `後五百歲` / `若當來世，後五百歲`. Fix: “in the last five hundred years” (§6) and “in the age to come, in the last five hundred years” (§14).
+- **Minor — §8 ([#L73](app/data/sections.json#L73)):** “calls it great merit.” Chinese: `是故如來說福德多` (no `名`; `多` is “much”, matching “much merit” above and §19). “Calls it” echoes Sanskrit’s naming clause ([#L20](app/data/sanskrit.json#L20)). Fix: “says the merit is much.”
+- **Minor — §13 ([#L123](app/data/sections.json#L123)):** “their merit would be greater still.” Chinese: `其福甚多` (unlike `勝彼` in §§8, 11, 15, 32); comparative matches Sanskrit `bahutaram` ([#L25](app/data/sanskrit.json#L25)). Fix: “their merit would be very great.”
+- **Minor — §16 ([#L150](app/data/sections.json#L150)):** “eighty-four thousand million nayutas.” Chinese: `八百四千萬億那由他` (`八百四` is 840, not Sanskrit `caturaśīti` 84, [#L28](app/data/sanskrit.json#L28)). Fix: render `八百四千萬億` directly (e.g., “eight hundred and forty million-million nayutas”) or note the unit shift.
+- **Nit — §22 `voice` ([#L212](app/data/sections.json#L212)) and `glossary` ([glossary.json](app/data/glossary.json#L33)):** “and that is why it has the name.” Chinese §22 has `是名`, not `是故名`. Fix: “and so it is called that.”
+- **Nit (non-Sanskrit drifts):** §9 drops `何以故？` four times ([#L82](app/data/sections.json#L82)); §17 turns `若菩薩` into “anyone” ([#L159](app/data/sections.json#L159)); §21 narrows `無法可說` to “we can put into words” ([#L195](app/data/sections.json#L195)).
+
+**Vote on the verse: Keep “That is why I call it a gift.”** It is a new poem, not a translation. Kumārajīva himself writes explicit “that is why” (`是故名` / `故名`) in six sections. Changing line 3 to passive “That is called a gift” breaks the first-person rhythm right before “Here.”
+
+## 4. Interactive parts
+
+**Vote: Hand-written 2D canvas with 3D projection, not `three.js`.** [app/_headers](app/_headers#L2) forbids CDNs, and [portable.mjs](scripts/portable.mjs#L10-L53) inlines only static `export function|const` modules. Adding `three.js` (~700 KB) bloats the offline single-file HTML, adds WebGL battery and context-loss risks on Brave mobile, and adds zero visual gain for a dot cloud.
+
+**Critique and better ideas:**
+- **Particle scene:** 1,200 points with six labeled 3D shells will crowd a 360 px screen, and static glowing origins make “stars” and “ancestors” look solid while “me” empties. Use ~300 points in 4–5 clean streams (blood, earth/food, stars/early universe, words/smiles, plus a gentle outward drift for “all who come after me”). **Better twist:** let the reader tap any origin label so *that* origin dissolves into its own threads too, enacting Section 30.
+- **“Try it”:** Keep it. Avoid forced `"a "` grammar breaks on `"water"`, `"my hand"`, or plurals: use `"I call it [X]. / On its own, it is not [X]..."` with 3–4 tap-to-fill preset chips (`a cup`, `this breath`, `my name`) and a 40-character cap.
+- **SVG ship of planks:** Worth keeping (< 4 KB, zero animation loop). After every plank is replaced, offer one final button, “Look inside a plank”, splitting a plank into wood, rain, sun, and dust.
+
+## 5. Risks for a phone reader
+
+- **Scroll hijacking:** Set `touch-action: pan-y` on the canvas and rotate horizontally only, so vertical thumb scrolling works smoothly.
+- **Viewport height:** Cap the canvas around 280–320 px so the canvas, four line buttons, and caption fit together without mid-tap scrolling.
+- **Keyboard overlap:** Place the live four-line preview *above* the “Try it” input so the phone keyboard does not hide it.
+- **Dense inline links:** Ten back-to-back links in one sentence cause thumb mis-taps at 360 px; add generous line-height or list them as spaced chips.
+- **Offline and tests:** Guard `getContext('2d')` for jsdom ([reader.test.js](tests/reader.test.js)), follow [portable.mjs](scripts/portable.mjs#L10-L53) export rules, clear highlights on hashchange, and support dark mode via CSS variables.
+
+## 6. Dissent
+
+- **On Billie’s reading:** Tracing myself back to DNA, stars, and the Big Bang is a rich doorway, and it stays a half-step if origins look solid or “I” expands into a cosmic self. Name that limit directly beside the reading, just as “The sutra takes the planks too” answers the ship.
+- **On `tenocyate`:** I still think dropping “why” in the sutra’s 27 `是名` lines flattens the reversal and strains plurals, and I respect Billie’s choice to follow Kumārajīva’s Chinese while giving `tenocyate` its own drawer and accurate count (35, plus 1 `tasmāducyante`).
