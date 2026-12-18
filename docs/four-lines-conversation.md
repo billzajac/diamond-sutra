@@ -770,3 +770,119 @@ The sutra English in [sections.json](app/data/sections.json) already follows Kum
 
 - **On Billie’s reading:** Tracing myself back to DNA, stars, and the Big Bang is a rich doorway, and it stays a half-step if origins look solid or “I” expands into a cosmic self. Name that limit directly beside the reading, just as “The sutra takes the planks too” answers the ship.
 - **On `tenocyate`:** I still think dropping “why” in the sutra’s 27 `是名` lines flattens the reversal and strains plurals, and I respect Billie’s choice to follow Kumārajīva’s Chinese while giving `tenocyate` its own drawer and accurate count (35, plus 1 `tasmāducyante`).
+
+
+---
+
+# Round 4 (2026-12-18): the finished page, the scene and the ship
+
+Billie asked for: Section 16's number as the Chinese has it; a reading of the finished page by Fable; the ship of planks to play with; the scene as a card of its own (lines on top, their words, the picture, a slider under it), a figure in outline after Leonardo, ungendered, with the cloud spilling past it; dozens of named things that fade in and out, with how each comes in; a slider further back, to the Earth, the Solar System, the galaxy, a cluster, the universe and the beginning; "That is why I call it me" running back to now; and at "Here.", body, speech and mind building the continuation. Billie also asked whether "On its own, it is not me" could follow the translation more closely, and invited push back. The brief (R4-BRIEF, not kept) gave the plan. Fable 5.2 (medium) and Gemini 4 Neon (xhigh, in Astra's seat while Astra's plan was capped) answered alone.
+
+Outcome: line 2 is "It is not me." (Neon; Fable agreed with "What I call me is not me." and both wanted one shape on the page, so the verse and Try it changed too); the guard "On its own" carried moves into the step's words; Section 16 follows the Chinese as it stands (Fable's wording; Neon reads 八百四 as 840; both suggest a note, and both see a possible copying slip); the slider goes further out and so further back (both warned that a wider view is not an earlier time; the light from further away left it longer ago, so the stops hold both); the beginning is an even glow, hot and dense everywhere, not a point (both); no first point (Fable); the circle and the square at the first line only, faint (Fable; Neon would drop them); the arms a little lowered (Fable); mind from the chest, for 心 (both); "it is not a self that goes on, the acts go on" (both); every name also as text, with how it comes in in words (Fable); "osmosis" kept as Billie's simile, "a little like osmosis" (both noted it is water through a membrane); the ship kept, with twelve planks, worn and new planks told apart by more than colour, and a plank's makings credited to Thích Nhất Hạnh's sheet of paper (both).
+
+## Round 4 · fable
+
+I have read the brief and the files it names; here is the review.
+
+# Round 4 review (Fable seat)
+
+## 1. Section 16
+
+- **English (minor):** Use "eight hundred and four thousand million million nayutas of buddhas". It keeps the Chinese word order, and it is hard to say aloud.
+- **Confidence:** High for the word order. Low for any value: 億 often stands for koṭi, and a nayuta varies.
+- **Hypothesis, about 70%:** Both texts carry the same 84. The Sanskrit is `caturaśīti…koṭiniyutaśatasahasrāṇi` (`sanskrit.json:28`), 84 hundred-thousands. 84 × 100,000 is 八百四十萬, one character from 八百四千萬. Xuanzang and Bodhiruci have 八十四 from my memory; check them on CBETA before the note cites them.
+- **Note: yes.** A short, hedged `differs` note fits. The Sanskrit quote must include the sandhi: `caturaśītibuddhakoṭiniyutaśatasahasrāṇyabhūvan`.
+- **Knock-ons:** `four-lines.json:273` says the question stays open. The current English is at `sections.json:166`. `npm run library` must run after the change.
+
+## 2. Line 2
+
+- **Agree (minor):** "What I call me is not me." is closer to 所言…即非, and it keeps "call" in all three lines.
+- **One shape on the page: yes.** Change the verse and Try it too. All four sample words read well: "What I call my hand is not my hand."
+- **The guard moves.** "On its own" stopped "is not" from sliding into "there is none" (`:273`). Put those words in the step's sentence: "Look for me on its own. Every point is passing through."
+- **Provenance (major if missed):** `:6` and `:267` describe the old verse and the readers' three votes for it. Those paragraphs need new words, and Astra's authorship note needs care.
+
+## 3. The scene
+
+**Keep:** the body-shaped cloud that spills past its edge, the everyday names, no drag, and the return to now on line 3.
+
+**Change:**
+
+- **Major, science: the slider mixes two axes.** A wider view is not an earlier time. The Local Group and the observable universe are not dates. Earth and the Solar System formed about 0.03 billion years apart. Choose time, to match the reading at `:98`: now, earliest cells, Earth, older stars, the first minutes. Cut the Local Group; nothing of "me" comes from there.
+- **Major, science: "a single point".** The beginning was hot and dense everywhere, not a point in space. Keep the page's own words (`:98`). Draw the last stop as an even glow, not a dot.
+- **Major, teaching: a first point.** The current scene says "no point is a first one" (`where.js:2-3`). End the dial with "the trace goes on past what we can see".
+- **Major, teaching: the measure of everything.** The Vitruvian circle and square, plus "centred on here at every scale", draw the bigger self that `:247` warns about. Show the circle and square only on line 1, very faint, and let them fade on line 2. Add one sentence at the widest stop: this whole is not a single whole (Section 30).
+- **Major, teaching: "I build my continuation".** The sutra drops the notion of "someone who lives on". Let the actions go on, not a self: "What I do with body, words and mind goes out from here, and goes on." The practice's own line (`practice.json:70`) and the Section 16 note ("whether the contempt continues through me") say the same.
+- **Minor: the link.** `PLACE` accepts `practice/remembrances`. The step's words go in through `textContent` (`where.js:87`), so the link needs the markup renderer or a place in the body.
+- **Minor: mind at the head.** This edition often says "heart" for 心. Lights from the chest, or from the whole figure, fit it more closely.
+- **Minor: osmosis.** Osmosis is water through a membrane. "Some of it rubs off on us" is true without it.
+- **Minor: "No point stays".** Some atoms stay for life (tooth enamel, the eye's lens). Say "almost none", or keep the points as points.
+- **Major, access: names on canvas.** Dozens of fading canvas names lose the text fallback, the screen-reader path and the reduced-motion state that the buttons give now (`where.js:65-72`, `:95`). Add a `<details>` list of every name, grouped by how it comes in. Show each name with its way in as words ("a song · heard"), not as a color only. Add "born with" for parents.
+- **Minor: following a name back.** The plan drops it, along with the eight careful sentences. The time dial can carry those sentences at its stops.
+- **Minor: the figure.** One pose, arms a little lowered, no hair or hip cues. A T-pose can read as a cross.
+- **Minor: one state rule.** The dial belongs to line 2. A tap on any line sets the dial to now.
+
+## 4. The ship
+
+Keep it; it is the clearest widget in the plan.
+
+- **Minor:** 24 single taps is long. Use about 12 planks, or add "Replace the rest" after three taps.
+- **Minor:** The counter needs a polite live region.
+- **Minor:** Mark old planks by a pattern, not only a color.
+- **Minor:** "Look inside a plank" repeats the reading at `:211`. Keep it to one line and link there. Credit Thích Nhất Hạnh: his sheet of paper is the model for this list.
+- **Minor:** End with the ship whole: "And the ship still sails."
+- **Nit:** Name Hobbes as the source of the second ship.
+
+## 5. Worse for a phone reader
+
+- **Major: height.** Four line buttons, the words, a near-square picture and a slider come to about 640 px. That is a full phone screen, and it undoes the sticky and fixed-caption fixes from `91e7102`. Test at 360 × 640.
+- **Major: the slider and the edge.** A sideways drag near the screen edge can trigger the browser's Back swipe. Use a native range with five stops, `aria-valuetext` and wide side margins, or two buttons.
+- **Minor: reading speed.** Hold each name for 3 seconds or more, with at most 5 visible. Canvas text ignores the reader's font size.
+- **Minor: live region.** Announce a new stop, not each slider movement.
+
+## Summary
+
+Items 1, 2 and 4 are sound with small changes. The scene has six major items: the mixed dial, the single point, the first point, the centred self, "my continuation" and the canvas-only names. I suggest building the scene in two slices: the figure, names and "Here" first, then the dial.
+
+## Round 4 · neon
+
+### 1. Section 16's number (`major`)
+
+Use **"eight hundred and forty million billion nayutas of buddhas"** instead of the plan's `"eight hundred and four thousand million million nayutas of buddhas"`. Add a `differs` note to Section 16.
+
+- **Verified facts:** [sections.json](app/data/sections.json#L166-L170) has `八百四千萬億那由他諸佛`, rendered as `"eighty-four thousand million nayutas of buddhas"`. [sanskrit.json](app/data/sanskrit.json#L28) has `caturaśītibuddhakoṭiniyutaśatasahasrāṇyabhūvan` (84 × koṭi × nayuta × hundred-thousand). Sections 9, 14, 17, and 21 already explain Chinese–Sanskrit differences with `differs` panels ([sections.json](app/data/sections.json#L87-L94)).
+- **Why the plan misses:** In Chinese, `八百四` without a zero marker usually abbreviates 840 (`八百四十`), not 804, and keeps the Buddhist 8-4 motif. Also, `千萬` is 10^7 and `億` is 10^5, 10^7 (koṭi), or 10^8. `"thousand million million"` mismatches those units and repeats `"million"`. Short-scale `"million billion"` (10^15) matches `千萬` (10^7) × `億` (10^8).
+- **Confidence (low, ~40–50%; philological hypothesis):** `八百四千` breaks Chinese numeral order (`百` before `千`). This sequence may reflect an early transposition of `八千四百萬` (84 million) or `八十四百千萬` (matching Sanskrit 84 and `śatasahasra`).
+- **Action:** Quote both texts in Section 16's `differs` panel and state the ambiguity. Update [four-lines.json](app/data/four-lines.json#L273), run `npm run library` ([CLAUDE.md](CLAUDE.md#L27-L28)), and check the plain-text hash ([CLAUDE.md](CLAUDE.md#L138)).
+
+### 2. Line-2 wording (`major`)
+
+Push back on `"What I call me is not me."` Use **`"It is not me."`** instead, and keep one shape across the page.
+
+- **Why the plan repeats itself:** In Section 17 ([sections.json](app/data/sections.json#L175)), `"what are called all things"` is step 1 and `"are not all things"` is step 2 in one sentence. Here, line 1 (`"I call it me."`) already states step 1. `"What I call me is not me."` repeats `"I call"` on three consecutive lines and leaves `"it"` unclear in line 3.
+- **Why `"It is not me."` fits:** `"It is not me."` drops the added gloss `"On its own,"` and matches the bare turn of `即非`. The text under the verse ([four-lines.json](app/data/four-lines.json#L6)) and the scene text explain why.
+- **Verse and `"Try it"`:** Update line 2 in the gift verse ([four-lines.json](app/data/four-lines.json#L3)), the scene ([four-lines.json](app/data/four-lines.json#L107)), and `"Try it"` ([four-lines.json](app/data/four-lines.json#L289)). `"What I call {x} is not {x}."` sounds strained with `"this cup"` and `"this breath"` ([four-lines.json](app/data/four-lines.json#L280-L286)). `"It is not {x}."` fits every ready word. Update the attribution note in [four-lines.json](app/data/four-lines.json#L6) if the gift verse changes.
+
+### 3. The "Where do I end?" scene (`major`)
+
+Keep the self-contained card, 2D canvas without drag-to-turn, spilling point cloud, and everyday names. Change five parts.
+
+- **Fix the slider's space/time clash (`major`, science):** The middle stops (`Earth → Solar System → Milky Way → Local Group → observable universe`) zoom outward in space. `"The beginning"` reverses into a dense past. Earth and the Solar System also formed together (~4.5–4.6 Ga), and the Milky Way (~13.6 Ga) predates the Local Group's assembly. Cut `"toward a single point"`. Cosmology describes a hot, dense early state everywhere, not one dot in empty space. Keep [four-lines.json](app/data/four-lines.json#L98): `"a hot, dense beginning, where its equations stop working."` Keep the zoom monotonic in space. End at the observable horizon, where light arrives from that early state ~13.8 billion years ago.
+- **Cut `"osmosis"` (`minor`, science):** Osmosis is water crossing a semipermeable membrane. Say `"some rubs off on us"` or `"some stays in our habits"`.
+- **Simplify the figure (`minor`, design):** Drop the Vitruvian circle and square. They evoke idealized male proportion and clutter a narrow canvas. Draw one gentle, ungendered standing outline.
+- **Refine Step 4 (`minor`, teaching):** `"I build my continuation"` and `"all I truly own"` ([practice.json](app/data/practice.json#L70)) risk re-introducing a fixed owner right after `"It is not me"` ([four-lines.json](app/data/four-lines.json#L247)). Say that actions of body, speech, and mind continue in others without belonging to a fixed self. Keep the `[[The Five Remembrances|practice/remembrances]]` link. Radiate mind traces from the chest/heart to match `心` ([sections.json](app/data/sections.json#L15)), not only the head.
+- **Render links safely (`major`, verified code):** [where.js](app/where.js#L87) sets `say.textContent`, so `[[...|practice/remembrances]]` prints raw brackets. Parse markup with [markup.js](app/markup.js#L11) and DOM nodes. Under `prefers-reduced-motion` ([where.js](app/where.js#L286)), show static labels and jump Step 3 straight to `now`.
+
+### 4. The ship of planks widget (`major`)
+
+Keep the inline SVG ship and `"Look inside a plank"`. That button connects `"A ship of planks"` ([four-lines.json](app/data/four-lines.json#L90-L95)) to `"The sutra takes the planks too"` ([four-lines.json](app/data/four-lines.json#L210-L212)).
+
+- **Cut 24 planks to 8–12 (`major`, UX):** Twenty-four taps on a phone tire readers before Hobbes's second ship or `"Look inside a plank"`. Add a `"Replace all"` button. Keep `"Look inside a plank"` usable at any step.
+- **Keep two ships clear (`minor`):** Side-by-side 24-plank SVGs shrink past legibility on a 360px screen. Eight to twelve planks stay clear when stacked or paired. Mark old and new planks with stroke or pattern, not color alone ([book.css](app/book.css#L1870)).
+
+### 5. Phone-reader hazards
+
+- **`major` — Sticky canvas bug ([book.css](app/book.css#L1795-L1799)):** `.where-scene .where-canvas` sets `position: sticky; inset: 0 auto auto;` with a duplicate `z-index`. Below the controls, sticky positioning covers the slider on scroll. Set `position: static; inset: auto;` while overriding bare `canvas` ([book.css](app/book.css#L122), [book.css](app/book.css#L710)).
+- **`major` — Card overflows one screen ([book.css](app/book.css#L1804-L1836)):** Title (~36px), four 44px buttons (≥176px), `where-say` (`min-height: 4lh`, ~120px), a 4:3 canvas (~268px), and a slider (~75px) reach ~675–720px. That height overflows Brave on a phone. Keep `where-say` to 2–3 lines and shorten canvas aspect (about `3/2`, capped at `38svh`).
+- **`major` — Slider edge-swipe clash:** A full-width `<input type="range">` triggers mobile Back/Forward swipes near screen edges. Add ≥20px side inset and a 44px touch height.
+- **`minor` — Crowded canvas labels ([where.js](app/where.js#L241)):** Adding intake-channel words to 12px floating names crowds a 360px canvas. Draw 3–4 short names at ≥13px with a `--paper` halo, and encode the channel by position.
+- **`nit` — Duplicate heading and tests:** Avoid repeating the `"Where do I end?"` `h3` ([four-lines.json](app/data/four-lines.json#L97)) inside the card. Update [four-lines.test.js](tests/four-lines.test.js#L93-L100) and [reader.test.js](tests/reader.test.js#L1627-L1635) when `.where-name` buttons change.

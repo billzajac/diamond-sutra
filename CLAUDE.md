@@ -95,9 +95,12 @@ any change to the reader. Run `npm run library` after any change to
     `#/p/N/line-ID` (`showLine`): each piece of its text gets a `span.here-line`, which blinks, then keeps a soft
     mark. In the page's text, `[[words|p/13/line-world]]` and `[[words|practice/before]]` link to places
     (`PLACE` in `markup.js`), not drawers. A part or reading can hold `tryIt` (the four lines with the reader's own
-    word, kept nowhere) or `scene`: `where.js`, "Where do I end?", points that stream in, hold a shape and stream
-    on, with the four lines and the origins' names as buttons (canvas with a hand-written projection, no library;
-    without a canvas or the observers it stays text). `docs/four-lines-conversation.md` keeps the models'
+    word, kept nowhere), `scene` or `ship`. `scene`: `where.js`, "Where do I end?", a card: the four lines as
+    buttons, their words, a 2D canvas (a figure in outline, filled by points that stream in and out; named `things`
+    that fade in and out with how each comes in; at "Here." body, speech and mind going out), and a slider further
+    out and further back (`back.stops`, now to the beginning, here at the centre); every name is also in a list as
+    text, and without a canvas or the observers it stays text. `ship`: `ship.js`, an SVG ship of twelve planks to
+    replace, Hobbes's second ship, and a plank's own makings. `docs/four-lines-conversation.md` keeps the models'
     conversation behind the page. `tests/four-lines.test.js` holds the lines, their ids, the links both ways, the
     English shape of 是名, the notes' quotes and the scene's shape.
   - A section's `differs` (`{ body, zh, zhEn, sa, saEn, after? }`): where Kumārajīva's Chinese and Vaidya's

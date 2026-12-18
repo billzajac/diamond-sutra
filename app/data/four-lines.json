@@ -1,9 +1,9 @@
 {
   "title": "Four lines",
-  "verse": "I call it a gift.\nOn its own, it is not a gift.\nThat is why I call it a gift.\nHere.",
+  "verse": "I call it a gift.\nIt is not a gift.\nThat is why I call it a gift.\nHere.",
   "parts": [
     {
-      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 13, 24 and 32. In Section 12, the place where someone speaks even four lines is to be honored like a shrine. The sutra does not say which four lines. These are the four lines I want to spend time with and want to share with others.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back.\n\nI’m Billie. I asked the question behind this page, and three AI readers talked it out with me. Astra wrote the verse above in that conversation. In the second round, all three readers changed “no gift” to “not a gift”, and all three chose it for this page. Its third line says “That is why”, as the Sanskrit does. The sutra’s English follows the Chinese."
+      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 13, 24 and 32. In Section 12, the place where someone speaks even four lines is to be honored like a shrine. The sutra does not say which four lines. These are the four lines I want to spend time with and want to share with others.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back.\n\nI’m Billie. I asked the question behind this page, and three AI readers talked it out with me. Astra wrote the verse above in that conversation. In the second round, all three readers changed “no gift” to “not a gift”, and all three chose it for this page. In the fourth round, I asked for its second line to follow the sutra more closely: “On its own, it is not a gift” became “It is not a gift”, as the sutra says “a world is not a world”. Its third line still says “That is why”, as the Sanskrit does. The sutra’s English follows the Chinese."
     },
     {
       "h": "The pattern",
@@ -91,113 +91,144 @@
           "body": "Picture the ship of Theseus. Plutarch tells how the Athenians kept it for centuries. As each plank rotted, they put in a new one. Is it still the same ship?\n\nLook for the ship apart from its planks, its ropes, its builders, its repairs and the people who sail it. No ship is left over. So the ship is not a ship. And the planks and the work and the sea come together, so we can say “ship” and sail in it. That is called a ship.\n\nThis is the reading I brought to the conversation.",
           "sources": [
             ["https://en.wikipedia.org/wiki/Ship_of_Theseus", "Wikipedia · Ship of Theseus ↗"]
-          ]
+          ],
+          "ship": {
+            "label": "A ship drawn from planks.",
+            "replace": "Replace a plank",
+            "all": "Replace them all",
+            "second": "Build a ship from the old planks",
+            "inside": "Look inside a plank",
+            "again": "Start again",
+            "count": "{n} of {all} planks are new.",
+            "sayStart": "This is the ship of Theseus. Each plank will rot in time. Replace one.",
+            "saySome": "Is it still the same ship?",
+            "sayDone": "Every plank is new, and the ship still sails. Is it the same ship?",
+            "sayTwo": "Thomas Hobbes added a turn, in 1655. Someone kept the old planks and built them into a second ship. Which one is the ship of Theseus?",
+            "sayInside": "And a plank? It is rain, sun, soil and a seed, a forest, a woodcutter and a carpenter. Thích Nhất Hạnh looked at a sheet of paper this way. The sutra takes the planks too.",
+            "plank": [
+              "rain",
+              "sun",
+              "soil",
+              "a seed",
+              "a forest",
+              "a woodcutter",
+              "a carpenter"
+            ]
+          }
         },
         {
           "h": "Where do I end?",
           "body": "Here is another way I come to the four lines. It grows from three meditations: [[All who came before me|practice/before]], [[My spiritual ancestors|practice/spiritual]] and [[All who come after me|practice/after]].\n\nStart with blood. My DNA came from my two parents, and theirs from their parents, back past every name I know, to the earliest living cells.\n\nThis body is also what I have eaten, drunk and breathed: water, minerals, proteins, air. Each atom of it was part of something else first, back to the young Earth. Much of its hydrogen goes back to the first minutes of the universe. Its carbon, oxygen and iron were made in stars that lived and died, some of them in explosions. Follow it back far enough, and our physics reaches a hot, dense beginning, where its equations stop working.\n\nThen spirit. Most of my words and ideas came to me from other people. Feelings travel too. Picture a stranger who smiles, and something in me shifts. Even the thoughts and feelings that start in me grow from all of this.\n\nLook for me apart from all of it, and nothing is left over. So I am not me. And all of it meets here, for now, so I can say “I”. That is called me. And it moves on through me, to all who come after me.\n\nEvery thing and every idea can be looked at this way: the stars, the ancestors, and this big picture of myself too. Thích Nhất Hạnh called this interbeing. His Three Earth Touchings, which my meditations grew from, hold blood and spiritual ancestors and descendants.",
           "scene": {
-            "label": "Where do I end? Points stream in from every side, gather for a while into one shape, and stream on out. No point stays.",
+            "title": "Where do I end? · in pictures",
+            "how": "Tap a line. Then slide further out, and further back.",
+            "label": "Where do I end? A standing figure, drawn as an outline and filled by a cloud of points that spills past its edge. The points stream in and out, and almost none of them stays.",
             "steps": [
               {
                 "line": "I call it me.",
-                "say": "A shape holds here. I call it me."
+                "say": "A shape holds here, for now: a body, and a cloud of all it has taken in, a little past its edge. I call it me."
               },
               {
-                "line": "On its own, it is not me.",
-                "say": "Look closer: every point is passing through. Each one came from somewhere else, and none of them stays."
+                "line": "It is not me.",
+                "say": "Look for me apart from all that streams in, and nothing is left over. I eat it, drink it, breathe it, see it and hear it. Some rubs off on me, and some seeps in, a little like osmosis."
               },
               {
                 "line": "That is why I call it me.",
-                "say": "The streams meet here, for now, and keep a shape. That is called me."
+                "say": "Back to now. All of it meets here, for now, and keeps a shape. That is called me."
               },
               {
                 "line": "Here.",
-                "say": "And the streams go on, to all who come after me."
+                "say": "At every moment I make my continuation: what I do with body, speech and mind goes out from here and goes on, in others and in the world. It is not a self that goes on. The acts go on. See [[the Five Remembrances|practice/remembrances]]."
               }
             ],
-            "origins": [
-              {
-                "label": "parents",
-                "kind": 0,
-                "from": [
-                  "their parents",
-                  "the earliest cells"
-                ],
-                "say": "Parents: two people, and each of them had two. Their DNA goes back past every name I know, to the earliest living cells."
-              },
-              {
-                "label": "water",
-                "kind": 1,
-                "from": [
-                  "rain",
-                  "seas",
-                  "the first minutes",
-                  "old stars"
-                ],
-                "say": "Water: rain, rivers and seas. Its hydrogen goes back to the first minutes of the universe. Its oxygen was made in stars."
-              },
-              {
-                "label": "food",
-                "kind": 1,
-                "from": [
-                  "soil",
-                  "sunlight",
-                  "farmers",
-                  "cooks"
-                ],
-                "say": "Food: plants and animals, soil and sunlight, and the people who grew it, carried it and cooked it."
-              },
-              {
-                "label": "air",
-                "kind": 1,
-                "from": [
-                  "plants",
-                  "the sea",
-                  "every breath before"
-                ],
-                "say": "Air: its oxygen comes from plants and from life in the sea, and everyone before me breathed it too."
-              },
-              {
-                "label": "stars",
-                "kind": 2,
-                "from": [
-                  "older stars",
-                  "gas",
-                  "the first minutes"
-                ],
-                "say": "Stars: carbon, oxygen and iron were made in stars that lived and died. They formed from gas and from what older stars left behind."
-              },
-              {
-                "label": "words",
-                "kind": 3,
-                "from": [
-                  "parents",
-                  "books",
-                  "strangers"
-                ],
-                "say": "Words: every word I know, I learned from someone, who learned it from someone else."
-              },
-              {
-                "label": "teachers",
-                "kind": 3,
-                "from": [
-                  "their teachers",
-                  "their books"
-                ],
-                "say": "Teachers: everyone who showed me something, and everyone who showed them."
-              },
-              {
-                "label": "a smile",
-                "kind": 3,
-                "from": [
-                  "their morning",
-                  "their friends"
-                ],
-                "say": "A smile: a stranger smiles, and something in me shifts. Where did their smile come from?"
-              }
+            "kinds": [
+              "Into the body",
+              "Through eyes and ears",
+              "On the skin",
+              "Into the mind and heart"
             ],
-            "how": "Tap a line to move through the four lines. Tap a name to follow it further back. Drag sideways to turn the scene."
+            "list": "Every name in the picture",
+            "things": [
+              { "label": "parents", "by": "born of", "kind": 0 },
+              { "label": "water", "by": "drunk", "kind": 0 },
+              { "label": "a great meal", "by": "eaten", "kind": 0 },
+              { "label": "a soda", "by": "drunk", "kind": 0 },
+              { "label": "an apple", "by": "eaten", "kind": 0 },
+              { "label": "bread", "by": "eaten", "kind": 0 },
+              { "label": "air", "by": "breathed", "kind": 0 },
+              { "label": "smoke from a fire", "by": "breathed", "kind": 0 },
+              { "label": "rain", "by": "drunk", "kind": 0 },
+              { "label": "a bird", "by": "heard", "kind": 1 },
+              { "label": "the clouds", "by": "seen", "kind": 1 },
+              { "label": "a tree", "by": "seen", "kind": 1 },
+              { "label": "a squirrel", "by": "seen", "kind": 1 },
+              { "label": "a car", "by": "heard", "kind": 1 },
+              { "label": "a movie", "by": "seen", "kind": 1 },
+              { "label": "a billboard", "by": "seen", "kind": 1 },
+              { "label": "a song", "by": "heard", "kind": 1 },
+              { "label": "a meme", "by": "seen", "kind": 1 },
+              { "label": "a post on social media", "by": "read", "kind": 1 },
+              { "label": "a reply", "by": "read", "kind": 1 },
+              { "label": "the sound of a water drop", "by": "heard", "kind": 1 },
+              { "label": "a storm", "by": "heard", "kind": 1 },
+              { "label": "a color", "by": "seen", "kind": 1 },
+              { "label": "a stranger’s smile", "by": "seen", "kind": 1 },
+              { "label": "the night sky", "by": "seen", "kind": 1 },
+              { "label": "the wind", "by": "felt", "kind": 2 },
+              { "label": "the temperature", "by": "felt", "kind": 2 },
+              { "label": "sunlight", "by": "on the skin", "kind": 2 },
+              { "label": "makeup", "by": "on the skin", "kind": 2 },
+              { "label": "hair product", "by": "on the skin", "kind": 2 },
+              { "label": "a small insect", "by": "on the skin", "kind": 2 },
+              { "label": "soap", "by": "on the skin", "kind": 2 },
+              { "label": "a hug", "by": "felt", "kind": 2 },
+              { "label": "coworkers", "by": "worked with", "kind": 3 },
+              { "label": "friends", "by": "loved", "kind": 3 },
+              { "label": "neighbors", "by": "met", "kind": 3 },
+              { "label": "a teacher", "by": "learned from", "kind": 3 },
+              { "label": "words", "by": "learned", "kind": 3 },
+              { "label": "a book", "by": "read", "kind": 3 },
+              { "label": "a game", "by": "played", "kind": 3 },
+              { "label": "a memory", "by": "remembered", "kind": 3 },
+              { "label": "a joke", "by": "laughed at", "kind": 3 },
+              { "label": "a kind word", "by": "kept", "kind": 3 },
+              { "label": "an argument", "by": "carried", "kind": 3 },
+              { "label": "an old story", "by": "told", "kind": 3 }
+            ],
+            "back": {
+              "label": "Further out, further back",
+              "here": "here",
+              "stops": [
+                {
+                  "name": "Now",
+                  "say": "Here: this body and its cloud."
+                },
+                {
+                  "name": "The Earth",
+                  "say": "It formed about 4.5 billion years ago. Its water and minerals are in this body."
+                },
+                {
+                  "name": "The Solar System",
+                  "say": "It formed about 4.6 billion years ago, from a cloud of gas and dust. The Sun’s light grew every meal."
+                },
+                {
+                  "name": "The Milky Way",
+                  "say": "100 to 400 billion stars. Stars like these made the carbon, oxygen and iron in this body, and died."
+                },
+                {
+                  "name": "The Local Group",
+                  "say": "More than 130 galaxies, most of them small. The further out we look, the further back we see: the light from Andromeda left it about 2.5 million years ago."
+                },
+                {
+                  "name": "The observable universe",
+                  "say": "Hundreds of billions of galaxies, maybe two trillion. Its edge is as far back as light lets us see. And this whole is not a single whole: see [[Section 30|p/30/line-whole]]."
+                },
+                {
+                  "name": "The beginning",
+                  "say": "About 13.8 billion years ago, hot and dense everywhere: not a point in space. Some call it a singularity, where our equations stop working. What came before, our physics cannot say."
+                }
+              ]
+            }
           },
           "sources": [
             ["https://plumvillage.org/key-practice-texts/the-three-earth-touchings", "Plum Village · The Three Earth Touchings ↗"],
@@ -270,7 +301,7 @@
     },
     {
       "h": "How the English says it",
-      "body": "Across the sutra, the pattern now has one shape. The Tathāgata says X is not X. That is called X. Where the Chinese gives a reason, the English says “That is why it is called X”. Where the Chinese stops after the negation, so does the English.\n\n“Is not”, not “is no”. “Ordinary people are no ordinary people” sounds like praise, and “no X” can slide into “there is no X”. The Chinese 非 says the thing is not X. The sutra has another word, 無, for “there is none”.\n\n“That is called”, not “we call it”. In the bare formula, the Chinese 是名 and the Sanskrit ucyate name no one who does the calling. Where the Chinese names the Tathāgata, as in Sections 8 and 14, the English names him too.\n\nIn Section 9, the name given back is the person: a stream-enterer, a once-returner, a nonreturner.\n\nIn the third round, the readers checked the whole English against the Chinese again. A few words that leaned on the Sanskrit, or added to the Chinese, changed. Sections 6 and 14 now say “the last five hundred years”, without “the teaching’s”. Section 8 says “much merit”, Section 13 “very great”, and Section 9 keeps Subhūti’s “Why?” each time. One question stays open: the great number in Section 16, 八百四千萬億那由他. The English there gives the Sanskrit’s eighty-four, and the readers did not agree how to read the Chinese."
+      "body": "Across the sutra, the pattern now has one shape. The Tathāgata says X is not X. That is called X. Where the Chinese gives a reason, the English says “That is why it is called X”. Where the Chinese stops after the negation, so does the English.\n\n“Is not”, not “is no”. “Ordinary people are no ordinary people” sounds like praise, and “no X” can slide into “there is no X”. The Chinese 非 says the thing is not X. The sutra has another word, 無, for “there is none”.\n\n“That is called”, not “we call it”. In the bare formula, the Chinese 是名 and the Sanskrit ucyate name no one who does the calling. Where the Chinese names the Tathāgata, as in Sections 8 and 14, the English names him too.\n\nIn Section 9, the name given back is the person: a stream-enterer, a once-returner, a nonreturner.\n\nIn the third round, the readers checked the whole English against the Chinese again. A few words that leaned on the Sanskrit, or added to the Chinese, changed. Sections 6 and 14 now say “the last five hundred years”, without “the teaching’s”. Section 8 says “much merit”, Section 13 “very great”, and Section 9 keeps Subhūti’s “Why?” each time. In the fourth round, the great number in Section 16, 八百四千萬億那由他, changed to follow the Chinese as it stands: “eight hundred and four thousand million million nayutas”. The readers do not agree how to read it, and [[a note in Section 16|p/16/sanskrit]] shows both texts."
     },
     {
       "h": "Try it",
@@ -286,7 +317,7 @@
         ],
         "lines": [
           "I call it {x}.",
-          "On its own, it is not {x}.",
+          "It is not {x}.",
           "That is why I call it {x}.",
           "Here."
         ]

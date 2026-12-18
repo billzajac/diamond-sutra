@@ -20,7 +20,7 @@ function openBook(url, setup = () => {}, options = {}) {
       w.HTMLElement.prototype.scrollIntoView = () => {}
       w.HTMLCanvasElement.prototype.getContext = () =>
         new Proxy(
-          { createLinearGradient: () => ({ addColorStop() {} }) },
+          { createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) },
           { get: (o, k) => o[k] || (() => {}) },
         )
       setup(w)
@@ -1620,18 +1620,41 @@ test('Four lines: place links, the note on the two texts, Try it, and the scene 
   input.value = 'my hand'
   input.dispatchEvent(new w.Event('input'))
   const verse = d.querySelector('.try-verse')
-  assert.equal(verse.children[1].textContent, 'On its own, it is not my hand.')
+  assert.equal(verse.children[1].textContent, 'It is not my hand.')
   d.querySelector('.try-ready').click()
   assert.equal(verse.children[0].textContent, 'I call it a cup.')
-  // The scene without a canvas: its lines and names still work as text.
+  // The scene without a canvas: its lines, their words, the slider's stops and the list of names work as text.
   const lines = [...d.querySelectorAll('.where-line')]
   assert.equal(lines.length, 4)
-  lines[1].click()
-  assert.equal(lines[1].getAttribute('aria-pressed'), 'true')
+  lines[3].click()
+  assert.equal(lines[3].getAttribute('aria-pressed'), 'true')
   const say = d.querySelector('.where-say')
-  const before = say.textContent
-  d.querySelector('.where-name').click()
-  assert.notEqual(say.textContent, before)
+  assert.ok(say.querySelector('a.section-link[href="#/practice/remembrances"]'), 'the words link to the meditation')
+  const slider = d.querySelector('.where-slider')
+  slider.value = slider.max
+  slider.dispatchEvent(new w.Event('input'))
+  assert.equal(lines[1].getAttribute('aria-pressed'), 'true', 'going back shows the second line')
+  assert.equal(slider.getAttribute('aria-valuetext'), 'The beginning')
+  assert.match(d.querySelector('.where-when').textContent, /^The beginning · /)
+  lines[2].click()
+  assert.equal(slider.value, '0', 'a line comes back to now')
+  assert.equal(slider.getAttribute('aria-valuetext'), 'Now')
+  assert.ok(d.querySelectorAll('.where-all .where-group').length === 4)
+  assert.match(d.querySelector('.where-all').textContent, /a soda \(drunk\)/)
+  // The ship: a plank at a time, all at once, the second ship, and inside a plank.
+  const card = d.querySelector('.ship-card')
+  const tap = (words) => [...card.querySelectorAll('button')].find((b) => b.textContent === words && !b.hidden).click()
+  assert.equal(card.querySelectorAll('.plank').length, 12)
+  tap('Replace a plank')
+  assert.match(card.querySelector('.ship-count').textContent, /^1 of 12/)
+  tap('Replace them all')
+  assert.equal(card.querySelectorAll('.plank.new').length, 12)
+  tap('Build a ship from the old planks')
+  assert.equal(card.querySelectorAll('.ship-boat').length, 2)
+  tap('Look inside a plank')
+  assert.equal(card.querySelectorAll('.ship-word').length, 7)
+  tap('Start again')
+  assert.equal(card.querySelectorAll('.plank.new').length, 0)
   // The note on the two texts: open at the top of "Read the Sanskrit".
   goTo(w, '#/p/17/sanskrit')
   const box = d.querySelector('details[data-name="sanskrit-17"]')

@@ -26,6 +26,7 @@ import { termMatcher } from './terms.js'
 import { VOICES, VOICE_ART } from './voices.js'
 import { FOUR_LINES, lineOf } from './four-lines.js'
 import { stopScenes, whereScene } from './where.js'
+import { shipWidget } from './ship.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -1500,8 +1501,12 @@ function fourLines() {
     box.dataset.name = 'four-lines-' + groups++
     return box
   }
-  // A part's own piece to play with: the four lines with the reader's word, or the scene "Where do I end?".
-  const play = (x) => [...(x.tryIt ? [tryIt(x.tryIt)] : []), ...(x.scene ? [whereScene(x.scene)] : [])]
+  // A part's own piece to play with: the four lines with the reader's word, the scene "Where do I end?", or the ship.
+  const play = (x) => [
+    ...(x.tryIt ? [tryIt(x.tryIt)] : []),
+    ...(x.scene ? [whereScene(x.scene, (words) => inline(words))] : []),
+    ...(x.ship ? [shipWidget(x.ship)] : []),
+  ]
   const sub = (x) => [heading('h3', x.h), ...text(x.body), ...play(x), ...sources(x.sources)]
   return [
     el(

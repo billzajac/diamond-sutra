@@ -1,15 +1,25 @@
-// "Where do I end?": a small 3D scene on the Four lines page (data/four-lines.json, a reading's `scene`). Points
-// stream in from every side, gather for a while into one soft shape, and stream on out. No point stays, and no point
-// is a first one: the streams come in from past the edge. The four lines are the controls. A name below the scene
-// (parents, water, stars...) follows that stream further back: it opens into its own streams.
-// Plain canvas with a hand-written projection: no library, so the CSP, the offline copy and a phone all stay happy.
-// No canvas (jsdom, a very old browser): the lines, the names and their words still work as text.
+// "Where do I end?": a card on the Four lines page (data/four-lines.json, a reading's `scene`). On top, the four
+// lines as buttons; under them, the words for the line chosen; then the picture; under it, a slider that goes
+// further back in time and space.
+//   I call it me: a standing figure, drawn as an outline (at this line only, faintly in a circle and a square, after
+//     Leonardo's study of proportions), filled by a cloud of points that spills past its edge.
+//   It is not me: the points stream in and out. The names of things (a song, a soda, the wind...) fade in and out
+//     where their streams come in, a few at a time, each in its own place, with how it comes in, in words.
+//   That is why I call it me: the slider runs forward to now, and the figure with its cloud returns.
+//   Here: from the hands and feet, the mouth and the chest, body, speech and mind go out into the world.
+// The slider goes further out, and so further back: the light from further away left it longer ago. Now, the Earth,
+// the Solar System, the Milky Way, the Local Group, the observable universe, the beginning (an even glow: hot and
+// dense everywhere, not a point). Each stop is drawn about six times wider than the one before, here at the centre.
+// Every name in the picture is also in a list under it, as text.
+// Plain 2D canvas: no library, so the CSP, the offline copy and a phone all stay happy.
+// No canvas (jsdom, a very old browser): the lines, their words and the slider's words still work as text.
 import { reducedMotion } from './js/core/trail.js'
 
-const POINTS = 640
-const VIEW = 9 // the camera's distance from the centre, in world units
-const EDGE = 3.4 // where the streams come in and go out
+const POINTS = 560
+const FAR = 7 // where the streams come in and go out, in figure units (the figure is 8 units tall)
+const STRETCH = Math.log(6) // each step back on the slider: six times wider
 const live = new Set() // each scene's stop(), until its page goes
+let made = 0 // for the slider's id
 /** Stop every scene: its loop, observers and listeners. The router calls this before it draws another page. */
 export function stopScenes() {
   for (const stop of live) stop()
@@ -21,39 +31,80 @@ function seeded(seed) {
   let s = seed >>> 0
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
 }
-// Evenly spread directions on a sphere (a Fibonacci spiral).
-function spread(k, n) {
-  const y = 1 - ((k + 0.5) / n) * 2
-  const r = Math.sqrt(1 - y * y)
-  const a = k * Math.PI * (3 - Math.sqrt(5))
-  return [Math.cos(a) * r, y, Math.sin(a) * r]
-}
-const unit = (v) => {
-  const l = Math.hypot(...v) || 1
-  return v.map((x) => x / l)
-}
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 
-// How bright each part of a point's way is, at each of the four lines: coming in, gathered, going out.
-const STEPS = [
-  { come: 0.07, held: 0.95, go: 0.07, names: 0 },
-  { come: 0.9, held: 0.3, go: 0.55, names: 1 },
-  { come: 0.5, held: 0.95, go: 0.5, names: 0.6 },
-  { come: 0.3, held: 0.95, go: 0.9, names: 0.6 },
+// The figure, in units: y runs down, from the top of the head (-4) to the soles (+4); the hands reach about ±4, as in
+// the drawing, so the square is 8 by 8 and the circle is centred at the navel. Each limb is a rounded stroke: [x1, y1,
+// x2, y2, width]. No sex is drawn.
+const HEAD = { x: 0, y: -3.42, r: 0.5 }
+// The body as smooth strokes: each line is [x, y, width] points, and the width eases from one point to the next.
+const BODY = [
+  [[0, -2.95, 0.4], [0, -2.5, 0.46]], // neck
+  [[-0.82, -2.33, 0.5], [0.82, -2.33, 0.5]], // shoulders
+  [[0, -2.4, 1.62], [0, -1.8, 1.52], [0, -1.1, 1.26], [0, -0.45, 1.22], [0, 0.15, 1.38]], // chest, waist, hips
+  ...[-1, 1].flatMap((s) => [
+    [[0.85 * s, -2.3, 0.44], [2.3 * s, -1.85, 0.32], [3.66 * s, -1.4, 0.25], [3.98 * s, -1.3, 0.18]], // arm, a little lowered
+    [[0.36 * s, 0.2, 0.62], [0.56 * s, 2.0, 0.42], [0.7 * s, 3.74, 0.28], [1.0 * s, 3.9, 0.18]], // leg and foot
+  ]),
 ]
+const LIMBS = BODY.flatMap((line) =>
+  line.slice(1).flatMap(([x2, y2, w2], i) => {
+    const [x1, y1, w1] = line[i]
+    return Array.from({ length: 6 }, (_, k) => {
+      const t0 = k / 6,
+        t1 = (k + 1) / 6
+      const at = (t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]
+      return [...at(t0), ...at(t1), w1 + (w2 - w1) * ((t0 + t1) / 2)]
+    })
+  }),
+)
+const NAVEL = { x: 0, y: -0.85 }
+const CIRCLE = 4.83 // from the navel to the soles of the spread feet
+// How far a place is outside the body (negative inside).
+function outside(x, y) {
+  let d = Math.hypot(x - HEAD.x, y - HEAD.y) - HEAD.r
+  for (const [x1, y1, x2, y2, wd] of LIMBS) {
+    const dx = x2 - x1,
+      dy = y2 - y1
+    const t = clamp(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1))
+    d = Math.min(d, Math.hypot(x - x1 - dx * t, y - y1 - dy * t) - wd / 2)
+  }
+  return d
+}
+// Where the actions go out from: hands and feet (body), the mouth (speech), the chest (mind: the sutra's 心 is also
+// the heart).
+const HANDS = [
+  [-4.02, -1.28],
+  [4.02, -1.28],
+  [-1.05, 3.92],
+  [1.05, 3.92],
+]
+const MOUTH = [0, -3.2]
+const MIND = [0, -1.7]
 
-export function whereScene(scene) {
+// How strong each part of the picture is at each of the four lines. `back` is where the slider goes: 0 is now.
+const STEPS = [
+  { figure: 1, frame: 1, held: 0.95, come: 0.08, go: 0.08, names: 0, acts: 0 },
+  { figure: 0.3, frame: 0, held: 0.45, come: 0.95, go: 0.65, names: 1, acts: 0 },
+  { figure: 0.85, frame: 0, held: 0.95, come: 0.45, go: 0.45, names: 0.3, acts: 0 },
+  { figure: 0.7, frame: 0, held: 0.85, come: 0.25, go: 0.4, names: 0, acts: 1 },
+]
+const KINDS = 4 // how a thing comes in: into the body, through eyes and ears, on the skin, into the mind; a colour each
+
+/** `rich(words)` turns the page's markup into nodes: the step's words can link to a meditation or a section. */
+export function whereScene(scene, rich = (words) => [words]) {
   const make = (tag, cls, words) => {
     const node = document.createElement(tag)
     if (cls) node.className = cls
     if (words != null) node.textContent = words
     return node
   }
-  const box = make('figure', 'where-scene')
-  const canvas = make('canvas', 'where-canvas')
-  canvas.setAttribute('role', 'img')
-  const say = make('p', 'where-say')
-  say.setAttribute('aria-live', 'polite')
+  const box = make('figure', 'where-card')
+  const title = make('p', 'where-title', scene.title)
+  title.setAttribute('role', 'heading')
+  title.setAttribute('aria-level', '4')
+  const how = make('p', 'where-how', scene.how)
   const lines = make('div', 'where-lines')
   const lineButtons = scene.steps.map((s, i) => {
     const b = make('button', 'where-line', s.line)
@@ -62,121 +113,166 @@ export function whereScene(scene) {
     return b
   })
   lines.append(...lineButtons)
-  const names = make('div', 'where-names')
-  const nameButtons = scene.origins.map((o, k) => {
-    const b = make('button', 'where-name', o.label)
-    b.type = 'button'
-    b.addEventListener('click', () => follow(focus === k ? -1 : k))
-    return b
-  })
-  names.append(...nameButtons)
-  box.append(canvas, lines, say, names)
+  const say = make('p', 'where-say')
+  say.setAttribute('aria-live', 'polite')
+  const canvas = make('canvas', 'where-canvas')
+  canvas.setAttribute('role', 'img')
+  // The slider: further back in time and space.
+  const back = make('div', 'where-back')
+  const id = 'where-back-' + ++made
+  const slideLabel = Object.assign(make('label', 'where-back-label', scene.back.label), { htmlFor: id })
+  // Every name in the picture, as text, by how it comes in.
+  const all = make('details', 'where-all')
+  all.append(
+    make('summary', '', scene.list),
+    ...scene.kinds.map((name, k) => {
+      const group = make('p', 'where-group')
+      const names = scene.things.filter((t) => t.kind === k).map((t) => t.label + ' (' + t.by + ')')
+      group.append(make('strong', '', name + ': '), names.join(', ') + '.')
+      return group
+    }),
+  )
+  const slider = Object.assign(make('input', 'where-slider'), { type: 'range', id, min: 0, max: (scene.back.stops.length - 1) * 10, step: 1, value: 0 })
+  const ends = make('div', 'where-ends')
+  ends.append(make('span', '', scene.back.stops[0].name), make('span', '', scene.back.stops.at(-1).name))
+  const when = make('p', 'where-when')
+  when.setAttribute('aria-live', 'polite')
+  back.append(slideLabel, slider, ends, when)
+  box.append(title, how, lines, say, canvas, back, all)
 
   let step = 0
-  let focus = -1 // the origin followed further back, or -1
-  const now = { ...STEPS[0] }
-  const goal = { ...STEPS[0] }
+  const now = { ...STEPS[0], back: 0 }
+  const goal = { ...STEPS[0], back: 0 }
   let ctx = null
   try {
     // The scene sleeps off screen and follows its size: without these observers it stays text.
     if (typeof IntersectionObserver === 'function' && typeof ResizeObserver === 'function')
       ctx = canvas.getContext('2d')
   } catch {}
-  const words = () => {
-    const s = scene.steps[step]
-    say.textContent = focus < 0 ? s.say : scene.origins[focus].say
+  // The words for a stop change only when the stop does, so a screen reader hears each stop once.
+  let told = -1
+  const tellWhen = () => {
+    const k = Math.round(Number(slider.value) / 10)
+    const s = scene.back.stops[k]
+    slider.setAttribute('aria-valuetext', s.name)
+    if (k === told) return
+    told = k
+    when.replaceChildren(make('strong', '', s.name), ...(s.say ? [' · ', ...rich(s.say)] : []))
   }
-  function go(i) {
+  let returning = false // a line was tapped: the slider runs back to now on its own
+  function show(i) {
     step = i
-    const was = focus
-    focus = -1
-    reroute(was)
-    Object.assign(goal, STEPS[i])
-    if (!ctx || reducedMotion()) Object.assign(now, goal)
+    for (const k of Object.keys(STEPS[i])) goal[k] = STEPS[i][k]
     lineButtons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
-    nameButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'))
-    words()
-    wake()
+    say.replaceChildren(...rich(scene.steps[i].say))
   }
-  let reroute = () => {} // the points on their way in take the new streams at once
-  function follow(k) {
-    const was = focus
-    focus = k
-    reroute(was, k)
-    // Following a stream back shows the streams.
-    if (k >= 0 && step === 0) {
-      step = 1
-      Object.assign(goal, STEPS[1])
-      if (!ctx || reducedMotion()) Object.assign(now, goal)
-      lineButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === 1)))
+  // A tap on a line shows that line, back at now; at the third line the run back is the point.
+  function go(i) {
+    show(i)
+    goal.back = 0
+    returning = true
+    if (!ctx || reducedMotion()) {
+      Object.assign(now, goal)
+      slider.value = 0
     }
-    nameButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)))
-    words()
+    tellWhen()
     wake()
   }
+  // The slider belongs to the second line: going back shows it.
+  slider.addEventListener('input', () => {
+    returning = false
+    if (step !== 1) show(1)
+    goal.back = Number(slider.value) / 10
+    if (!ctx || reducedMotion()) Object.assign(now, goal)
+    tellWhen()
+    wake()
+  })
   if (!ctx) {
     canvas.hidden = true
     go(0)
     return box
   }
-  // Only a drawn scene can be turned.
   canvas.setAttribute('aria-label', scene.label)
-  if (scene.how) box.insertBefore(make('p', 'where-how', scene.how), canvas)
 
   const rnd = seeded(108)
-  // Each origin comes in from its own side; its own sources (`from`) fan out around that side, further back.
-  const origins = scene.origins.map((o, k) => {
-    const d = spread(k, scene.origins.length)
-    const side = unit([-d[2], 0.3, d[0]])
-    const from = (o.from || []).map((label, j, all) => {
-      const t = all.length > 1 ? j / (all.length - 1) - 0.5 : 0
-      return { label, d: unit(d.map((x, i) => x + side[i] * t * 1.7)) }
-    })
-    return { ...o, d, from }
-  })
-  const inside = () => {
-    const d = spread(Math.floor(rnd() * 1000), 1000)
-    const r = 1.3 * Math.cbrt(rnd())
-    return d.map((x) => x * r)
+  const things = scene.things.map((t) => ({ ...t, k: t.kind }))
+  // A place for a point in the cloud: mostly inside the body, some just past its edge.
+  const cloud = () => {
+    for (;;) {
+      const x = (rnd() - 0.5) * 9,
+        y = (rnd() - 0.5) * 8.6
+      const d = outside(x, y)
+      if (d < 0 || (d < 0.7 && rnd() < 0.18 * (1 - d / 0.7))) return [x, y]
+    }
   }
-  const jitter = (d, by) => unit(d.map((x) => x + (rnd() - 0.5) * by))
-  // A point's way: in from the edge to a place in the shape, a while there, then out on another side.
-  const begin = (p) => {
-    const o = origins[p.o]
-    const opened = focus === p.o && o.from.length > 0
-    const src = opened ? o.from[Math.floor(rnd() * o.from.length)].d : o.d
-    p.from = jitter(src, 0.35).map((x) => x * EDGE * (opened ? 1.08 : 1))
-    p.at = inside()
-    p.to = jitter(spread(Math.floor(rnd() * 1000), 1000), 0.2).map((x) => x * EDGE)
-    p.bend = [0, 1, 2].map(() => (rnd() - 0.5) * 1.2)
+  const edge = (a) => [Math.cos(a) * FAR, Math.sin(a) * FAR * 0.9]
+  // A point's way: in from past the edge to its place in the cloud, a while there, then out on another side.
+  const begin = (p, via) => {
+    const a = via ? Math.atan2(via[1], via[0]) + (rnd() - 0.5) * 0.3 : rnd() * Math.PI * 2
+    p.from = edge(a)
+    p.at = cloud()
+    p.to = edge(rnd() * Math.PI * 2)
+    p.mid = via || [(p.from[0] + p.at[0]) / 2 + (rnd() - 0.5) * 3, (p.from[1] + p.at[1]) / 2 + (rnd() - 0.5) * 3]
   }
-  const points = Array.from({ length: POINTS }, (_, i) => {
-    const p = { o: i % origins.length, t: rnd(), speed: 0.045 + rnd() * 0.03 }
+  const points = Array.from({ length: POINTS }, () => {
+    const p = { k: Math.floor(rnd() * KINDS), t: rnd(), speed: 0.05 + rnd() * 0.035 }
     begin(p)
     return p
   })
-  reroute = (...changed) => {
-    for (const p of points) if (p.t < 0.4 && changed.includes(p.o)) begin(p)
+  // The places of a few hundred stars, galaxies and threads of the cosmic web, made once.
+  const sky = {
+    arms: Array.from({ length: 700 }, () => {
+      const arm = Math.floor(rnd() * 2),
+        r = Math.pow(rnd(), 0.7)
+      const a = arm * Math.PI + r * 5.2 + (rnd() - 0.5) * 0.7 * (1 - r * 0.5)
+      return [Math.cos(a) * r, Math.sin(a) * r * 0.62, rnd()]
+    }),
+    group: Array.from({ length: 22 }, () => [(rnd() - 0.5) * 1.8, (rnd() - 0.5) * 1.4, 0.2 + rnd() * 0.6]),
+    web: (() => {
+      const knots = Array.from({ length: 26 }, () => {
+        const a = rnd() * Math.PI * 2,
+          r = Math.sqrt(rnd())
+        return [Math.cos(a) * r, Math.sin(a) * r]
+      })
+      const out = []
+      for (const k of knots) {
+        const near = knots.filter((o) => o !== k).sort((a, b) => Math.hypot(a[0] - k[0], a[1] - k[1]) - Math.hypot(b[0] - k[0], b[1] - k[1]))
+        for (const o of near.slice(0, 2))
+          for (let i = 0; i < 18; i++) {
+            const t = rnd()
+            out.push([k[0] + (o[0] - k[0]) * t + (rnd() - 0.5) * 0.05, k[1] + (o[1] - k[1]) * t + (rnd() - 0.5) * 0.05, rnd()])
+          }
+        for (let i = 0; i < 10; i++) out.push([k[0] + (rnd() - 0.5) * 0.08, k[1] + (rnd() - 0.5) * 0.08, rnd()])
+      }
+      return out.filter(([x, y]) => Math.hypot(x, y) < 1)
+    })(),
   }
 
-  let yaw = 0.6,
-    pitch = -0.25,
-    w = 0,
+  let w = 0,
     h = 0,
     dpr = 1,
     colors = null,
+    outline = null,
     running = false,
     visible = false,
     last = 0,
-    drag = null
+    clock = 0
   const readColors = () => {
     const css = getComputedStyle(box)
     const v = (name, or) => css.getPropertyValue(name).trim() || or
     colors = {
-      kinds: [v('--gold', '#8a5c26'), v('--green', '#2f5d50'), v('--ink', '#222'), v('--muted', '#666')],
+      by: Array.from({ length: KINDS }, (_, k) => v('--where-' + k, '#8a5c26')),
       ink: v('--ink', '#222'),
+      muted: v('--muted', '#666'),
+      gold: v('--gold', '#8a5c26'),
+      paper: v('--paper', '#fff'),
+      card: v('--where-card', '#fff'),
+      earth: v('--where-earth', '#3d84a0'),
+      deep: v('--where-deep', '#173b4a'),
       font: css.fontFamily,
+      sans: v('--sans', 'system-ui, sans-serif'),
     }
+    outline = null
   }
   const size = () => {
     dpr = Math.min(globalThis.devicePixelRatio || 1, 2)
@@ -184,93 +280,351 @@ export function whereScene(scene) {
     h = canvas.clientHeight * dpr
     canvas.width = Math.round(w)
     canvas.height = Math.round(h)
+    outline = null
     draw()
   }
-  const toScreen = ([x, y, z]) => {
-    const cy = Math.cos(yaw),
-      sy = Math.sin(yaw),
-      cp = Math.cos(pitch),
-      sp = Math.sin(pitch)
-    const x1 = x * cy - z * sy,
-      z1 = x * sy + z * cy
-    const y1 = y * cp - z1 * sp,
-      z2 = y * sp + z1 * cp
-    const f = Math.min(w, h) * 0.5 * (VIEW / (EDGE * 1.35))
-    const depth = VIEW + z2
-    return { x: w / 2 + (x1 * f) / depth, y: h / 2 + (y1 * f) / depth, near: (VIEW - z2) / (2 * VIEW) }
+  // One figure unit on screen, at now (the figure fills about 70% of the height).
+  const unit = () => Math.min(w / 10.5, (h * 0.72) / 8)
+  // The figure's outline, drawn once for each size and theme on a canvas of its own.
+  const drawOutline = () => {
+    const u = unit(),
+      c = document.createElement('canvas')
+    c.width = Math.round(w)
+    c.height = Math.round(h)
+    const o = c.getContext('2d')
+    if (!o) return null
+    const at = (x, y) => [w / 2 + x * u, h / 2 + y * u]
+    const line = 1.4 * dpr
+    o.lineCap = 'round'
+    o.strokeStyle = o.fillStyle = colors.ink
+    // The body: each stroke drawn a little wide, then the same strokes cut out, so only the outer edge is left.
+    const body = (extra) => {
+      for (const [x1, y1, x2, y2, wd] of LIMBS) {
+        o.lineWidth = wd * u + extra
+        o.beginPath()
+        o.moveTo(...at(x1, y1))
+        o.lineTo(...at(x2, y2))
+        o.stroke()
+      }
+      o.beginPath()
+      o.arc(...at(HEAD.x, HEAD.y), HEAD.r * u + extra / 2, 0, Math.PI * 2)
+      o.fill()
+    }
+    body(line * 2)
+    o.globalCompositeOperation = 'destination-out'
+    body(0)
+    return c
   }
   // Where a point is on its way (t from 0 to 1), and which part of the way it is on.
   const place = (p) => {
     const t = p.t
     if (t < 0.4) {
       const u = ease(t / 0.4)
-      const mid = p.from.map((x, i) => (x + p.at[i]) / 2 + p.bend[i])
       const a = (1 - u) * (1 - u),
         b = 2 * (1 - u) * u,
         c = u * u
-      return { pos: p.from.map((x, i) => a * x + b * mid[i] + c * p.at[i]), part: 'come', fade: Math.min(1, t * 12) }
+      return { x: a * p.from[0] + b * p.mid[0] + c * p.at[0], y: a * p.from[1] + b * p.mid[1] + c * p.at[1], part: 'come', fade: Math.min(1, t * 10) }
     }
-    if (t < 0.65) return { pos: p.at, part: 'held', fade: 1 }
-    const u = ease((t - 0.65) / 0.35)
-    return { pos: p.at.map((x, i) => x + (p.to[i] - x) * u), part: 'go', fade: Math.min(1, (1 - t) * 10) }
+    if (t < 0.68) {
+      const s = Math.sin((t + p.speed) * 40) * 0.03 // a small drift, so the cloud breathes
+      return { x: p.at[0] + s, y: p.at[1] - s, part: 'held', fade: 1 }
+    }
+    const u = ease((t - 0.68) / 0.32)
+    return { x: p.at[0] + (p.to[0] - p.at[0]) * u, y: p.at[1] + (p.to[1] - p.at[1]) * u, part: 'go', fade: Math.min(1, (1 - t) * 8) }
   }
+
+  // The names: a few at a time, each fading in and out in a place of its own, clear of the others and of the
+  // words' edges. A name stays where it was born and drifts a little toward the body: it never jumps.
+  const NAME_LIFE = 5
+  let shown = []
+  let nextName = 0,
+    nameClock = 0
+  const order = things.map((_, i) => i).sort(() => rnd() - 0.5)
+  const nameBox = (n, u) => {
+    ctx.font = '500 ' + Math.round(14 * dpr) + 'px ' + colors.font
+    const wd = (ctx.measureText?.(things[n.i].label)?.width || 60 * dpr) + 12 * dpr
+    return { x: w / 2 + n.x * u, y: h / 2 + n.y * u, half: wd / 2, tall: 30 * dpr }
+  }
+  const addName = () => {
+    const u = unit()
+    const most = w / dpr < 360 ? 4 : 5
+    if (shown.length >= most || !u) return
+    const i = order[nextName++ % order.length]
+    for (let tries = 0; tries < 16; tries++) {
+      const a = rnd() * Math.PI * 2,
+        r = 3.2 + rnd() * 1.6
+      const n = { i, x: Math.cos(a) * r * 1.05, y: Math.sin(a) * r * 0.92, age: 0 }
+      const b = nameBox(n, u)
+      if (b.x - b.half < 4 * dpr || b.x + b.half > w - 4 * dpr || b.y - b.tall / 2 < 4 * dpr || b.y + b.tall > h - 4 * dpr) continue
+      const hits = shown.some((o) => {
+        const c = nameBox(o, u)
+        return Math.abs(c.x - b.x) < c.half + b.half + 6 * dpr && Math.abs(c.y - b.y) < (c.tall + b.tall) / 2 + 4 * dpr
+      })
+      if (hits) continue
+      shown.push(n)
+      // A few points of this kind come in through the name, on their way to the body.
+      let sent = 0
+      for (const p of points)
+        if (p.t < 0.06 && sent < 14) {
+          p.k = things[i].k
+          begin(p, [n.x * 1.15, n.y * 1.15])
+          sent++
+        }
+      return
+    }
+  }
+  // For reduced motion: a still set of names.
+  const stillNames = () => {
+    shown = []
+    for (let k = 0; k < 6; k++) addName()
+    for (const n of shown) n.age = NAME_LIFE / 2
+  }
+
+  // What goes out at "Here.": traces from the hands and feet, ripples from the mouth, small lights from the head.
+  let acts = []
+  let actClock = 0
+  const addActs = () => {
+    const [hx, hy] = HANDS[Math.floor(rnd() * HANDS.length)]
+    const a = Math.atan2(hy + 0.8, hx) + (rnd() - 0.5) * 0.9
+    acts.push({ kind: 0, x: hx, y: hy, vx: Math.cos(a) * 1.4, vy: Math.sin(a) * 1.4, age: 0 })
+    if (rnd() < 0.3) acts.push({ kind: 1, x: MOUTH[0], y: MOUTH[1], age: 0 })
+    const b = -Math.PI / 2 + (rnd() - 0.5) * 2.4
+    acts.push({ kind: 2, x: MIND[0], y: MIND[1], vx: Math.cos(b) * 0.9, vy: Math.sin(b) * 0.9, age: 0, wob: rnd() * 6 })
+  }
+  const stillActs = () => {
+    acts = []
+    for (let k = 0; k < 14; k++) {
+      addActs()
+      for (const a of acts) a.age += 0.45
+    }
+  }
+
+  // Further back. Each stop is drawn about six times wider than the one before, with here at the centre.
+  const R = () => Math.min(w, h) * 0.36
+  const drawBack = (z) => {
+    const cx = w / 2,
+      cy = h / 2
+    const radius = (k) => R() * Math.exp((k - z) * STRETCH)
+    const seen = (k) => {
+      const r = radius(k)
+      return clamp((r - 2 * dpr) / (14 * dpr)) * clamp(1 - (r / R() - 1.5) / 2.2)
+    }
+    const dot = (x, y, s, color, alpha) => {
+      ctx.globalAlpha = alpha
+      ctx.fillStyle = color
+      ctx.fillRect(x - s / 2, y - s / 2, s, s)
+    }
+    // 1. The Earth.
+    let a = seen(1)
+    if (a > 0.01) {
+      const r = radius(1)
+      const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r)
+      g.addColorStop(0, colors.earth)
+      g.addColorStop(1, colors.deep)
+      ctx.globalAlpha = a * 0.85
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // 2. The Solar System: the Earth's orbit runs through here; the Sun is to one side.
+    a = seen(2)
+    if (a > 0.01) {
+      const r = radius(2),
+        sx = cx - r * 0.5
+      ctx.globalAlpha = a * 0.5
+      ctx.strokeStyle = colors.muted
+      ctx.lineWidth = dpr
+      for (const o of [0.19, 0.36, 0.5, 0.76, 1.6]) {
+        ctx.beginPath()
+        ctx.arc(sx, cy, r * o, 0, Math.PI * 2)
+        ctx.stroke()
+      }
+      dot(sx, cy, Math.max(3 * dpr, r * 0.06), colors.gold, a)
+    }
+    // 3. The Milky Way: the Sun is about halfway out from its centre.
+    a = seen(3)
+    if (a > 0.01) {
+      const r = radius(3),
+        gx = cx - r * 0.55,
+        gy = cy
+      for (const [x, y, b] of sky.arms) dot(gx + x * r, gy + y * r, dpr * (1 + b), b < 0.5 ? colors.ink : colors.gold, a * (0.25 + 0.5 * b))
+    }
+    // 4. The Local Group: the Milky Way here, Andromeda and the small ones around.
+    a = seen(4)
+    if (a > 0.01) {
+      const r = radius(4)
+      const galaxy = (x, y, s, tilt) => {
+        for (const [px, py, b] of sky.arms.filter((_, i) => i % 5 === 0)) {
+          const rx = px * Math.cos(tilt) - py * Math.sin(tilt),
+            ry = px * Math.sin(tilt) + py * Math.cos(tilt)
+          dot(x + rx * s, y + ry * s, dpr, colors.ink, a * (0.3 + 0.4 * b))
+        }
+      }
+      galaxy(cx, cy, r * 0.16, 0)
+      galaxy(cx + r * 0.62, cy - r * 0.3, r * 0.22, 0.9)
+      galaxy(cx + r * 0.45, cy + r * 0.45, r * 0.09, -0.5)
+      for (const [x, y, s] of sky.group) dot(cx + x * r * 0.7, cy + y * r * 0.7, dpr * (1 + s * 2), colors.muted, a * 0.6)
+    }
+    // 5. The observable universe: a sphere round here, threads and knots of galaxies; its edge is the oldest light.
+    // 6. The beginning: not a point but an even glow, hot and dense everywhere, where the threads dissolve.
+    const toward = clamp(z - 5) // 0 at the universe, 1 at the beginning
+    a = z > 5 ? 1 : seen(5)
+    if (a > 0.01) {
+      const r = z > 5 ? R() : radius(5)
+      ctx.globalAlpha = a * 0.3 * (1 - toward)
+      ctx.strokeStyle = colors.gold
+      ctx.lineWidth = dpr
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.stroke()
+      for (const [x, y, b] of sky.web) dot(cx + x * r, cy + y * r, dpr * (1 + b * 0.8), b > 0.85 ? colors.gold : colors.ink, a * (0.3 + 0.5 * b) * (1 - toward * 0.8))
+    }
+    if (toward > 0) {
+      // Hot and dense everywhere: the glow fills the whole picture, only a little softer at its sides.
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) * 0.6)
+      g.addColorStop(0, '#fff4dc') // a hot, pale light, the same in both themes
+      g.addColorStop(0.45, colors.gold)
+      g.addColorStop(1, colors.by[0])
+      ctx.globalAlpha = ease(toward) * 0.8
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, w, h)
+    }
+    // Here: a small ring at the centre, from the Earth onward.
+    if (z > 0.35 && z < 5.5) {
+      ctx.globalAlpha = clamp((z - 0.35) * 3) * clamp((5.5 - z) * 3)
+      ctx.strokeStyle = colors.gold
+      ctx.lineWidth = 1.5 * dpr
+      ctx.beginPath()
+      ctx.arc(cx, cy, 5 * dpr, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.fillStyle = colors.gold
+      ctx.font = '600 ' + Math.round(12 * dpr) + 'px ' + colors.sans
+      ctx.textAlign = 'left'
+      ctx.fillText(scene.back.here, cx + 9 * dpr, cy - 7 * dpr)
+    }
+  }
+
   function draw() {
     if (!w || !h) return
     if (!colors) readColors()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.globalAlpha = 1
     ctx.clearRect(0, 0, w, h)
-    // A followed stream is drawn last, a little larger; the others step back.
-    const dots = (followed) => {
-      for (const p of points) {
-        if ((p.o === focus) !== followed) continue
-        const { pos, part, fade } = place(p)
-        const s = toScreen(pos)
-        const dim = focus >= 0 && !followed ? 0.12 : 1
-        const a = now[part] * fade * dim * (0.45 + 0.55 * s.near)
-        if (a < 0.01) continue
-        const dot = dpr * (1.3 + 1.8 * s.near + (followed && focus >= 0 ? 1 : 0))
-        ctx.globalAlpha = a
-        ctx.fillStyle = colors.kinds[origins[p.o].kind % colors.kinds.length]
-        ctx.fillRect(s.x - dot / 2, s.y - dot / 2, dot, dot)
-      }
+    const z = now.back
+    if (z > 0.02) drawBack(z)
+    // The figure and its cloud shrink as the slider goes back, and are gone past the Earth.
+    const shrink = Math.exp(-z * STRETCH)
+    const near = clamp(1 - z * 1.2)
+    if (near <= 0.01) return
+    const u = unit() * shrink,
+      cx = w / 2,
+      cy = h / 2
+    if (!outline) outline = drawOutline()
+    // The circle and the square, faint, at the first line only.
+    if (now.frame > 0.01) {
+      ctx.globalAlpha = now.frame * near * 0.3
+      ctx.strokeStyle = colors.ink
+      ctx.lineWidth = dpr
+      ctx.beginPath()
+      ctx.arc(cx + NAVEL.x * u, cy + NAVEL.y * u, CIRCLE * u, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.strokeRect(cx - 4 * u, cy - 4 * u, 8 * u, 8 * u)
     }
-    dots(false)
-    dots(true)
-    // The names, where each stream comes in; a followed one shows its own sources instead.
-    if (now.names > 0.01) {
-      ctx.fillStyle = colors.ink
-      ctx.font = '500 ' + Math.round(12 * dpr) + 'px ' + colors.font
-      ctx.textAlign = 'center'
-      // Each name moves down until it is clear of the names already drawn.
-      const taken = []
-      const line = 15 * dpr
-      const name = (text, d, r, alpha) => {
-        const s = toScreen(d.map((x) => x * r))
-        const half = ctx.measureText(text).width / 2 + 4 * dpr
-        const x = Math.min(Math.max(s.x, half), w - half)
-        let y = Math.min(Math.max(s.y, line), h - 6 * dpr)
-        const hits = (b) => Math.abs(b.x - x) < b.half + half && Math.abs(b.y - y) < line
-        for (let i = 0; i < 8 && taken.some(hits); i++) y = y + line > h - 6 * dpr ? y - 2 * line : y + line
-        taken.push({ x, y, half })
-        ctx.globalAlpha = alpha * (0.5 + 0.5 * s.near)
-        ctx.fillText(text, x, y)
+    if (outline && now.figure > 0.01) {
+      ctx.globalAlpha = now.figure * near
+      ctx.drawImage(outline, cx - (w / 2) * shrink, cy - (h / 2) * shrink, w * shrink, h * shrink)
+    }
+    for (const p of points) {
+      const q = place(p)
+      const a = now[q.part] * q.fade * near
+      if (a < 0.02) continue
+      const s = dpr * (q.part === 'held' ? 2 : 1.6) * Math.max(shrink, 0.4)
+      ctx.globalAlpha = a * 0.9
+      ctx.fillStyle = colors.by[p.k]
+      ctx.fillRect(cx + q.x * u - s / 2, cy + q.y * u - s / 2, s, s)
+    }
+    // At "Here.": body, speech and mind going out.
+    if (now.acts > 0.01)
+      for (const a of acts) {
+        const life = clamp(1 - a.age / 3.2)
+        if (a.kind === 1) {
+          // Speech: two soft arcs, to either side of the mouth, that widen and fade.
+          ctx.globalAlpha = now.acts * near * life * life * 0.6
+          ctx.strokeStyle = colors.by[1]
+          ctx.lineWidth = 1.2 * dpr
+          const r = (0.3 + a.age * 1.1) * u
+          for (const side of [0, Math.PI]) {
+            ctx.beginPath()
+            ctx.arc(cx + a.x * u, cy + a.y * u, r, side - 0.5, side + 0.5)
+            ctx.stroke()
+          }
+        } else {
+          const x = a.x + a.vx * a.age,
+            y = a.y + a.vy * a.age + (a.kind === 2 ? Math.sin(a.age * 2 + a.wob) * 0.15 : 0)
+          ctx.globalAlpha = now.acts * near * life
+          ctx.fillStyle = a.kind === 0 ? colors.by[4] : colors.gold
+          const s = dpr * (a.kind === 2 ? 3.2 : 2.4)
+          if (a.kind === 2) {
+            ctx.beginPath()
+            ctx.arc(cx + x * u, cy + y * u, s, 0, Math.PI * 2)
+            ctx.fill()
+          } else {
+            // A short trace behind it.
+            ctx.strokeStyle = ctx.fillStyle
+            ctx.lineWidth = s * 0.8
+            ctx.beginPath()
+            ctx.moveTo(cx + (x - a.vx * 0.25) * u, cy + (y - a.vy * 0.25) * u)
+            ctx.lineTo(cx + x * u, cy + y * u)
+            ctx.stroke()
+          }
+        }
       }
-      origins.forEach((o, k) => {
-        if (k === focus && o.from.length) for (const f of o.from) name(f.label, f.d, EDGE * 1.08, now.names)
-        else if (focus < 0) name(o.label, o.d, EDGE, now.names)
-      })
+    // The names, with how each comes in.
+    if (now.names > 0.01 && shrink > 0.5) {
+      ctx.textAlign = 'center'
+      ctx.lineJoin = 'round'
+      for (const n of shown) {
+        const t = n.age / NAME_LIFE
+        const fade = Math.min(clamp(t / 0.16), clamp((1 - t) / 0.2))
+        const drift = 1 - 0.06 * ease(t)
+        const x = cx + n.x * drift * u,
+          y = cy + n.y * drift * u
+        const thing = things[n.i]
+        ctx.globalAlpha = now.names * near * fade
+        // A soft edge in the card's colour keeps a name readable over the points.
+        ctx.font = '500 ' + Math.round(14 * dpr) + 'px ' + colors.font
+        ctx.strokeStyle = colors.card
+        ctx.lineWidth = 4 * dpr
+        ctx.strokeText(thing.label, x, y)
+        ctx.fillStyle = colors.ink
+        ctx.fillText(thing.label, x, y)
+        ctx.fillStyle = colors.by[thing.k]
+        ctx.font = '600 ' + Math.round(10.5 * dpr) + 'px ' + colors.sans
+        ctx.fillText(thing.by, x, y + 14 * dpr)
+      }
     }
     ctx.globalAlpha = 1
   }
-  // Each frame moves the points on their ways and the brightness toward the line chosen. The loop sleeps off
-  // screen and when the tab is hidden. Under reduced motion nothing moves by itself: a tap or a drag draws again.
+  // Each frame moves the points, the names and the traces, and eases every part toward the line chosen. The loop
+  // sleeps off screen and when the tab is hidden. Under reduced motion nothing moves by itself: a tap draws again.
   function frame(t) {
     running = false
     if (!canvas.isConnected) return stop()
     if (!visible || document.hidden) return
     const dt = Math.min((t - (last || t)) / 1000, 0.1)
     last = t
-    for (const k of Object.keys(now)) now[k] += (goal[k] - now[k]) * Math.min(1, dt * 2.2)
-    if (!drag) yaw += dt * 0.1
+    clock += dt
+    for (const k of Object.keys(now)) {
+      // The third line runs back to now quickly; the slider follows the hand closely.
+      const rate = k === 'back' ? (returning ? 2.4 : 7) : 2.2
+      now[k] += (goal[k] - now[k]) * Math.min(1, dt * rate)
+    }
+    if (returning) {
+      slider.value = Math.round(now.back * 10)
+      tellWhen()
+      if (now.back < 0.005) returning = false
+    }
     for (const p of points) {
       p.t += dt * p.speed
       if (p.t >= 1) {
@@ -278,32 +632,32 @@ export function whereScene(scene) {
         begin(p)
       }
     }
+    for (const n of shown) n.age += dt
+    shown = shown.filter((n) => n.age < NAME_LIFE)
+    if (goal.names > 0.5 && (nameClock += dt) > 0.75) {
+      nameClock = 0
+      addName()
+    }
+    for (const a of acts) a.age += dt
+    acts = acts.filter((a) => a.age < 3.2)
+    if (goal.acts > 0.5 && (actClock += dt) > 0.32) {
+      actClock = 0
+      addActs()
+    }
     draw()
     wake()
   }
   function wake() {
     if (!ctx) return
-    if (reducedMotion()) return draw()
+    if (reducedMotion()) {
+      if (goal.names > 0.5 && !shown.length) stillNames()
+      if (goal.acts > 0.5 && !acts.length) stillActs()
+      return draw()
+    }
     if (running || !visible) return
     running = true
     requestAnimationFrame(frame)
   }
-  // Drag sideways to turn the scene; a vertical drag still scrolls the page (touch-action: pan-y).
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button > 0) return
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch }
-    canvas.setPointerCapture?.(e.pointerId)
-  })
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return
-    yaw = drag.yaw + (e.clientX - drag.x) * 0.01
-    pitch = Math.max(-1.1, Math.min(1.1, drag.pitch + (e.clientY - drag.y) * 0.006))
-    draw()
-  })
-  for (const end of ['pointerup', 'pointercancel', 'pointerleave'])
-    canvas.addEventListener(end, (e) => {
-      if (drag && e.pointerId === drag.id) drag = null
-    })
   const seen = new IntersectionObserver((entries) => {
     visible = entries.some((x) => x.isIntersecting)
     last = 0

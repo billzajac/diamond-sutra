@@ -1787,78 +1787,144 @@ a.section-link {
   padding: 10px 12px;
   margin: 0.4rem 0 1rem;
 }
-/* "Where do I end?" (where.js): the scene, its four lines as the controls, and what each step shows. */
-.where-scene {
-  margin: 1.2rem 0 1.6rem;
+/* "Where do I end?" (where.js): a card of its own. The lines on top, their words, the picture, then the slider. */
+.where-card {
+  --where-card: color-mix(in srgb, var(--bamboo) 13%, var(--paper));
+  --where-0: #a0612a;
+  --where-1: #1d6a62;
+  --where-2: #a2475a;
+  --where-3: #5a55a0;
+  --where-earth: #3d84a0;
+  --where-deep: #173b4a;
+  margin: 1.4rem 0 1.8rem;
+  padding: 1rem 1rem 0.6rem;
+  border-radius: 14px;
+  background: var(--where-card);
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
 }
-/* Not the cover's canvas (a full-bleed picture behind the page): this one sits in the text. */
-.where-scene .where-canvas {
-  position: sticky;
-  inset: 0 auto auto;
-  z-index: 1;
+@media (prefers-color-scheme: dark) {
+  .where-card {
+    --where-card: color-mix(in srgb, var(--bamboo) 9%, var(--paper));
+    --where-0: #e6b77e;
+    --where-1: #8fd6c6;
+    --where-2: #eea0b0;
+    --where-3: #b3adf0;
+    --where-earth: #5aa5c2;
+    --where-deep: #12323d;
+  }
+}
+.where-title {
+  margin: 0;
+  font: 600 0.78rem/1.4 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.where-how {
+  margin: 0.15rem 0 0.7rem;
+  font: 500 0.88rem/1.45 var(--sans);
+  color: var(--muted);
+}
+/* The four lines, two by two: a verse read across. */
+.where-lines {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.where-line {
+  min-height: 48px;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  border-radius: 10px;
+  text-align: left;
+  font: 1.08rem/1.3 Book, serif;
+}
+.where-line[aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--gold) 16%, var(--paper));
+  border-color: var(--gold);
+  box-shadow: inset 3px 0 var(--gold);
+}
+.where-say {
+  min-height: 3lh;
+  margin: 0.7rem 0 0.6rem;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+/* Not the cover's canvas (a full-bleed picture behind the page): this one sits in the card. */
+.where-card .where-canvas {
+  position: static;
+  inset: auto;
   z-index: auto;
   height: auto;
   object-fit: fill;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  max-height: 45svh;
-  touch-action: pan-y;
+  aspect-ratio: 1;
+  max-height: 46svh;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--bamboo) 10%, var(--paper));
+  background: color-mix(in srgb, var(--paper) 50%, var(--where-card));
 }
-.where-lines {
-  display: grid;
-  margin-top: 0.8rem;
-  border-left: 2px solid var(--gold);
-  background: color-mix(in srgb, var(--bamboo) 14%, var(--paper));
-  border-radius: 0 10px 10px 0;
-  padding: 0.3rem 0;
+.where-back {
+  margin: 0.7rem 0.6rem 0.2rem;
 }
-.where-line {
+.where-back-label {
+  display: block;
+  font: 600 0.85rem/1.4 var(--sans);
+  color: var(--ink);
+}
+.where-slider {
   display: block;
   width: 100%;
   min-height: 44px;
-  padding: 8px 1em 8px 1.3em;
-  background: none;
-  color: var(--muted);
-  border-radius: 0;
-  text-align: left;
-  font: 1.2rem/1.4 Book, serif;
+  margin: 0;
+  accent-color: var(--gold);
 }
-.where-line[aria-pressed="true"] {
+.where-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+  font: 500 0.75rem/1.3 var(--sans);
+  color: var(--muted);
+}
+.where-when {
+  min-height: 3lh;
+  margin: 0.4rem 0 0;
+  font: 500 0.88rem/1.45 var(--sans);
   color: var(--ink);
-  background: color-mix(in srgb, var(--gold) 14%, transparent);
-  box-shadow: inset 3px 0 var(--gold);
 }
-.where-say {
-  min-height: 4lh;
-  margin-top: 0.8rem;
+.where-when strong {
+  color: var(--gold);
 }
-.where-how {
+.where-all {
+  margin: 0.4rem 0 0.2rem;
   font: 500 0.88rem/1.5 var(--sans);
-  color: var(--muted);
 }
-/* Ready words for "Try it", and the names under the scene: small chips that wrap. */
-.try-words,
-.where-names {
+.where-all summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--green);
+}
+.where-group {
+  margin: 0.3rem 0 0.6rem;
+}
+/* Ready words for "Try it": small chips that wrap. */
+.try-words {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 0.2rem 0 1rem;
 }
-.try-ready,
-.where-name {
+.try-ready {
   min-height: 44px;
   padding: 8px 16px;
   background: none;
   color: var(--ink);
   border: 1px solid color-mix(in srgb, var(--muted) 80%, transparent);
   font: 500 0.92rem/1.3 var(--sans);
-}
-.where-name[aria-pressed="true"] {
-  border-color: var(--gold);
-  box-shadow: inset 0 0 0 1px var(--gold);
 }
 /* A paragraph or panel the router focuses (a line's paragraph, the note on the two texts) shows no ring: it is not a
    control, and its blink or its panel already shows the place. */
@@ -1873,8 +1939,7 @@ p[tabindex="-1"]:focus,
     background: Mark;
     color: MarkText;
   }
-  .where-line[aria-pressed="true"],
-  .where-name[aria-pressed="true"] {
+  .where-line[aria-pressed="true"] {
     outline: 2px solid Highlight;
   }
 }
@@ -1884,4 +1949,105 @@ p[tabindex="-1"]:focus,
 }
 .nowrap {
   white-space: nowrap;
+}
+/* "A ship of planks" (ship.js): a card with the drawing, the count, the words and the buttons. */
+.ship-card {
+  margin: 1.2rem 0 1.6rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bamboo) 12%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+}
+.ship-svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  fill: none;
+}
+.ship-sea {
+  stroke: color-mix(in srgb, var(--green) 60%, transparent);
+  stroke-width: 1.5;
+}
+.ship-mast {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.ship-sail {
+  fill: color-mix(in srgb, var(--paper) 70%, var(--bamboo));
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+.plank {
+  fill: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  transition: fill 0.5s ease;
+}
+.plank:not(.new) {
+  stroke-dasharray: 3 2;
+}
+.plank.new {
+  fill: color-mix(in srgb, var(--gold) 65%, var(--paper));
+  stroke-width: 0.9;
+}
+.plank.open {
+  animation: here-line 1.8s ease 1;
+  fill: var(--gold);
+}
+.ship-boat {
+  transform-box: view-box;
+  transform-origin: 160px 120px;
+  transition: transform 0.7s ease;
+}
+.ship-left {
+  transform: translate(-78px, 8px) scale(0.5);
+}
+.ship-right {
+  transform: translate(78px, 8px) scale(0.5);
+}
+.ship-word {
+  fill: var(--ink);
+  font: 500 12px var(--sans);
+  text-anchor: middle;
+  opacity: 0;
+  animation: ship-word 0.6s ease forwards;
+}
+.ship-word-1 { animation-delay: 0.2s; }
+.ship-word-2 { animation-delay: 0.4s; }
+.ship-word-3 { animation-delay: 0.6s; }
+.ship-word-4 { animation-delay: 0.8s; }
+.ship-word-5 { animation-delay: 1s; }
+.ship-word-6 { animation-delay: 1.2s; }
+.ship-word-7 { animation-delay: 1.4s; }
+@keyframes ship-word {
+  to { opacity: 1; }
+}
+.ship-count {
+  margin: 0.6rem 0 0;
+  font: 500 0.92rem/1.4 var(--sans);
+  color: var(--muted);
+}
+.ship-say {
+  min-height: 3lh;
+  margin: 0.3rem 0 0.6rem;
+}
+.ship-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ship-button {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+.ship-button.quiet-button {
+  background: none;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--muted) 80%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plank, .ship-boat { transition: none; }
+  .ship-word, .plank.open { animation: none; opacity: 1; }
 }

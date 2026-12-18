@@ -61,7 +61,7 @@ test('the page links only to drawers that exist, and each of its characters is i
   const lexicon = read('app/data/lexicon.json')
   const bodies = page.parts.flatMap((p) => [p.body, ...(p.groups || []).map((g) => g.body), ...(p.sub || []).map((x) => x.body)])
   const scenes = page.parts.flatMap((p) => [p, ...(p.sub || [])]).map((x) => x.scene).filter(Boolean)
-  for (const sc of scenes) bodies.push(sc.label, sc.how, ...sc.steps.flatMap((x) => [x.line, x.say]), ...sc.origins.map((o) => o.say))
+  for (const sc of scenes) bodies.push(sc.label, sc.how, ...sc.steps.flatMap((x) => [x.line, x.say]), ...sc.back.stops.map((s) => s.say))
   const all = [page.verse, ...bodies.filter(Boolean)].join('\n')
   const practice = read('app/data/practice.json')
   // A link is a drawer, or a place in the book: a line on this page, a section's differences, a meditation.
@@ -90,11 +90,30 @@ test('where the Chinese and the Sanskrit differ, each note quotes both texts as 
   }
 })
 
-test('the scene has four steps, the four lines, and each name says where it comes from', () => {
+test('the scene has the four lines, dozens of named things that say how each comes in, and its stops further back', () => {
   const scenes = page.parts.flatMap((p) => [p, ...(p.sub || [])]).map((x) => x.scene).filter(Boolean)
   assert.equal(scenes.length, 1)
   const [sc] = scenes
   assert.equal(sc.steps.length, 4)
   for (const st of sc.steps) assert.ok(st.line && st.say)
-  for (const o of sc.origins) assert.ok(o.label && o.say && Number.isInteger(o.kind) && Array.isArray(o.from), o.label)
+  // The scene's lines are the verse's shape, with "me".
+  assert.deepEqual(sc.steps.map((s) => s.line), page.verse.replaceAll('a gift', 'me').split('\n'))
+  assert.ok(sc.things.length >= 36)
+  for (const t of sc.things) assert.ok(t.label && t.by && Number.isInteger(t.kind) && sc.kinds[t.kind], t.label)
+  assert.equal(new Set(sc.things.map((t) => t.label)).size, sc.things.length, 'each name once')
+  assert.ok(sc.kinds.every((_, k) => sc.things.some((t) => t.kind === k)), 'each kind has names')
+  assert.equal(sc.back.stops[0].name, 'Now')
+  for (const s of sc.back.stops) assert.ok(s.name && s.say, s.name)
+  // The beginning is not drawn or told as a point in space.
+  assert.match(sc.back.stops.at(-1).say, /everywhere/)
+})
+
+test('the ship has its words and the things a plank is made of', () => {
+  const ships = page.parts.flatMap((p) => [p, ...(p.sub || [])]).map((x) => x.ship).filter(Boolean)
+  assert.equal(ships.length, 1)
+  const [s] = ships
+  for (const k of ['label', 'replace', 'all', 'second', 'inside', 'again', 'count', 'sayStart', 'saySome', 'sayDone', 'sayTwo', 'sayInside'])
+    assert.ok(s[k], k)
+  assert.match(s.count, /\{n\}.*\{all\}/)
+  assert.ok(s.plank.length >= 5 && s.plank.length <= 8)
 })

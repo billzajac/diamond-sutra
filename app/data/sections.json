@@ -163,11 +163,19 @@
   {
     "n": 16,
     "title": "What I can’t count",
-    "en": "“Also, Subhūti, men and women of good will who keep, read and recite this sutra may meet with contempt. Their harmful actions in past lives would have led them into painful realms. Through the contempt they encounter in this life, those past wrongs will be extinguished and they’ll attain unsurpassed complete awakening.\n\n“Subhūti, I remember countless ages ago, before [[Dīpaṃkara Buddha|dipankara]], meeting eighty-four thousand million nayutas of buddhas. I served them all and made offerings to each one. I missed no one.\n\n“If someone in the last age to come can receive, keep, read and recite this sutra, the merit of my offerings to all those buddhas won’t reach a hundredth of theirs. It won’t reach even one part in countless millions of theirs. No calculation or comparison will do.\n\n“Subhūti, if I described in full the merit of men and women of good will who keep, read and recite this sutra in that last age, some who heard would lose their bearings, doubt it and disbelieve it.\n\n“Subhūti, know that the meaning of this sutra is beyond imagining. Its fruits are beyond imagining too.”",
+    "en": "“Also, Subhūti, men and women of good will who keep, read and recite this sutra may meet with contempt. Their harmful actions in past lives would have led them into painful realms. Through the contempt they encounter in this life, those past wrongs will be extinguished and they’ll attain unsurpassed complete awakening.\n\n“Subhūti, I remember countless ages ago, before [[Dīpaṃkara Buddha|dipankara]], meeting eight hundred and four thousand million million nayutas of buddhas. I served them all and made offerings to each one. I missed no one.\n\n“If someone in the last age to come can receive, keep, read and recite this sutra, the merit of my offerings to all those buddhas won’t reach a hundredth of theirs. It won’t reach even one part in countless millions of theirs. No calculation or comparison will do.\n\n“Subhūti, if I described in full the merit of men and women of good will who keep, read and recite this sutra in that last age, some who heard would lose their bearings, doubt it and disbelieve it.\n\n“Subhūti, know that the meaning of this sutra is beyond imagining. Its fruits are beyond imagining too.”",
     "note": "輕賤 means to hold someone in contempt. I find this passage difficult. I have no way to know someone’s past lives. I do have a say in whether the contempt continues through me. A nayuta is a very large number whose value varies across texts.",
     "noteAt": "may meet with contempt",
     "question": "When have I used an explanation for someone’s suffering as a reason to leave them in it?",
-    "zh": "「復次，須菩提！善男子、善女人，受持讀誦此經，若為人輕賤，是人先世罪業，應墮惡道，以今世人輕賤故，先世罪業則為消滅，當得阿耨多羅三藐三菩提。」\n\n「須菩提！我念過去無量阿僧祇劫，於燃燈佛前，得值八百四千萬億那由他諸佛，悉皆供養承事，無空過者；若復有人，於後末世，能受持讀誦此經，所得功德，於我所供養諸佛功德，百分不及一，千萬億分、乃至算數譬喻所不能及。」\n\n「須菩提！若善男子，善女人，於後末世，有受持讀誦此經，所得功德，我若具說者，或有人聞，心則狂亂，狐疑不信。須菩提！當知是經義不可思議，果報亦不可思議！」"
+    "zh": "「復次，須菩提！善男子、善女人，受持讀誦此經，若為人輕賤，是人先世罪業，應墮惡道，以今世人輕賤故，先世罪業則為消滅，當得阿耨多羅三藐三菩提。」\n\n「須菩提！我念過去無量阿僧祇劫，於燃燈佛前，得值八百四千萬億那由他諸佛，悉皆供養承事，無空過者；若復有人，於後末世，能受持讀誦此經，所得功德，於我所供養諸佛功德，百分不及一，千萬億分、乃至算數譬喻所不能及。」\n\n「須菩提！若善男子，善女人，於後末世，有受持讀誦此經，所得功德，我若具說者，或有人聞，心則狂亂，狐疑不信。須菩提！當知是經義不可思議，果報亦不可思議！」",
+    "differs": {
+      "body": "Here the two texts count the buddhas differently, and the Chinese number does not read cleanly.",
+      "zh": "得值八百四千萬億那由他諸佛",
+      "zhEn": "I met eight hundred and four thousand million million nayutas of buddhas. Word for word: eight hundred, four thousand, ten thousand, a hundred million, nayutas. Chinese numbers usually go from large to small, so this order is unusual.",
+      "sa": "caturaśītibuddhakoṭiniyutaśatasahasrāṇyabhūvan",
+      "saEn": "There were eighty-four hundred thousand koṭis of nayutas of buddhas. A koṭi is ten million; a nayuta is a still larger number.",
+      "after": "The English here follows the Chinese as it stands. Both texts may once have held the same eighty-four: 八百四十萬 would be eighty-four hundred thousand, one character away. The readers do not agree, so this stays a guess."
+    }
   },
   {
     "n": 17,
