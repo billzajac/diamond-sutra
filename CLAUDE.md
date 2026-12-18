@@ -98,11 +98,14 @@ any change to the reader. Run `npm run library` after any change to
     word, kept nowhere), `scene` or `ship`. `scene`: `where.js`, "Where do I end?", a card: the four lines as
     buttons, their words, a 2D canvas (a figure in outline, filled by points that stream in and out; named `things`
     that fade in and out with how each comes in; at "Here." body, speech and mind going out), and a slider further
-    out and further back (`back.stops`, now to the beginning, here at the centre); every name is also in a list as
+    out and further back (`back.stops`, now to the beginning, here at the centre: the Earth as a globe, the Solar
+    System with the orbits squeezed by a square root, the web of galaxies drawn in to one point at the end); every name is also in a list as
     text, and without a canvas or the observers it stays text. `ship`: `ship.js`, an SVG ship of twelve planks to
     replace, Hobbes's second ship, and a plank's own makings. `docs/four-lines-conversation.md` keeps the models'
     conversation behind the page. `tests/four-lines.test.js` holds the lines, their ids, the links both ways, the
     English shape of 是名, the notes' quotes and the scene's shape.
+  - `globe.js` (`LAND`): the Earth's coasts for that globe, written by `node scripts/build-globe.mjs <ne_110m_land.geojson>`
+    from Natural Earth 1:110m land (public domain); `data/map.json` holds only two regions, so it cannot give a globe.
   - A section's `differs` (`{ body, zh, zhEn, sa, saEn, after? }`): where Kumārajīva's Chinese and Vaidya's
     Sanskrit differ, quoted from both (the test checks each quote), at the top of "Read the Sanskrit".
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library

@@ -1796,6 +1796,8 @@ a.section-link {
   --where-3: #5a55a0;
   --where-earth: #3d84a0;
   --where-deep: #173b4a;
+  --where-land: #d3cc9c;
+  --where-glow: #d08a1e;
   margin: 1.4rem 0 1.8rem;
   padding: 1rem 1rem 0.6rem;
   border-radius: 14px;
@@ -1811,6 +1813,8 @@ a.section-link {
     --where-3: #b3adf0;
     --where-earth: #5aa5c2;
     --where-deep: #12323d;
+    --where-land: #c3bd8d;
+    --where-glow: #f0b45a;
   }
 }
 .where-title {

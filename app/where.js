@@ -8,14 +8,33 @@
 //   That is why I call it me: the slider runs forward to now, and the figure with its cloud returns.
 //   Here: from the hands and feet, the mouth and the chest, body, speech and mind go out into the world.
 // The slider goes further out, and so further back: the light from further away left it longer ago. Now, the Earth,
-// the Solar System, the Milky Way, the Local Group, the observable universe, the beginning (an even glow: hot and
-// dense everywhere, not a point). Each stop is drawn about six times wider than the one before, here at the centre.
+// the Solar System, the Milky Way, the Local Group, the observable universe, the beginning. Each stop is drawn about
+// six times wider than the one before, here at the centre. The Earth is a globe with its land (globe.js). The Solar
+// System has the Sun to one side and the orbits in proportion, squeezed by a square root. At the end the web of
+// galaxies draws in to one bright point at the centre: all that can be seen now, once in a region far smaller than an
+// atom (the stop's words say that it was hot and dense everywhere, and that the point is not the whole universe).
 // Every name in the picture is also in a list under it, as text.
 // Plain 2D canvas: no library, so the CSP, the offline copy and a phone all stay happy.
 // No canvas (jsdom, a very old browser): the lines, their words and the slider's words still work as text.
 import { reducedMotion } from './js/core/trail.js'
+import { LAND } from './globe.js'
 
 const POINTS = 560
+// The globe looks at this place (degrees east, degrees north): Africa, Europe and Asia, with India near the middle.
+const GLOBE = { lon: 58, lat: 22 }
+// The planets: distance from the Sun (in AU, the Earth's own distance), the angle it is drawn at (from the Sun, 0 is
+// toward the Earth), its dot's size (not to scale: at this scale no planet would show at all), and its colour.
+const PLANETS = [
+  [0.39, 2.4, 1.5, 'muted'], // Mercury
+  [0.72, -0.95, 2.1, 'gold'], // Venus
+  [1.52, 1.25, 1.8, 0], // Mars
+  [5.2, -1.1, 4, 'gold'], // Jupiter
+  [9.5, 0.9, 3.4, 'gold', 1], // Saturn, with its ring
+  [19.2, -0.55, 2.8, 1], // Uranus
+  [30, 0.3, 2.8, 3], // Neptune
+]
+const SUN_AT = 0.24 // the Earth's distance from the Sun, as a part of the Solar System stop's radius
+const TAU = Math.PI * 2
 const FAR = 7 // where the streams come in and go out, in figure units (the figure is 8 units tall)
 const STRETCH = Math.log(6) // each step back on the slider: six times wider
 const live = new Set() // each scene's stop(), until its page goes
@@ -329,8 +348,17 @@ export function whereScene(scene, rich = (words) => [words]) {
     dpr = 1,
     colors = null,
     outline = null,
+    globe = null,
     running = false,
     last = 0
+  // A theme colour as three numbers, so that a gradient can fade it out.
+  const rgb = (color) => {
+    if (!ctx) return '217,149,43'
+    ctx.fillStyle = '#000'
+    ctx.fillStyle = color
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(ctx.fillStyle)
+    return m ? m.slice(1).map((x) => parseInt(x, 16)).join(',') : '217,149,43'
+  }
   const readColors = () => {
     const css = getComputedStyle(box)
     const v = (name, or) => css.getPropertyValue(name).trim() || or
@@ -343,10 +371,15 @@ export function whereScene(scene, rich = (words) => [words]) {
       card: getComputedStyle(canvas).backgroundColor || '#fff', // the picture's own ground, resolved
       earth: v('--where-earth', '#3d84a0'),
       deep: v('--where-deep', '#173b4a'),
+      land: v('--where-land', '#cfc795'),
+      glow: v('--where-glow', '#d9952b'),
       font: css.fontFamily,
       sans: v('--sans', 'system-ui, sans-serif'),
     }
-    outline = null
+    colors.glowRgb = rgb(colors.glow)
+    colors.earthRgb = rgb(colors.earth)
+    colors.deepRgb = rgb(colors.deep)
+    outline = globe = null
   }
   const size = () => {
     dpr = Math.min(globalThis.devicePixelRatio || 1, 2)
@@ -354,7 +387,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     h = canvas.clientHeight * dpr
     canvas.width = Math.round(w)
     canvas.height = Math.round(h)
-    outline = null
+    outline = globe = null
     draw()
   }
   // One figure unit on screen, at now (the figure fills about 70% of the height).
@@ -482,6 +515,93 @@ export function whereScene(scene, rich = (words) => [words]) {
     }
   }
 
+  // The Earth as a globe, painted once for each size and theme on a canvas of its own: the sea, the land from
+  // globe.js (seen from far away, so the far half is hidden), a shadow toward one side, and a thin rim of air.
+  const drawGlobe = () => {
+    const r = Math.round(R() * 1.5),
+      half = Math.ceil(r * 1.14),
+      c = document.createElement('canvas')
+    c.width = c.height = half * 2
+    c.r = r
+    const o = c.getContext('2d')
+    if (!o) return null
+    o.translate(half, half)
+    // The air: a soft light just past the edge.
+    let g = o.createRadialGradient(0, 0, r * 0.97, 0, 0, r * 1.13)
+    g.addColorStop(0, 'rgba(' + colors.earthRgb + ',0.5)')
+    g.addColorStop(1, 'rgba(' + colors.earthRgb + ',0)')
+    o.fillStyle = g
+    o.beginPath()
+    o.arc(0, 0, r * 1.13, 0, TAU)
+    o.fill()
+    // The sea.
+    o.fillStyle = colors.earth
+    o.beginPath()
+    o.arc(0, 0, r, 0, TAU)
+    o.fill()
+    o.save()
+    o.clip()
+    // The land. A point on the far half is moved to the edge, and the line then runs along the edge.
+    const rad = Math.PI / 1800,
+      l0 = GLOBE.lon * 10 * rad,
+      sin0 = Math.sin(GLOBE.lat * 10 * rad),
+      cos0 = Math.cos(GLOBE.lat * 10 * rad)
+    const edge = (x, y) => {
+      const d = Math.hypot(x, y) || 1
+      return [x / d, y / d, true]
+    }
+    o.fillStyle = colors.land
+    o.beginPath()
+    for (const coast of LAND) {
+      const pts = []
+      let any = false
+      for (let i = 0; i < coast.length; i += 2) {
+        const l = coast[i] * rad - l0,
+          f = coast[i + 1] * rad,
+          cf = Math.cos(f),
+          sf = Math.sin(f)
+        const p = [cf * Math.sin(l), -(cos0 * sf - sin0 * cf * Math.cos(l)), sin0 * sf + cos0 * cf * Math.cos(l)]
+        if (p[2] > 0) any = true
+        pts.push(p)
+      }
+      if (!any) continue
+      const path = []
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i],
+          q = pts[(i + 1) % pts.length]
+        if (p[2] > 0 !== q[2] > 0) {
+          const t = p[2] / (p[2] - q[2])
+          path.push(edge(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        }
+        path.push(q[2] > 0 ? [q[0], q[1], false] : edge(q[0], q[1]))
+      }
+      const first = path[path.length - 1]
+      o.moveTo(first[0] * r, first[1] * r)
+      let was = first
+      for (const v of path) {
+        if (v[2] && was[2]) {
+          const from = Math.atan2(was[1], was[0])
+          let turn = Math.atan2(v[1], v[0]) - from
+          if (turn > Math.PI) turn -= TAU
+          if (turn < -Math.PI) turn += TAU
+          o.arc(0, 0, r, from, from + turn, turn < 0)
+        } else o.lineTo(v[0] * r, v[1] * r)
+        was = v
+      }
+      o.closePath()
+    }
+    o.fill()
+    // Light from the upper left: a bright side, and a shadow that deepens toward the lower right.
+    g = o.createRadialGradient(-r * 0.42, -r * 0.45, r * 0.05, -r * 0.2, -r * 0.2, r * 1.3)
+    g.addColorStop(0, 'rgba(255,255,255,0.2)')
+    g.addColorStop(0.35, 'rgba(255,255,255,0)')
+    g.addColorStop(0.62, 'rgba(' + colors.deepRgb + ',0.2)')
+    g.addColorStop(1, 'rgba(' + colors.deepRgb + ',0.9)')
+    o.fillStyle = g
+    o.fillRect(-r, -r, r * 2, r * 2)
+    o.restore()
+    return c
+  }
   // Further back. Each stop is drawn about six times wider than the one before, with here at the centre.
   const R = () => Math.min(w, h) * 0.36
   const drawBack = (z) => {
@@ -492,38 +612,86 @@ export function whereScene(scene, rich = (words) => [words]) {
       const r = radius(k)
       return clamp((r - 2 * dpr) / (14 * dpr)) * clamp(1 - (r / R() - 1.5) / 2.2)
     }
+    // A small dot is a square (fast, and it looks the same); a larger one is round.
     const dot = (x, y, s, color, alpha) => {
       ctx.globalAlpha = alpha
       ctx.fillStyle = color
-      ctx.fillRect(x - s / 2, y - s / 2, s, s)
+      if (s > 2.2 * dpr) {
+        ctx.beginPath()
+        ctx.arc(x, y, s / 2, 0, TAU)
+        ctx.fill()
+      } else ctx.fillRect(x - s / 2, y - s / 2, s, s)
     }
-    // 1. The Earth.
-    let a = seen(1)
+    // 1. The Earth: a globe, painted once. It fades as the Solar System comes, where the Earth is a dot.
+    let a = seen(1) * clamp((1.65 - z) / 0.35)
     if (a > 0.01) {
-      const r = radius(1)
-      const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r)
-      g.addColorStop(0, colors.earth)
-      g.addColorStop(1, colors.deep)
-      ctx.globalAlpha = a * 0.85
-      ctx.fillStyle = g
-      ctx.beginPath()
-      ctx.arc(cx, cy, r, 0, Math.PI * 2)
-      ctx.fill()
+      if (!globe) globe = drawGlobe()
+      if (globe) {
+        const side = (globe.width * radius(1)) / globe.r
+        ctx.globalAlpha = a
+        ctx.drawImage(globe, cx - side / 2, cy - side / 2, side, side)
+      }
     }
-    // 2. The Solar System: the Earth's orbit runs through here; the Sun is to one side.
-    a = seen(2)
+    // 2. The Solar System: the Earth is here, so the Sun is to one side, at the Earth's distance. The orbits are in
+    // proportion to the real ones, squeezed by a square root (drawn distance = SUN_AT × √AU): without the squeeze
+    // the four inner planets would sit inside the Sun's dot. The sizes of the Sun and the planets are not to scale.
+    a = seen(2) * clamp((z - 1.35) / 0.35) * clamp((2.95 - z) / 0.5) // gone before the Milky Way, where it would be a smudge at the centre
     if (a > 0.01) {
       const r = radius(2),
-        sx = cx - r * 0.5
-      ctx.globalAlpha = a * 0.5
+        one = r * SUN_AT,
+        sx = cx - one,
+        grow = clamp(r / R(), 0.25, 1.5)
+      ctx.globalAlpha = a * 0.42
       ctx.strokeStyle = colors.muted
       ctx.lineWidth = dpr
-      for (const o of [0.19, 0.36, 0.5, 0.76, 1.6]) {
+      for (const au of [1, ...PLANETS.map((p) => p[0])]) {
         ctx.beginPath()
-        ctx.arc(sx, cy, r * o, 0, Math.PI * 2)
+        ctx.arc(sx, cy, one * Math.sqrt(au), 0, TAU)
         ctx.stroke()
       }
-      dot(sx, cy, Math.max(3 * dpr, r * 0.06), colors.gold, a)
+      for (const [au, at, size, color, ring] of PLANETS) {
+        const d = one * Math.sqrt(au),
+          x = sx + Math.cos(at) * d,
+          y = cy + Math.sin(at) * d,
+          s = Math.max(1.2, size * grow) * dpr
+        ctx.globalAlpha = a
+        ctx.fillStyle = colors.card // a little room round the planet, so the orbit's line does not run through it
+        ctx.beginPath()
+        ctx.arc(x, y, s + 1.5 * dpr, 0, TAU)
+        ctx.fill()
+        ctx.fillStyle = typeof color === 'number' ? colors.by[color] : colors[color]
+        ctx.beginPath()
+        ctx.arc(x, y, s, 0, TAU)
+        ctx.fill()
+        if (ring) {
+          ctx.strokeStyle = ctx.fillStyle
+          ctx.lineWidth = 0.9 * dpr
+          ctx.beginPath()
+          ctx.ellipse(x, y, s * 1.9, s * 0.6, -0.35, 0, TAU)
+          ctx.stroke()
+        }
+      }
+      // The Earth, under the ring that marks here.
+      dot(cx, cy, 5 * dpr * clamp((z - 1.5) * 2), colors.earth, a * clamp((z - 1.5) * 2))
+      // The Sun: a ball of light with a soft glow round it.
+      const sun = Math.max(2.5 * dpr, r * 0.062)
+      let g = ctx.createRadialGradient(sx, cy, sun * 0.8, sx, cy, sun * 3.4)
+      g.addColorStop(0, 'rgba(' + colors.glowRgb + ',0.5)')
+      g.addColorStop(0.35, 'rgba(' + colors.glowRgb + ',0.16)')
+      g.addColorStop(1, 'rgba(' + colors.glowRgb + ',0)')
+      ctx.globalAlpha = a
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(sx, cy, sun * 3.4, 0, TAU)
+      ctx.fill()
+      g = ctx.createRadialGradient(sx - sun * 0.3, cy - sun * 0.32, sun * 0.05, sx, cy, sun)
+      g.addColorStop(0, '#fffbea')
+      g.addColorStop(0.45, '#ffdc8c')
+      g.addColorStop(1, '#eb9a2c')
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(sx, cy, sun, 0, TAU)
+      ctx.fill()
     }
     // 3. The Milky Way: the Sun is about halfway out from its centre.
     a = seen(3)
@@ -550,28 +718,66 @@ export function whereScene(scene, rich = (words) => [words]) {
       for (const [x, y, s] of sky.group) dot(cx + x * r * 0.7, cy + y * r * 0.7, dpr * (1 + s * 2), colors.muted, a * 0.6)
     }
     // 5. The observable universe: a sphere round here, threads and knots of galaxies; its edge is the oldest light.
-    // 6. The beginning: not a point but an even glow, hot and dense everywhere, where the threads dissolve.
+    // 6. The beginning: the whole web draws in to one bright point at the centre. All that can be seen now was once
+    // in a region far smaller than an atom. The point is that region, not the whole universe: the stop's words say so.
     const toward = clamp(z - 5) // 0 at the universe, 1 at the beginning
     a = z > 5 ? 1 : seen(5)
-    if (a > 0.01) {
-      const r = z > 5 ? R() : radius(5)
-      ctx.globalAlpha = a * 0.3 * (1 - toward)
+    if (a > 0.01 && toward < 1) {
+      const r = z > 5 ? R() * Math.pow(1 - toward, 1.6) : radius(5)
+      const hot = 0.85 - toward * 1.1 // more of the dots turn to light as it all draws in
+      ctx.globalAlpha = a * 0.3 * clamp(2 - toward * 2.4)
       ctx.strokeStyle = colors.gold
       ctx.lineWidth = dpr
       ctx.beginPath()
-      ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.arc(cx, cy, r, 0, TAU)
       ctx.stroke()
-      for (const [x, y, b] of sky.web) dot(cx + x * r, cy + y * r, dpr * (1 + b * 0.8), b > 0.85 ? colors.gold : colors.ink, a * (0.3 + 0.5 * b) * (1 - toward * 0.8))
+      const fade = clamp((1 - toward) * 6)
+      for (const [x, y, b] of sky.web) dot(cx + x * r, cy + y * r, dpr * (1 + b * 0.8), b > hot ? colors.gold : colors.ink, a * (0.3 + 0.5 * b) * fade)
     }
     if (toward > 0) {
-      // Hot and dense everywhere: the glow fills the whole picture, only a little softer at its sides.
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) * 0.6)
-      g.addColorStop(0, '#fff4dc') // a hot, pale light, the same in both themes
-      g.addColorStop(0.45, colors.gold)
-      g.addColorStop(1, colors.gold)
-      ctx.globalAlpha = ease(toward) * 0.8
+      const p = ease(toward),
+        halo = R() * (0.3 + 0.95 * p),
+        c = colors.glowRgb
+      // Faint rays, long and short in turn.
+      let g = ctx.createRadialGradient(cx, cy, 0, cx, cy, halo * 1.25)
+      g.addColorStop(0, 'rgba(' + c + ',0.55)')
+      g.addColorStop(0.3, 'rgba(' + c + ',0.2)')
+      g.addColorStop(1, 'rgba(' + c + ',0)')
+      ctx.globalAlpha = p * p * 0.6
       ctx.fillStyle = g
-      ctx.fillRect(0, 0, w, h)
+      ctx.beginPath()
+      for (let i = 0; i < 16; i++) {
+        const at = (i / 16) * TAU + 0.2,
+          len = halo * (i % 2 ? 0.62 : i % 4 ? 0.95 : 1.25),
+          wide = 1.7 * dpr
+        ctx.moveTo(cx + Math.sin(at) * wide, cy - Math.cos(at) * wide)
+        ctx.lineTo(cx + Math.cos(at) * len, cy + Math.sin(at) * len)
+        ctx.lineTo(cx - Math.sin(at) * wide, cy + Math.cos(at) * wide)
+      }
+      ctx.fill()
+      // The soft light round the point.
+      g = ctx.createRadialGradient(cx, cy, 0, cx, cy, halo)
+      g.addColorStop(0, 'rgba(' + c + ',0.75)')
+      g.addColorStop(0.07, 'rgba(' + c + ',0.42)')
+      g.addColorStop(0.3, 'rgba(' + c + ',0.13)')
+      g.addColorStop(0.62, 'rgba(' + c + ',0.035)')
+      g.addColorStop(1, 'rgba(' + c + ',0)')
+      ctx.globalAlpha = p
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(cx, cy, halo, 0, TAU)
+      ctx.fill()
+      // The point: a hot, pale light, the same in both themes.
+      const core = dpr * (1.5 + 4 * p)
+      g = ctx.createRadialGradient(cx, cy, 0, cx, cy, core * 2.2)
+      g.addColorStop(0, '#fffdf4')
+      g.addColorStop(0.4, '#fff1cf')
+      g.addColorStop(0.62, 'rgba(' + c + ',0.9)')
+      g.addColorStop(1, 'rgba(' + c + ',0)')
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(cx, cy, core * 2.2, 0, TAU)
+      ctx.fill()
     }
     // The stop's name, in the picture's corner, so a far view is never a picture without a name.
     if (z > 0.3) {

@@ -104,8 +104,10 @@ test('the scene has the four lines, dozens of named things that say how each com
   assert.ok(sc.kinds.every((_, k) => sc.things.some((t) => t.kind === k)), 'each kind has names')
   assert.equal(sc.back.stops[0].name, 'Now')
   for (const s of sc.back.stops) assert.ok(s.name && s.say, s.name)
-  // The beginning is not drawn or told as a point in space.
+  // The beginning is drawn as a point: all that we can see now, in a small region. The words say that it was hot and
+  // dense everywhere, so the point is not the whole universe.
   assert.match(sc.back.stops.at(-1).say, /everywhere/)
+  assert.match(sc.back.stops.at(-1).say, /all that we can see now/)
 })
 
 test('the ship has its words and the things a plank is made of', () => {
