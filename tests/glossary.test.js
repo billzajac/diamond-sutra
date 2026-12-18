@@ -37,7 +37,7 @@ test('markup changes no word the reader sees', () => {
     .join('\u0000')
   assert.equal(
     createHash('sha256').update(plain).digest('hex'),
-    'fc42cc7d24758031ce71b5a746b9c59b3b77750ca318da9f4f2dee2b2acd3ba3',
+    '652fde7e3c4acb217522fbd488a444c67250d485db49b174f8b6cd5bbb7d4f4c',
   )
 })
 
@@ -82,7 +82,11 @@ test('every drawer can be reached from the book or from another drawer', () => {
   const scan = (text) => {
     for (const part of parseMarkup(text || '')) if (part.id) ids.add(part.id)
   }
-  for (const s of sections) for (const f of [s.en, s.note, s.voice?.text, s.question]) scan(f)
+  for (const s of sections)
+    for (const f of [s.en, s.note, s.voice?.text, s.question, s.differs?.body, s.differs?.after]) scan(f)
+  // The Four lines page links drawers too.
+  for (const p of JSON.parse(readFileSync('app/data/four-lines.json', 'utf8')).parts)
+    for (const x of [p, ...(p.sub || [])]) scan(x.body)
   for (const c of history) scan(c.body)
   for (const p of practice) for (const f of [p.body, p.note, ...(p.steps || [])]) scan(f)
   for (const e of Object.values(glossary)) {

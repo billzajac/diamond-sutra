@@ -3,15 +3,15 @@
   "verse": "I call it a gift.\nOn its own, it is not a gift.\nThat is why I call it a gift.\nHere.",
   "parts": [
     {
-      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 13, 24 and 32. In Section 12, the place where someone speaks even four lines is to be honored like a shrine. The sutra does not say which four lines. These are the four lines I want to spend time with, and to help others with.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back. The verse above was written by one of the readers in the conversation at the end of this page. All the other readers chose it too."
+      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 13, 24 and 32. In Section 12, the place where someone speaks even four lines is to be honored like a shrine. The sutra does not say which four lines. These are the four lines I want to spend time with and want to share with others.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back.\n\nI’m Billie. I asked the question behind this page, and three AI readers talked it out with me. Astra wrote the verse above in that conversation. In the second round, all three readers changed “no gift” to “not a gift”, and all three chose it for this page. Its third line says “That is why”, as the Sanskrit does. The sutra’s English follows the Chinese."
     },
     {
       "h": "The pattern",
-      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than twenty times, and more than thirty with its close kin: to the Buddha’s teachings, a body, the perfection of wisdom, particles of dust, a world, the thirty-two marks, minds, living beings, ordinary people and a single whole, among others. Three of them:\n\nA world is not a world. That is called a world. (Section 13)\nAll these minds are not minds. That is called mind. (Section 18)\nOrdinary people are not ordinary people. That is called ordinary people. (Section 25)\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes 是名, “this is called”, the Sanskrit has tenocyate, “for that reason it is called”. It closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit.\n\nThe two texts do not match line for line. This Sanskrit is a modern edition of later manuscripts, and Kumārajīva translated from a copy that is lost. In Sections 14 and 21 the Chinese gives a name back where this Sanskrit stops after the negation. In Section 17 the Sanskrit gives a name back that the Chinese does not."
+      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than twenty times, and more than thirty with its close kin: to [[the Buddha’s teachings|p/8/line-teachings]], [[a body|p/10/line-body]], [[the perfection of wisdom|p/13/line-wisdom]], [[particles of dust|p/13/line-dust]], [[a world|p/13/line-world]], [[the thirty-two marks|p/13/line-marks]], [[minds|p/18/line-minds]], [[living beings|p/21/line-beings]], [[ordinary people|p/25/line-ordinary]] and [[a single whole|p/30/line-whole]], among others. Three of them:\n\nA world is not a world. That is called a world. (Section 13)\nAll these minds are not minds. That is called mind. (Section 18)\nOrdinary people are not ordinary people. That is called ordinary people. (Section 25)\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes [[是名|shiming]], “this is called”, the Sanskrit has [[tenocyate|shiming]], “for that reason it is called”. With its plural and two close forms, it closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit.\n\nThe two texts do not match line for line. This Sanskrit is a modern edition of later manuscripts, and Kumārajīva translated from a copy that is lost. In [[Sections 14|p/14/sanskrit]] and [[21|p/21/sanskrit]] the Chinese gives a name back where this Sanskrit stops after the negation. In [[Sections 9|p/9/sanskrit]] and [[17|p/17/sanskrit]], among others, the Sanskrit gives a name back that the Chinese does not. Each of these sections shows both texts at the top of “Read the Sanskrit”."
     },
     {
       "h": "Every place it appears",
-      "body": "Open a group, then tap a line to read it in its section.",
+      "body": "Open a group, then tap a line. It opens in its section, and the line blinks there.",
       "groups": [
         {
           "h": "The full form",
@@ -45,7 +45,7 @@
           "h": "With a reason",
           "body": "Here the Chinese itself says “therefore”: 是故 or 故.",
           "items": [
-            { "n": 8, "id": "merit", "line": "This merit is not the nature of merit. That is why the Tathāgata calls it great merit." },
+            { "n": 8, "id": "merit", "line": "This merit is not the nature of merit. That is why the Tathāgata speaks of much merit." },
             { "n": 9, "id": "nonreturner", "line": "A nonreturner is one who doesn’t come back, and in reality there’s no such thing as not coming back. That is why such a one is called a nonreturner." },
             { "n": 14, "id": "true", "line": "this true appearance is not appearance. That is why the Tathāgata calls it true appearance." },
             { "n": 17, "id": "all-things", "line": "what are called all things are not all things. That is why they are called all things." },
@@ -75,7 +75,7 @@
             { "n": 9, "id": "once-returner", "line": "A once-returner goes and comes once, and in reality there’s no going or coming. That is called a once-returner." },
             { "n": 9, "id": "subhuti", "line": "Precisely because there’s no practice Subhūti performs, he’s called Subhūti who delights in living free from conflict." },
             { "n": 19, "id": "merit", "line": "if merit had any substance, the Tathāgata would not speak of gaining much merit. Precisely because there is no such thing as merit, the Tathāgata speaks of gaining much merit." },
-            { "n": 21, "id": "teaching", "line": "in teaching the Dharma there is no Dharma we can put into words. That is called teaching the Dharma." },
+            { "n": 21, "id": "teaching", "line": "in teaching the Dharma there is no Dharma that can be put into words. That is called teaching the Dharma." },
             { "n": 22, "id": "awakening", "line": "in unsurpassed complete awakening there wasn’t even the slightest thing for me to gain. That is called unsurpassed complete awakening." },
             { "n": 23, "id": "even", "line": "this Dharma is even, with nothing higher or lower. That is called unsurpassed complete awakening." },
             { "n": 30, "id": "if-specks", "line": "If that gathering of specks really existed, the Buddha would not speak of a gathering of specks." }
@@ -84,21 +84,131 @@
       ]
     },
     {
-      "h": "Ways of reading",
+      "h": "Possible ways of reading",
       "sub": [
         {
           "h": "A ship of planks",
           "body": "Picture the ship of Theseus. Plutarch tells how the Athenians kept it for centuries. As each plank rotted, they put in a new one. Is it still the same ship?\n\nLook for the ship apart from its planks, its ropes, its builders, its repairs and the people who sail it. No ship is left over. So the ship is not a ship. And the planks and the work and the sea come together, so we can say “ship” and sail in it. That is called a ship.\n\nThis is the reading I brought to the conversation.",
           "sources": [
-            [
-              "https://en.wikipedia.org/wiki/Ship_of_Theseus",
-              "Wikipedia · Ship of Theseus ↗"
-            ]
+            ["https://en.wikipedia.org/wiki/Ship_of_Theseus", "Wikipedia · Ship of Theseus ↗"]
+          ]
+        },
+        {
+          "h": "Where do I end?",
+          "body": "Here is another way I come to the four lines. It grows from three meditations: [[All who came before me|practice/before]], [[My spiritual ancestors|practice/spiritual]] and [[All who come after me|practice/after]].\n\nStart with blood. My DNA came from my two parents, and theirs from their parents, back past every name I know, to the earliest living cells.\n\nThis body is also what I have eaten, drunk and breathed: water, minerals, proteins, air. Each atom of it was part of something else first, back to the young Earth. Much of its hydrogen goes back to the first minutes of the universe. Its carbon, oxygen and iron were made in stars that lived and died, some of them in explosions. Follow it back far enough, and our physics reaches a hot, dense beginning, where its equations stop working.\n\nThen spirit. Most of my words and ideas came to me from other people. Feelings travel too. Picture a stranger who smiles, and something in me shifts. Even the thoughts and feelings that start in me grow from all of this.\n\nLook for me apart from all of it, and nothing is left over. So I am not me. And all of it meets here, for now, so I can say “I”. That is called me. And it moves on through me, to all who come after me.\n\nEvery thing and every idea can be looked at this way: the stars, the ancestors, and this big picture of myself too. Thích Nhất Hạnh called this interbeing. His Three Earth Touchings, which my meditations grew from, hold blood and spiritual ancestors and descendants.",
+          "scene": {
+            "label": "Where do I end? Points stream in from every side, gather for a while into one shape, and stream on out. No point stays.",
+            "steps": [
+              {
+                "line": "I call it me.",
+                "say": "A shape holds here. I call it me."
+              },
+              {
+                "line": "On its own, it is not me.",
+                "say": "Look closer: every point is passing through. Each one came from somewhere else, and none of them stays."
+              },
+              {
+                "line": "That is why I call it me.",
+                "say": "The streams meet here, for now, and keep a shape. That is called me."
+              },
+              {
+                "line": "Here.",
+                "say": "And the streams go on, to all who come after me."
+              }
+            ],
+            "origins": [
+              {
+                "label": "parents",
+                "kind": 0,
+                "from": [
+                  "their parents",
+                  "the earliest cells"
+                ],
+                "say": "Parents: two people, and each of them had two. Their DNA goes back past every name I know, to the earliest living cells."
+              },
+              {
+                "label": "water",
+                "kind": 1,
+                "from": [
+                  "rain",
+                  "seas",
+                  "the first minutes",
+                  "stars"
+                ],
+                "say": "Water: rain, rivers and seas. Its hydrogen goes back to the first minutes of the universe. Its oxygen was made in stars."
+              },
+              {
+                "label": "food",
+                "kind": 1,
+                "from": [
+                  "soil",
+                  "sunlight",
+                  "farmers",
+                  "cooks"
+                ],
+                "say": "Food: plants and animals, soil and sunlight, and the people who grew it, carried it and cooked it."
+              },
+              {
+                "label": "air",
+                "kind": 1,
+                "from": [
+                  "plants",
+                  "the sea",
+                  "every breath before"
+                ],
+                "say": "Air: its oxygen comes from plants and from life in the sea, and everyone before me breathed it too."
+              },
+              {
+                "label": "stars",
+                "kind": 2,
+                "from": [
+                  "older stars",
+                  "gas",
+                  "the first minutes"
+                ],
+                "say": "Stars: carbon, oxygen and iron were made in stars that lived and died. They formed from gas and from what older stars left behind."
+              },
+              {
+                "label": "words",
+                "kind": 3,
+                "from": [
+                  "parents",
+                  "books",
+                  "strangers"
+                ],
+                "say": "Words: every word I know, I learned from someone, who learned it from someone else."
+              },
+              {
+                "label": "teachers",
+                "kind": 3,
+                "from": [
+                  "their teachers",
+                  "their books"
+                ],
+                "say": "Teachers: everyone who showed me something, and everyone who showed them."
+              },
+              {
+                "label": "a smile",
+                "kind": 3,
+                "from": [
+                  "their morning",
+                  "their friends"
+                ],
+                "say": "A smile: a stranger smiles, and something in me shifts. Where did their smile come from?"
+              }
+            ],
+            "how": "Tap a line to move through the four lines. Tap a name to follow it further back. Drag sideways to turn the scene."
+          },
+          "sources": [
+            ["https://plumvillage.org/key-practice-texts/the-three-earth-touchings", "Plum Village · The Three Earth Touchings ↗"],
+            ["https://en.wikipedia.org/wiki/Interbeing", "Wikipedia · Interbeing ↗"],
+            ["https://science.nasa.gov/astrobiology/learning-resources/alp/are-we-really-made-of-star-stuff/", "NASA · Are we really made of star stuff? ↗"],
+            ["https://en.wikipedia.org/wiki/Big_Bang", "Wikipedia · Big Bang ↗"]
           ]
         },
         {
           "h": "The sutra takes the planks too",
-          "body": "All the readers in the conversation gave the same answer to the ship, kindly: it is a true first step, and the sutra keeps walking. In Section 13, particles of dust are not particles of dust. In Section 30, the gathering of specks, the world and the single whole all go the same way. No plank is left to be the real thing.\n\nAnd some things in the pattern have no planks at all: patience, merit, the teaching, a view of a self.\n\nAstra asked a question to carry the ship further. When does a piece of wood become a plank? The question that takes the ship apart works on each plank too. And the ship still sails. Someone still needs to repair it."
+          "body": "All three AI readers gave the same answer to the ship, kindly: it is a true first step, and the sutra keeps walking. In Section 13, particles of dust are not particles of dust. In Section 30, the gathering of specks, the world and the single whole all go the same way. No plank is left to be the real thing.\n\nThe same goes for the stars and the ancestors in “Where do I end?”. Each of them is made of what it is not. And “I am all of it” is one more single whole.\n\nSome things in the pattern have no planks at all: patience, merit, the teaching, a view of a self.\n\nAstra asked a question to carry the ship further. When does a piece of wood become a plank? The question that takes the ship apart works on each plank too. And the ship still sails. Someone still needs to repair it."
         },
         {
           "h": "Naming without holding",
@@ -108,24 +218,15 @@
           "h": "Two truths",
           "body": "Later Buddhist thinkers spoke of two truths: the truth of everyday speech and the ultimate truth. In everyday speech, the ship sails. Looked for as a thing with a nature of its own, no ship is found. Both are true of the same ship.\n\nNāgārjuna, of the Madhyamaka school, wrote that whatever arises from conditions is emptiness, and that this is a name given in dependence, the middle way (Mūlamadhyamakakārikā 24.18). The Diamond Sutra itself does not use the word [[emptiness|emptiness]]. It shows it instead.",
           "sources": [
-            [
-              "https://en.wikipedia.org/wiki/Two_truths_doctrine",
-              "Wikipedia · Two truths ↗"
-            ],
-            [
-              "https://en.wikipedia.org/wiki/M%C5%ABlamadhyamakak%C4%81rik%C4%81",
-              "Wikipedia · Mūlamadhyamakakārikā ↗"
-            ]
+            ["https://en.wikipedia.org/wiki/Two_truths_doctrine", "Wikipedia · Two truths ↗"],
+            ["https://en.wikipedia.org/wiki/M%C5%ABlamadhyamakak%C4%81rik%C4%81", "Wikipedia · Mūlamadhyamakakārikā ↗"]
           ]
         },
         {
           "h": "Is, and is not",
           "body": "In Japanese, 即非 is read soku-hi. D. T. Suzuki gave that name to a logic of “is and is not”: affirmation by way of negation. The yes comes back after the no, and it comes back changed.\n\nNeon and Astra both point to a word Suzuki’s formula leaves out. The sutra does not say “That is X”. It says “That is called X”.",
           "sources": [
-            [
-              "https://plato.stanford.edu/entries/kyoto-school/",
-              "Stanford Encyclopedia · The Kyoto School ↗"
-            ]
+            ["https://plato.stanford.edu/entries/kyoto-school/", "Stanford Encyclopedia · The Kyoto School ↗"]
           ]
         },
         {
@@ -142,6 +243,10 @@
       "h": "Where we disagree",
       "sub": [
         {
+          "h": "A bigger self?",
+          "body": "All three AI readers warned about the same turn in “Where do I end?”. If I trace myself back to the stars, “I am everything” can become a bigger self. Astra adds that “I am nothing” can become a fixed self too. Section 6 warns against holding on to the negation, and Section 30 says a single whole is not a single whole. So the reading lets go of its own big picture too."
+        },
+        {
           "h": "Is the third step a shrug?",
           "body": "One way to hear “That is called X” is as a concession: we keep the word because we have to talk. Astra disagrees. The third step is the freedom the pattern offers. The name comes back, and nothing has to live up to it now."
         },
@@ -156,20 +261,40 @@
         {
           "h": "A logic, or a teaching move?",
           "body": "Suzuki read soku-hi as a logic of its own. Fable thinks that reads too much into a way of teaching. Neon adds that a logic of “A is not A, therefore A” drops the word “called”."
+        },
+        {
+          "h": "The verse, or the Chinese?",
+          "body": "I prefer the sutra’s English to follow the Chinese, and it does. The verse at the top follows the Sanskrit in its third line. All three AI readers voted to keep it: it is a new poem and not a translation, and its first-person “I call it” leads into “Here”. Neon adds that Kumārajīva himself says “that is why” in a few places. Following the Chinese, the third line would be “That is called a gift.”"
         }
       ]
     },
     {
       "h": "How the English says it",
-      "body": "Across the sutra, the pattern now has one shape. The Tathāgata says X is not X. That is called X. Where the Chinese gives a reason, the English says “That is why it is called X”. Where the Chinese stops after the negation, so does the English.\n\n“Is not”, not “is no”. “Ordinary people are no ordinary people” sounds like praise, and “no X” can slide into “there is no X”. The Chinese 非 says the thing is not X. The sutra has another word, 無, for “there is none”.\n\n“That is called”, not “we call it”. In the bare formula, the Chinese 是名 and the Sanskrit ucyate name no one who does the calling. Where the Chinese names the Tathāgata, as in Sections 8 and 14, the English names him too.\n\nIn Section 9, the name given back is the person: a stream-enterer, a once-returner, a nonreturner."
+      "body": "Across the sutra, the pattern now has one shape. The Tathāgata says X is not X. That is called X. Where the Chinese gives a reason, the English says “That is why it is called X”. Where the Chinese stops after the negation, so does the English.\n\n“Is not”, not “is no”. “Ordinary people are no ordinary people” sounds like praise, and “no X” can slide into “there is no X”. The Chinese 非 says the thing is not X. The sutra has another word, 無, for “there is none”.\n\n“That is called”, not “we call it”. In the bare formula, the Chinese 是名 and the Sanskrit ucyate name no one who does the calling. Where the Chinese names the Tathāgata, as in Sections 8 and 14, the English names him too.\n\nIn Section 9, the name given back is the person: a stream-enterer, a once-returner, a nonreturner.\n\nIn the third round, the readers checked the whole English against the Chinese again. A few words that leaned on the Sanskrit, or added to the Chinese, changed. Sections 6 and 14 now say “the last five hundred years”, without “the teaching’s”. Section 8 says “much merit”, Section 13 “very great”, and Section 9 keeps Subhūti’s “Why?” each time. One question stays open: the great number in Section 16, 八百四千萬億那由他, which the readers read three ways."
     },
     {
       "h": "Try it",
-      "body": "Try the four lines with something near you: a cup, your name, your own hand. Say what it is called. Look for it apart from everything it is made of and everything it depends on. Then call it by its name again, and notice whether the name feels any lighter."
+      "body": "Try the four lines with something near you: a cup, your name, your own hand. Say what it is called. Look for it apart from everything it is made of and everything it depends on. Then call it by its name again, and notice whether the name feels any lighter.",
+      "tryIt": {
+        "prompt": "Name something near you. Nothing you type is kept.",
+        "placeholder": "a cup",
+        "words": [
+          "a cup",
+          "this breath",
+          "my name",
+          "my hand"
+        ],
+        "lines": [
+          "I call it {x}.",
+          "On its own, it is not {x}.",
+          "That is why I call it {x}.",
+          "Here."
+        ]
+      }
     },
     {
       "h": "Who talked this out",
-      "body": "This page grew from a conversation among AI models, in two rounds: Claude Fable 5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google), with Claude Opus 5.5 (Anthropic) gathering it up. Each read the Chinese, the Sanskrit and this English and answered alone. Then each read the others and answered them. Their words are paraphrased here. Like the rest of this edition, it has not had an independent scholarly review."
+      "body": "I asked the question behind this page. I brought the ship of Theseus and the ancestors, I shaped the English and the page, and I keep taking part.\n\nThree AI models talked it out with me, in three rounds: Claude Fable 5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google). Each read the Chinese, the Sanskrit and this English and answered alone. Then each read the others and answered them. In the third round they read my new ideas, checked the English against the Chinese again, and helped design the scene. Claude Opus 5.5 (Anthropic) gathered it into this page.\n\nTheir words are paraphrased here. Like the rest of this edition, it has not had an independent scholarly review."
     }
   ]
 }

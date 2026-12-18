@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { plainText } from '../app/markup.js'
-import { FOUR_LINES } from '../app/four-lines.js'
+import { FOUR_LINES, lineOf } from '../app/four-lines.js'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const sections = read('app/data/sections.json')
@@ -14,7 +14,16 @@ test('every line on the Four lines page is in its section, word for word', () =>
   assert.ok(items.length >= 30)
   for (const { n, line } of items) {
     assert.ok(sections[n - 1], 'Section ' + n)
-    assert.ok(plainText(sections[n - 1].en).includes(line), `Section ${n}: ${line}`)
+    assert.equal(count(plainText(sections[n - 1].en), line), 1, `Section ${n}, once: ${line}`)
+  }
+})
+
+test('each line has an id of its own in its section, for its address (#/p/N/line-ID)', () => {
+  const seen = new Set()
+  for (const { n, id } of items) {
+    assert.match(id, /^[a-z]+(-[a-z]+)*$/, `Section ${n}: ${id}`)
+    assert.ok(!seen.has(n + '/' + id), `Section ${n}: ${id} twice`)
+    seen.add(n + '/' + id)
   }
 })
 
@@ -51,8 +60,41 @@ test('the page links only to drawers that exist, and each of its characters is i
   const glossary = read('app/data/glossary.json')
   const lexicon = read('app/data/lexicon.json')
   const bodies = page.parts.flatMap((p) => [p.body, ...(p.groups || []).map((g) => g.body), ...(p.sub || []).map((x) => x.body)])
+  const scenes = page.parts.flatMap((p) => [p, ...(p.sub || [])]).map((x) => x.scene).filter(Boolean)
+  for (const sc of scenes) bodies.push(sc.label, sc.how, ...sc.steps.flatMap((x) => [x.line, x.say]), ...sc.origins.map((o) => o.say))
   const all = [page.verse, ...bodies.filter(Boolean)].join('\n')
-  for (const [, id] of all.matchAll(/\[\[[^|\]]+\|([^\]]+)\]\]/g)) assert.ok(Object.hasOwn(glossary, id), id)
+  const practice = read('app/data/practice.json')
+  // A link is a drawer, or a place in the book: a line on this page, a section's differences, a meditation.
+  const place = (id) => {
+    const [type, n, target] = id.split('/')
+    if (type === 'practice') return practice.some((p) => p.id === n)
+    if (type !== 'p' || !sections[n - 1]) return false
+    if (target === 'sanskrit') return !!sections[n - 1].differs
+    return target?.startsWith('line-') && lineOf(page, Number(n), target.slice(5)) !== undefined
+  }
+  for (const [, id] of all.matchAll(/\[\[[^|\]]+\|([^\]]+)\]\]/g))
+    assert.ok(Object.hasOwn(glossary, id) || place(id), id)
   const chars = lexicon
   for (const c of all.match(/\p{Script=Han}/gu) || []) assert.ok(Object.hasOwn(chars, c), c)
+})
+
+test('where the Chinese and the Sanskrit differ, each note quotes both texts as they are', () => {
+  const sanskrit = read('app/data/sanskrit.json').sections
+  const noted = sections.filter((s) => s.differs)
+  assert.ok(noted.length >= 4)
+  for (const s of noted) {
+    const d = s.differs
+    for (const f of ['body', 'zh', 'zhEn', 'sa', 'saEn']) assert.ok(d[f], `Section ${s.n}: ${f}`)
+    assert.ok(s.zh.includes(d.zh), `Section ${s.n}: the Chinese`)
+    assert.ok(sanskrit[s.n - 1].includes(d.sa), `Section ${s.n}: the Sanskrit`)
+  }
+})
+
+test('the scene has four steps, the four lines, and each name says where it comes from', () => {
+  const scenes = page.parts.flatMap((p) => [p, ...(p.sub || [])]).map((x) => x.scene).filter(Boolean)
+  assert.equal(scenes.length, 1)
+  const [sc] = scenes
+  assert.equal(sc.steps.length, 4)
+  for (const st of sc.steps) assert.ok(st.line && st.say)
+  for (const o of sc.origins) assert.ok(o.label && o.say && Number.isInteger(o.kind) && Array.isArray(o.from), o.label)
 })

@@ -1513,13 +1513,14 @@ function fourLines() {
     ),
   ]
 }
-// "Try it": the four lines with a word of the reader's own, filled in as they type. Nothing is kept.
+// "Try it": the four lines with a word of the reader's own, filled in as they type, or from a few ready words.
+// The lines sit above the box, so a phone's keyboard does not cover them. Nothing is kept.
 function tryIt(t) {
-  const input = Object.assign(el('input', 'try-word'), {
+  const input = Object.assign(el('input', ''), {
     type: 'text',
     id: 'try-word',
     placeholder: t.placeholder,
-    maxLength: 60,
+    maxLength: 40,
     autocomplete: 'off',
     spellcheck: false,
   })
@@ -1531,7 +1532,21 @@ function tryIt(t) {
   }
   input.addEventListener('input', fill)
   fill()
-  return el('div', 'try', Object.assign(el('label', '', t.prompt), { htmlFor: 'try-word' }), input, verse)
+  const ready = (t.words || []).map((word) =>
+    button(word, () => {
+      input.value = word
+      fill()
+    }),
+  )
+  for (const b of ready) b.className = 'try-ready'
+  return el(
+    'div',
+    'try',
+    verse,
+    Object.assign(el('label', '', t.prompt), { htmlFor: 'try-word' }),
+    input,
+    ...(ready.length ? [el('div', 'try-words', ...ready)] : []),
+  )
 }
 // Keep the reader’s place for each visit, including separate visits to the same section.
 history.scrollRestoration = 'manual'

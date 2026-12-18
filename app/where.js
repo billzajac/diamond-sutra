@@ -1,29 +1,40 @@
-// "Where do I end?": a small 3D scene on the Four lines page (data/four-lines.json, a part's `scene`). Points make a
-// soft cluster, me. Each point has an origin (parents, water, words, exploding stars...). The four lines are the
-// controls: "On its own, it is not me" sends every point back to where it came from; the next line brings them home,
-// with faint threads that stay; "Here" lets a few drift on outward, to all who come after.
+// "Where do I end?": a small 3D scene on the Four lines page (data/four-lines.json, a reading's `scene`). Points
+// stream in from every side, gather for a while into one soft shape, and stream on out. No point stays, and no point
+// is a first one: the streams come in from past the edge. The four lines are the controls. A name below the scene
+// (parents, water, stars...) follows that stream further back: it opens into its own streams.
 // Plain canvas with a hand-written projection: no library, so the CSP, the offline copy and a phone all stay happy.
-// No canvas (jsdom, a very old browser): the lines and their words still work as text.
+// No canvas (jsdom, a very old browser): the lines, the names and their words still work as text.
 import { reducedMotion } from './js/core/trail.js'
 
-const POINTS = 900 // the cluster
-const DRIFT = 90 // the points that drift on outward at "Here"
+const POINTS = 420
 const VIEW = 9 // the camera's distance from the centre, in world units
+const EDGE = 3.4 // where the streams come in and go out
 
 // A small seeded random: the same scene on every visit.
 function seeded(seed) {
   let s = seed >>> 0
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
 }
-// Evenly spread directions on a sphere (a Fibonacci spiral), for the origins.
+// Evenly spread directions on a sphere (a Fibonacci spiral).
 function spread(k, n) {
   const y = 1 - ((k + 0.5) / n) * 2
   const r = Math.sqrt(1 - y * y)
   const a = k * Math.PI * (3 - Math.sqrt(5))
   return [Math.cos(a) * r, y, Math.sin(a) * r]
 }
+const unit = (v) => {
+  const l = Math.hypot(...v) || 1
+  return v.map((x) => x / l)
+}
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
-const mix = (a, b, t) => a + (b - a) * t
+
+// How bright each part of a point's way is, at each of the four lines: coming in, gathered, going out.
+const STEPS = [
+  { come: 0.07, held: 0.95, go: 0.07, names: 0 },
+  { come: 0.9, held: 0.3, go: 0.55, names: 1 },
+  { come: 0.5, held: 0.95, go: 0.5, names: 0.6 },
+  { come: 0.3, held: 0.95, go: 0.9, names: 0.6 },
+]
 
 export function whereScene(scene) {
   const make = (tag, cls, words) => {
@@ -38,38 +49,60 @@ export function whereScene(scene) {
   const say = make('p', 'where-say')
   say.setAttribute('aria-live', 'polite')
   const lines = make('div', 'where-lines')
-  const steps = scene.steps
-  const buttons = steps.map((s, i) => {
+  const lineButtons = scene.steps.map((s, i) => {
     const b = make('button', 'where-line', s.line)
     b.type = 'button'
     b.addEventListener('click', () => go(i))
     return b
   })
-  lines.append(...buttons)
-  box.append(canvas, lines, say)
+  lines.append(...lineButtons)
+  const names = make('div', 'where-names')
+  const nameButtons = scene.origins.map((o, k) => {
+    const b = make('button', 'where-name', o.label)
+    b.type = 'button'
+    b.addEventListener('click', () => follow(focus === k ? -1 : k))
+    return b
+  })
+  names.append(...nameButtons)
+  box.append(canvas, lines, say, names)
   if (scene.how) box.append(make('p', 'where-how', scene.how))
 
   let step = 0
-  // Where the scene is, and where it is going: out (0 home, 1 at the origins), threads, labels, drift.
-  const now = { out: 0, threads: 0, labels: 0, drift: 0 }
-  const goal = { ...now }
-  const GOALS = [
-    { out: 0, threads: 0, labels: 0, drift: 0 },
-    { out: 1, threads: 0.1, labels: 1, drift: 0 },
-    { out: 0, threads: 0.16, labels: 0.55, drift: 0 },
-    { out: 0, threads: 0.3, labels: 0.55, drift: 1 },
-  ]
+  let focus = -1 // the origin followed further back, or -1
+  const now = { ...STEPS[0] }
+  const goal = { ...STEPS[0] }
   let ctx = null
   try {
-    ctx = canvas.getContext('2d')
+    // The scene sleeps off screen and follows its size: without these observers it stays text.
+    if (typeof IntersectionObserver === 'function' && typeof ResizeObserver === 'function')
+      ctx = canvas.getContext('2d')
   } catch {}
+  const words = () => {
+    const s = scene.steps[step]
+    say.textContent = focus < 0 ? s.say : scene.origins[focus].say
+    canvas.setAttribute('aria-label', scene.label + ' ' + s.line + ' ' + say.textContent)
+  }
   function go(i) {
     step = i
-    Object.assign(goal, GOALS[i])
+    focus = -1
+    Object.assign(goal, STEPS[i])
     if (!ctx || reducedMotion()) Object.assign(now, goal)
-    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
-    say.textContent = steps[i].say
-    canvas.setAttribute('aria-label', scene.label + ' ' + steps[i].line + ' ' + steps[i].say)
+    lineButtons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
+    nameButtons.forEach((b) => b.setAttribute('aria-pressed', 'false'))
+    words()
+    wake()
+  }
+  function follow(k) {
+    focus = k
+    // Following a stream back shows the streams.
+    if (k >= 0 && step === 0) {
+      step = 1
+      Object.assign(goal, STEPS[1])
+      if (!ctx || reducedMotion()) Object.assign(now, goal)
+      lineButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === 1)))
+    }
+    nameButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)))
+    words()
     wake()
   }
   if (!ctx) {
@@ -78,32 +111,41 @@ export function whereScene(scene) {
     return box
   }
 
-  // The origins, spread around me; `far` (0 to 1) sets how far back each one is.
   const rnd = seeded(108)
+  // Each origin comes in from its own side; its own sources (`from`) fan out around that side, further back.
   const origins = scene.origins.map((o, k) => {
     const d = spread(k, scene.origins.length)
-    const r = 2.2 + o.far * 5
-    return { ...o, at: d.map((x) => x * r) }
+    const side = unit([-d[2], 0.3, d[0]])
+    const from = (o.from || []).map((label, j, all) => {
+      const t = all.length > 1 ? j / (all.length - 1) - 0.5 : 0
+      return { label, d: unit(d.map((x, i) => x + side[i] * t * 1.1)) }
+    })
+    return { ...o, d, from }
   })
+  const inside = () => {
+    const d = spread(Math.floor(rnd() * 1000), 1000)
+    const r = 0.85 * Math.cbrt(rnd())
+    return d.map((x) => x * r)
+  }
+  const jitter = (d, by) => unit(d.map((x) => x + (rnd() - 0.5) * by))
+  // A point's way: in from the edge to a place in the shape, a while there, then out on another side.
+  const begin = (p) => {
+    const o = origins[p.o]
+    const opened = focus === p.o && o.from.length > 0
+    const src = opened ? o.from[Math.floor(rnd() * o.from.length)].d : o.d
+    p.from = jitter(src, 0.35).map((x) => x * EDGE * (opened ? 1.25 : 1))
+    p.at = inside()
+    p.to = jitter(spread(Math.floor(rnd() * 1000), 1000), 0.2).map((x) => x * EDGE)
+    p.bend = [0, 1, 2].map(() => (rnd() - 0.5) * 1.2)
+  }
   const points = Array.from({ length: POINTS }, (_, i) => {
-    // home: a soft ball, denser near the centre
-    const d = spread(i, POINTS)
-    const r = 0.95 * Math.cbrt(rnd())
-    const home = d.map((x) => x * r)
-    const o = origins[i % origins.length]
-    const j = 0.3 + o.far * 0.5
-    const at = o.at.map((x) => x + (rnd() - 0.5) * j)
-    // The way out bends a little, each point its own way.
-    const mid = home.map((x, k) => (x + at[k]) / 2 + (rnd() - 0.5) * 1.4)
-    return { home, at, mid, delay: rnd() * 0.4 }
-  })
-  const drifters = Array.from({ length: DRIFT }, () => {
-    const d = spread(Math.floor(rnd() * 997), 997)
-    return { d, speed: 0.25 + rnd() * 0.5, t: rnd() }
+    const p = { o: i % origins.length, t: rnd(), speed: 0.045 + rnd() * 0.03 }
+    begin(p)
+    return p
   })
 
   let yaw = 0.6,
-    pitch = -0.28,
+    pitch = -0.25,
     w = 0,
     h = 0,
     dpr = 1,
@@ -114,9 +156,10 @@ export function whereScene(scene) {
     drag = null
   const readColors = () => {
     const css = getComputedStyle(box)
+    const v = (name, or) => css.getPropertyValue(name).trim() || or
     colors = {
-      gold: css.getPropertyValue('--gold').trim() || '#8a5c26',
-      ink: css.getPropertyValue('--ink').trim() || '#222',
+      kinds: [v('--gold', '#8a5c26'), v('--green', '#2f5d50'), v('--ink', '#222'), v('--muted', '#666')],
+      ink: v('--ink', '#222'),
       font: css.fontFamily,
     }
   }
@@ -128,8 +171,7 @@ export function whereScene(scene) {
     canvas.height = Math.round(h)
     draw()
   }
-  // The scene zooms out while the points are out, so the origins fit.
-  const toScreen = ([x, y, z], zoom) => {
+  const toScreen = ([x, y, z]) => {
     const cy = Math.cos(yaw),
       sy = Math.sin(yaw),
       cp = Math.cos(pitch),
@@ -138,130 +180,120 @@ export function whereScene(scene) {
       z1 = x * sy + z * cy
     const y1 = y * cp - z1 * sp,
       z2 = y * sp + z1 * cp
-    const reach = mix(1.7, 7.6, zoom)
-    const f = (Math.min(w, h) * 0.5 * (VIEW - reach * 0.5)) / reach
+    const f = Math.min(w, h) * 0.5 * (VIEW / (EDGE * 1.35))
     const depth = VIEW + z2
     return { x: w / 2 + (x1 * f) / depth, y: h / 2 + (y1 * f) / depth, near: (VIEW - z2) / (2 * VIEW) }
+  }
+  // Where a point is on its way (t from 0 to 1), and which part of the way it is on.
+  const place = (p) => {
+    const t = p.t
+    if (t < 0.4) {
+      const u = ease(t / 0.4)
+      const mid = p.from.map((x, i) => (x + p.at[i]) / 2 + p.bend[i])
+      const a = (1 - u) * (1 - u),
+        b = 2 * (1 - u) * u,
+        c = u * u
+      return { pos: p.from.map((x, i) => a * x + b * mid[i] + c * p.at[i]), part: 'come', fade: Math.min(1, t * 12) }
+    }
+    if (t < 0.65) return { pos: p.at, part: 'held', fade: 1 }
+    const u = ease((t - 0.65) / 0.35)
+    return { pos: p.at.map((x, i) => x + (p.to[i] - x) * u), part: 'go', fade: Math.min(1, (1 - t) * 10) }
   }
   function draw() {
     if (!w || !h) return
     if (!colors) readColors()
     ctx.clearRect(0, 0, w, h)
-    const zoom = ease(Math.max(now.out, now.labels * 0.85))
-    const centre = toScreen([0, 0, 0], zoom)
-    // Threads from each origin to me.
-    if (now.threads > 0.01) {
-      ctx.strokeStyle = colors.ink
-      ctx.lineWidth = dpr * 0.6
-      ctx.globalAlpha = now.threads
-      ctx.beginPath()
-      for (const o of origins) {
-        const p = toScreen(o.at, zoom)
-        ctx.moveTo(centre.x, centre.y)
-        ctx.lineTo(p.x, p.y)
-      }
-      ctx.stroke()
+    for (const p of points) {
+      const { pos, part, fade } = place(p)
+      const s = toScreen(pos)
+      const dim = focus >= 0 && p.o !== focus ? 0.35 : 1
+      const a = now[part] * fade * dim * (0.45 + 0.55 * s.near)
+      if (a < 0.01) continue
+      const dot = dpr * (1.1 + 1.6 * s.near)
+      ctx.globalAlpha = a
+      ctx.fillStyle = colors.kinds[origins[p.o].kind % colors.kinds.length]
+      ctx.fillRect(s.x - dot / 2, s.y - dot / 2, dot, dot)
     }
-    // The points, each on its own curve between home and its origin.
-    ctx.fillStyle = colors.gold
-    for (const pt of points) {
-      const t = ease(now.out * 1.4 - pt.delay)
-      const u = 1 - t
-      const pos = [0, 1, 2].map((k) => u * u * pt.home[k] + 2 * u * t * pt.mid[k] + t * t * pt.at[k])
-      const p = toScreen(pos, zoom)
-      const s = dpr * (0.8 + 1.6 * p.near)
-      ctx.globalAlpha = 0.35 + 0.55 * p.near
-      ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s)
-    }
-    // All who come after: a few points drift out from me and fade.
-    if (now.drift > 0.01) {
-      for (const d of drifters) {
-        const r = 1 + d.t * 5
-        const p = toScreen(d.d.map((x) => x * r), zoom)
-        const s = dpr * 1.4
-        ctx.globalAlpha = now.drift * (1 - d.t) * 0.8
-        ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s)
-      }
-    }
-    // The origins' names.
-    if (now.labels > 0.01) {
+    // The names, where each stream comes in; a followed one shows its own sources instead.
+    if (now.names > 0.01) {
       ctx.fillStyle = colors.ink
       ctx.font = '500 ' + Math.round(12 * dpr) + 'px ' + colors.font
       ctx.textAlign = 'center'
-      for (const o of origins) {
-        const p = toScreen(o.at, zoom)
-        ctx.globalAlpha = now.labels * (0.45 + 0.55 * p.near)
-        ctx.fillText(o.label, Math.min(Math.max(p.x, 40 * dpr), w - 40 * dpr), p.y - 8 * dpr)
+      const name = (text, d, r, alpha) => {
+        const s = toScreen(d.map((x) => x * r))
+        ctx.globalAlpha = alpha * (0.5 + 0.5 * s.near)
+        const half = ctx.measureText(text).width / 2 + 4 * dpr
+        ctx.fillText(text, Math.min(Math.max(s.x, half), w - half), Math.min(Math.max(s.y, 14 * dpr), h - 6 * dpr))
       }
+      origins.forEach((o, k) => {
+        if (k === focus && o.from.length) for (const f of o.from) name(f.label, f.d, EDGE * 1.25, now.names)
+        else name(o.label, o.d, EDGE, now.names * (focus >= 0 ? 0.4 : 1))
+      })
     }
     ctx.globalAlpha = 1
   }
-  // Each frame moves `now` toward `goal`; the loop sleeps when the scene is still, off screen, or the tab is hidden.
+  // Each frame moves the points on their ways and the brightness toward the line chosen. The loop sleeps off
+  // screen and when the tab is hidden. Under reduced motion nothing moves by itself: a tap or a drag draws again.
   function frame(t) {
     running = false
     if (!canvas.isConnected) return stop()
     if (!visible || document.hidden) return
     const dt = Math.min((t - (last || t)) / 1000, 0.1)
     last = t
-    let moving = false
-    for (const k of Object.keys(now)) {
-      const gap = goal[k] - now[k]
-      if (Math.abs(gap) < 0.001) now[k] = goal[k]
-      else {
-        now[k] += gap * Math.min(1, dt * (k === 'out' ? 1.3 : 2.4))
-        moving = true
+    for (const k of Object.keys(now)) now[k] += (goal[k] - now[k]) * Math.min(1, dt * 2.2)
+    if (!drag) yaw += dt * 0.1
+    for (const p of points) {
+      p.t += dt * p.speed
+      if (p.t >= 1) {
+        p.t -= 1
+        begin(p)
       }
     }
-    const still = reducedMotion()
-    if (!still && !drag) {
-      yaw += dt * 0.12
-      moving = true
-    }
-    if (now.drift > 0.01 && !still) {
-      for (const d of drifters) d.t = (d.t + dt * d.speed * 0.25) % 1
-      moving = true
-    }
     draw()
-    if (moving) wake()
-    else last = 0
+    wake()
   }
   function wake() {
-    if (!ctx || running || !visible) return
+    if (!ctx) return
+    if (reducedMotion()) return draw()
+    if (running || !visible) return
     running = true
     requestAnimationFrame(frame)
   }
-  // Drag to turn the scene. A vertical drag on a phone still scrolls the page (touch-action: pan-y).
+  // Drag sideways to turn the scene; a vertical drag still scrolls the page (touch-action: pan-y).
   canvas.addEventListener('pointerdown', (e) => {
     drag = { x: e.clientX, y: e.clientY, yaw, pitch }
   })
   canvas.addEventListener('pointermove', (e) => {
     if (!drag) return
     yaw = drag.yaw + (e.clientX - drag.x) * 0.01
-    pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + (e.clientY - drag.y) * 0.006))
+    pitch = Math.max(-1.1, Math.min(1.1, drag.pitch + (e.clientY - drag.y) * 0.006))
     draw()
   })
   for (const end of ['pointerup', 'pointercancel', 'pointerleave'])
     canvas.addEventListener(end, () => {
       drag = null
-      wake()
     })
   const seen = new IntersectionObserver((entries) => {
     visible = entries.some((x) => x.isIntersecting)
-    if (visible) wake()
+    last = 0
+    wake()
   })
   const resized = new ResizeObserver(size)
-  const scheme = matchMedia('(prefers-color-scheme: dark)')
+  const scheme = globalThis.matchMedia?.('(prefers-color-scheme: dark)')
   const recolor = () => {
     colors = null
     draw()
   }
-  scheme.addEventListener('change', recolor)
-  const onShow = () => wake()
+  scheme?.addEventListener?.('change', recolor)
+  const onShow = () => {
+    last = 0
+    wake()
+  }
   document.addEventListener('visibilitychange', onShow)
   function stop() {
     seen.disconnect()
     resized.disconnect()
-    scheme.removeEventListener('change', recolor)
+    scheme?.removeEventListener?.('change', recolor)
     document.removeEventListener('visibilitychange', onShow)
   }
   seen.observe(canvas)

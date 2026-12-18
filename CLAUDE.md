@@ -32,7 +32,8 @@ any change to the reader. Run `npm run library` after any change to
 - `app/` is the whole site. No bundler, no framework, no service worker.
   - `index.html`, `book.css`, `reader.js` (hash router: `#/`, `#/contents`, `#/p/N`, `#/p/N/note`,
     `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`,
-    `#/four-lines`).
+    `#/four-lines`; `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its
+    note on the two texts).
   - `store.js`: one storage object for every core call (memory mode while storage cannot be read), the journal in
     memory (`state`), the syncer and the Sync UI, and `startJournal()` (the start order).
   - `identity.js`: the journal store (`makeJournal`, app `diamond`, units 1 to 32), shared with the Worker.
@@ -90,8 +91,17 @@ any change to the reader. Run `npm run library` after any change to
     everywhere as "X is not X. That is called X." ("That is why it is called X" only where the Chinese has 故),
     every place it appears (each line word for word from its section, by its groups, closed at first), ways of
     reading it and the readers' dissent. `four-lines.js` (`FOUR_LINES`) picks the sections that link to it from their
-    Chinese. `docs/four-lines-conversation.md` keeps the models' conversation behind the page.
-    `tests/four-lines.test.js` holds the lines, the links both ways and the English shape of 是名.
+    Chinese; `lineOf()` finds a listed line by its section and `id`. A tapped line opens its section at
+    `#/p/N/line-ID` (`showLine`): each piece of its text gets a `span.here-line`, which blinks, then keeps a soft
+    mark. In the page's text, `[[words|p/13/line-world]]` and `[[words|practice/before]]` link to places
+    (`PLACE` in `reader.js`), not drawers. A part or reading can hold `tryIt` (the four lines with the reader's own
+    word, kept nowhere) or `scene`: `where.js`, "Where do I end?", points that stream in, hold a shape and stream
+    on, with the four lines and the origins' names as buttons (canvas with a hand-written projection, no library;
+    without a canvas or the observers it stays text). `docs/four-lines-conversation.md` keeps the models'
+    conversation behind the page. `tests/four-lines.test.js` holds the lines, their ids, the links both ways, the
+    English shape of 是名, the notes' quotes and the scene's shape.
+  - A section's `differs` (`{ body, zh, zhEn, sa, saEn, after? }`): where Kumārajīva's Chinese and Vaidya's
+    Sanskrit differ, quoted from both (the test checks each quote), at the top of "Read the Sanskrit".
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.

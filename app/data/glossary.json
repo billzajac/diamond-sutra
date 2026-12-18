@@ -30,7 +30,7 @@
     "match": ["unsurpassed complete awakening"],
     "zh": "阿耨多羅三藐三菩提",
     "sa": "anuttarā samyaksaṃbodhi",
-    "body": "This is the awakening of a buddha. Kumārajīva does not translate the words. He copies their sound in Chinese: 阿耨多羅三藐三菩提, ānòuduōluó sānmiǎo sānpútí.\n\nAnuttarā means “with nothing above.” Samyak means complete, or right. Saṃbodhi is awakening.\n\nThe sutra names it again and again, and more than once it takes the name apart. In Section 22 the Buddha gained nothing from it, and that is why it has the name. In Section 23 it is even, with nothing higher or lower.",
+    "body": "This is the awakening of a buddha. Kumārajīva does not translate the words. He copies their sound in Chinese: 阿耨多羅三藐三菩提, ānòuduōluó sānmiǎo sānpútí.\n\nAnuttarā means “with nothing above.” Samyak means complete, or right. Saṃbodhi is awakening.\n\nThe sutra names it again and again, and more than once it takes the name apart. In Section 22 the Buddha gained nothing from it, and that is called unsurpassed complete awakening. In Section 23 it is even, with nothing higher or lower.",
     "sources": [
       {
         "title": "The Diamond Sutra in Chinese · Taishō 235",
@@ -2393,6 +2393,28 @@
       {
         "title": "Wikisource · Platform Sutra, chapter 1 (行由品第一)",
         "url": "https://zh.wikisource.org/zh-hant/%E5%A3%87%E7%B6%93/%E8%A1%8C%E7%94%B1%E5%93%81%E7%AC%AC%E4%B8%80"
+      }
+    ]
+  },
+  "shiming": {
+    "title": "是名 · that is called",
+    "kind": "word",
+    "zh": "是名",
+    "sa": "tenocyate",
+    "body": "是名 means “this is called”. It is the last step of the sutra’s pattern: X is not X. 是名 X, that is called X. No one in it does the calling.\n\nThe Sanskrit ends the same step with tenocyate. Tena means “for that reason, therefore”. Ucyate means “it is said, it is called”. So each time the Sanskrit gives a reason: for that reason it is called X.",
+    "more": "In Vaidya’s Sanskrit this ending comes 36 times, in 18 sections: tenocyate 25 times, its plural tenocyante 9 times, and two close forms, tenocyata in Section 10 and tasmād ucyante in Section 17.\n\nKumārajīva gives a reason in only a few places. There he writes 故, “therefore”: in Sections 8, 9, 14, 17, 28 and 29. The English follows the Chinese. It says “That is called X”, and “That is why” only where the Chinese has 故.\n\n是 means “this” or “that”, pointing back at what came before. 名 is a name, or to be called.",
+    "sources": [
+      {
+        "title": "Monier-Williams · tena, “on that account, for that reason, therefore” (p. 454)",
+        "url": "https://www.sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc/getword.php?key=tena&filter=roman&noLit=off&transLit=slp1"
+      },
+      {
+        "title": "Monier-Williams · vac, passive ucyate, “to be said … to be called” (p. 912)",
+        "url": "https://www.sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc/getword.php?key=vac&filter=roman&noLit=off&transLit=slp1"
+      },
+      {
+        "title": "The Sanskrit at GRETIL (Vaidya 1961)",
+        "url": "https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_vajracchedikA-prajJApAramitA.htm"
       }
     ]
   }

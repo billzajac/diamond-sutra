@@ -1602,3 +1602,41 @@ test('a line tapped on the Four lines page is marked in its section, across draw
   assert.equal(d.querySelector('h1').textContent.length > 0, true)
   assert.equal(d.querySelectorAll('main .here-line').length, 0)
 })
+
+test('Four lines: place links, the note on the two texts, Try it, and the scene as text', async (t) => {
+  const dom = openBook(SITE + '#/four-lines')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  // Each listed thing in "The pattern" links to its line; the differences link to their notes.
+  const hashes = [...d.querySelectorAll('main a.section-link')].map((a) => a.hash)
+  assert.ok(hashes.includes('#/p/13/line-world'))
+  assert.ok(hashes.includes('#/p/17/sanskrit'))
+  assert.ok(hashes.includes('#/practice/before'))
+  // tenocyate opens the 是名 drawer.
+  assert.ok([...d.querySelectorAll('main button.term')].some((b) => b.dataset.term === 'shiming' && b.textContent === 'tenocyate'))
+  // Try it: the lines take the reader's word, or a ready one.
+  const input = d.querySelector('#try-word')
+  input.value = 'my hand'
+  input.dispatchEvent(new w.Event('input'))
+  const verse = d.querySelector('.try-verse')
+  assert.equal(verse.children[1].textContent, 'On its own, it is not my hand.')
+  d.querySelector('.try-ready').click()
+  assert.equal(verse.children[0].textContent, 'I call it a cup.')
+  // The scene without a canvas: its lines and names still work as text.
+  const lines = [...d.querySelectorAll('.where-line')]
+  assert.equal(lines.length, 4)
+  lines[1].click()
+  assert.equal(lines[1].getAttribute('aria-pressed'), 'true')
+  const say = d.querySelector('.where-say')
+  const before = say.textContent
+  d.querySelector('.where-name').click()
+  assert.notEqual(say.textContent, before)
+  // The note on the two texts: open at the top of "Read the Sanskrit".
+  goTo(w, '#/p/17/sanskrit')
+  const box = d.querySelector('details[data-name="sanskrit-17"]')
+  assert.ok(box.open)
+  const note = box.querySelector('.differs')
+  assert.ok(note && note.querySelector('.zh-quote[lang="zh-Hant"]') && note.querySelector('.sanskrit[lang="sa-Latn"]'))
+  assert.equal(d.activeElement, note)
+})

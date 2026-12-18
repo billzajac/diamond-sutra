@@ -1773,6 +1773,9 @@ a.section-link {
   font: 500 0.96rem/1.45 var(--sans);
   color: var(--muted);
 }
+.try .verse {
+  margin-bottom: 1rem;
+}
 .try input {
   display: block;
   width: 100%;
@@ -1827,4 +1830,25 @@ a.section-link {
 .where-how {
   font: 500 0.88rem/1.5 var(--sans);
   color: var(--muted);
+}
+/* Ready words for "Try it", and the names under the scene: small chips that wrap. */
+.try-words,
+.where-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.2rem 0 1rem;
+}
+.try-ready,
+.where-name {
+  min-height: 44px;
+  padding: 8px 16px;
+  background: none;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
+  font: 500 0.92rem/1.3 var(--sans);
+}
+.where-name[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
