@@ -518,7 +518,7 @@ export function whereScene(scene, rich = (words) => [words]) {
   // The Earth as a globe, painted once for each size and theme on a canvas of its own: the sea, the land from
   // globe.js (seen from far away, so the far half is hidden), a shadow toward one side, and a thin rim of air.
   const drawGlobe = () => {
-    const r = Math.round(R() * 1.5),
+    const r = Math.round(R() * 2.5), // as big as it is drawn before it fades, so the coasts stay sharp
       half = Math.ceil(r * 1.14),
       c = document.createElement('canvas')
     c.width = c.height = half * 2
@@ -625,7 +625,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     // 1. The Earth: a globe, painted once. It fades as the Solar System comes, where the Earth is a dot.
     let a = seen(1) * clamp((1.65 - z) / 0.35)
     if (a > 0.01) {
-      if (!globe) globe = drawGlobe()
+      if (globe === null) globe = drawGlobe() || false // false: no canvas for it, so do not try again each frame
       if (globe) {
         const side = (globe.width * radius(1)) / globe.r
         ctx.globalAlpha = a
