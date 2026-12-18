@@ -1729,3 +1729,102 @@ a.section-link {
     text-decoration-color: var(--gold);
   }
 }
+/* A line opened from the Four lines page: its words blink three times, then keep a soft mark. Background, not a
+   ring: the line crosses drawer words and the margin mark, and its pieces read as one. */
+.here-line {
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
+  animation: here-line 1.8s ease 1;
+}
+@keyframes here-line {
+  0%, 33%, 66% { background: transparent; }
+  16%, 50%, 83% { background: color-mix(in srgb, var(--gold) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .here-line { animation: none; }
+}
+/* Where the Chinese and the Sanskrit differ (reader.js differs): a tinted panel at the top of "Read the Sanskrit". */
+.differs {
+  margin: 0.5rem 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
+  scroll-margin-top: 5rem;
+}
+.differs .label {
+  margin-top: 0.9rem;
+}
+.differs .label:first-child {
+  margin-top: 0;
+}
+.differs .zh-quote {
+  font-family: "Songti TC", "Noto Serif TC", serif;
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+.differs .sanskrit {
+  color: var(--gold);
+}
+/* "Try it" (reader.js tryIt): the four lines with the reader's own word. */
+.try label {
+  display: block;
+  font: 500 0.96rem/1.45 var(--sans);
+  color: var(--muted);
+}
+.try input {
+  display: block;
+  width: 100%;
+  font: 1.2rem/1.5 Book, serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin: 0.4rem 0 1rem;
+}
+/* "Where do I end?" (where.js): the scene, its four lines as the controls, and what each step shows. */
+.where {
+  margin: 1.2rem 0 1.6rem;
+}
+.where-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 70vh;
+  touch-action: pan-y;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bamboo) 10%, var(--paper));
+}
+.where-lines {
+  display: grid;
+  margin-top: 0.8rem;
+  border-left: 2px solid var(--gold);
+  background: color-mix(in srgb, var(--bamboo) 14%, var(--paper));
+  border-radius: 0 10px 10px 0;
+  padding: 0.3rem 0;
+}
+.where-line {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 1em 8px 1.3em;
+  background: none;
+  color: var(--muted);
+  border-radius: 0;
+  text-align: left;
+  font: 1.2rem/1.4 Book, serif;
+}
+.where-line[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 3px 0 var(--gold);
+}
+.where-say {
+  min-height: 3lh;
+  margin-top: 0.8rem;
+}
+.where-how {
+  font: 500 0.88rem/1.5 var(--sans);
+  color: var(--muted);
+}

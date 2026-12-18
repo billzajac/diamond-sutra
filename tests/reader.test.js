@@ -1575,10 +1575,30 @@ test('the Four lines page links every line to its section, and a section with th
   assert.equal(d.querySelector('main .verse').children.length, 4)
   const links = [...d.querySelectorAll('main a.instance')]
   assert.ok(links.length >= 30)
-  assert.ok(links.every((a) => /^#\/p\/\d+$/.test(a.hash)))
+  assert.ok(links.every((a) => /^#\/p\/\d+\/line-[a-z-]+$/.test(a.hash)))
   assert.equal(d.querySelector('header nav a[aria-current]')?.hash, '#/four-lines')
   goTo(w, '#/p/13')
   assert.ok([...d.querySelectorAll('main a')].some((a) => a.hash === '#/four-lines'))
   goTo(w, '#/p/1')
   assert.ok(![...d.querySelectorAll('main a')].some((a) => a.hash === '#/four-lines'))
+})
+
+test('a line tapped on the Four lines page is marked in its section, across drawer words', async (t) => {
+  const dom = openBook(SITE + '#/four-lines')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const rows = [...d.querySelectorAll('main a.instance')].map((a) => [a.hash, a.querySelector('.line').textContent])
+  for (const [hash, line] of rows) {
+    goTo(w, hash)
+    const marked = [...d.querySelectorAll('main .here-line')]
+    assert.ok(marked.length, hash + ' marks its line')
+    const words = marked.map((x) => x.textContent).join('')
+    assert.equal(words[0].toUpperCase() + words.slice(1), line, hash)
+    assert.equal(d.activeElement, marked[0].closest('p'), hash + ' focuses its paragraph')
+  }
+  // A line the page does not list: the section opens, and nothing is marked.
+  goTo(w, '#/p/13/line-nothing')
+  assert.equal(d.querySelector('h1').textContent.length > 0, true)
+  assert.equal(d.querySelectorAll('main .here-line').length, 0)
 })

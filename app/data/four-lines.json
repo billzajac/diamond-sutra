@@ -17,68 +17,68 @@
           "h": "The full form",
           "body": "X is not X. That is called X.",
           "items": [
-            { "n": 8, "line": "what are called the Buddha’s teachings are not the Buddha’s teachings. That is called the Buddha’s teachings." },
-            { "n": 10, "line": "Adorning a buddha land is not adornment. That is called adornment." },
-            { "n": 10, "line": "The Buddha says it is not a body. That is called a large body." },
-            { "n": 13, "line": "The perfection of wisdom the Buddha speaks of is not the perfection of wisdom. That is called the perfection of wisdom." },
-            { "n": 13, "line": "the Tathāgata says those particles of dust are not particles of dust. That is called particles of dust." },
-            { "n": 13, "line": "The Tathāgata says a world is not a world. That is called a world." },
-            { "n": 13, "line": "The Tathāgata says the thirty-two marks are not marks. That is called the thirty-two marks." },
-            { "n": 14, "line": "What the Tathāgata calls the highest perfection is not the highest perfection. That is called the highest perfection." },
-            { "n": 14, "line": "the perfection of patience, the Tathāgata says, is not the perfection of patience. That is called the perfection of patience." },
-            { "n": 17, "line": "the great tall body the Tathāgata speaks of is not a great body. That is called a great body." },
-            { "n": 17, "line": "The Tathāgata says that adorning a buddha land is not adornment. That is called adornment." },
-            { "n": 18, "line": "The Tathāgata says that all these minds are not minds. That is called mind." },
-            { "n": 20, "line": "The Tathāgata says a perfect physical body is not a perfect physical body. That is called a perfect physical body." },
-            { "n": 20, "line": "The Tathāgata says the full set of marks is not a full set. That is called the full set of marks." },
-            { "n": 21, "line": "living beings, living beings: the Tathāgata says they are not living beings. That is called living beings." },
-            { "n": 23, "line": "what are called wholesome practices, the Tathāgata says, are not wholesome practices. That is called wholesome practices." },
-            { "n": 25, "line": "the Tathāgata says ordinary people are not ordinary people. That is called ordinary people." },
-            { "n": 30, "line": "The gathering of specks the Buddha speaks of is not a gathering of specks. That is called a gathering of specks." },
-            { "n": 30, "line": "the universe of a billion worlds the Tathāgata speaks of is not a world. That is called a world." },
-            { "n": 30, "line": "The single whole the Tathāgata speaks of is not a single whole. That is called a single whole." },
-            { "n": 31, "line": "What the World-Honored One calls the views of a self, a person, a living being, someone who lives on are not views of a self, a person, a living being, someone who lives on. That is called the views of a self, a person, a living being, someone who lives on." },
-            { "n": 31, "line": "what is called a notion of things, the Tathāgata says, is not a notion of things. That is called a notion of things." }
+            { "n": 8, "id": "teachings", "line": "what are called the Buddha’s teachings are not the Buddha’s teachings. That is called the Buddha’s teachings." },
+            { "n": 10, "id": "adornment", "line": "Adorning a buddha land is not adornment. That is called adornment." },
+            { "n": 10, "id": "body", "line": "The Buddha says it is not a body. That is called a large body." },
+            { "n": 13, "id": "wisdom", "line": "The perfection of wisdom the Buddha speaks of is not the perfection of wisdom. That is called the perfection of wisdom." },
+            { "n": 13, "id": "dust", "line": "the Tathāgata says those particles of dust are not particles of dust. That is called particles of dust." },
+            { "n": 13, "id": "world", "line": "The Tathāgata says a world is not a world. That is called a world." },
+            { "n": 13, "id": "marks", "line": "The Tathāgata says the thirty-two marks are not marks. That is called the thirty-two marks." },
+            { "n": 14, "id": "highest", "line": "What the Tathāgata calls the highest perfection is not the highest perfection. That is called the highest perfection." },
+            { "n": 14, "id": "patience", "line": "the perfection of patience, the Tathāgata says, is not the perfection of patience. That is called the perfection of patience." },
+            { "n": 17, "id": "great-body", "line": "the great tall body the Tathāgata speaks of is not a great body. That is called a great body." },
+            { "n": 17, "id": "adornment", "line": "The Tathāgata says that adorning a buddha land is not adornment. That is called adornment." },
+            { "n": 18, "id": "minds", "line": "The Tathāgata says that all these minds are not minds. That is called mind." },
+            { "n": 20, "id": "body", "line": "The Tathāgata says a perfect physical body is not a perfect physical body. That is called a perfect physical body." },
+            { "n": 20, "id": "marks", "line": "The Tathāgata says the full set of marks is not a full set. That is called the full set of marks." },
+            { "n": 21, "id": "beings", "line": "living beings, living beings: the Tathāgata says they are not living beings. That is called living beings." },
+            { "n": 23, "id": "practices", "line": "what are called wholesome practices, the Tathāgata says, are not wholesome practices. That is called wholesome practices." },
+            { "n": 25, "id": "ordinary", "line": "the Tathāgata says ordinary people are not ordinary people. That is called ordinary people." },
+            { "n": 30, "id": "specks", "line": "The gathering of specks the Buddha speaks of is not a gathering of specks. That is called a gathering of specks." },
+            { "n": 30, "id": "world", "line": "the universe of a billion worlds the Tathāgata speaks of is not a world. That is called a world." },
+            { "n": 30, "id": "whole", "line": "The single whole the Tathāgata speaks of is not a single whole. That is called a single whole." },
+            { "n": 31, "id": "views", "line": "What the World-Honored One calls the views of a self, a person, a living being, someone who lives on are not views of a self, a person, a living being, someone who lives on. That is called the views of a self, a person, a living being, someone who lives on." },
+            { "n": 31, "id": "notion", "line": "what is called a notion of things, the Tathāgata says, is not a notion of things. That is called a notion of things." }
           ]
         },
         {
           "h": "With a reason",
           "body": "Here the Chinese itself says “therefore”: 是故 or 故.",
           "items": [
-            { "n": 8, "line": "This merit is not the nature of merit. That is why the Tathāgata calls it great merit." },
-            { "n": 9, "line": "A nonreturner is one who doesn’t come back, and in reality there’s no such thing as not coming back. That is why such a one is called a nonreturner." },
-            { "n": 14, "line": "this true appearance is not appearance. That is why the Tathāgata calls it true appearance." },
-            { "n": 17, "line": "what are called all things are not all things. That is why they are called all things." },
-            { "n": 28, "line": "bodhisattvas have no need to covet or cling to the merit of what they do. That is why it is said that they do not receive merit." },
-            { "n": 29, "line": "The Tathāgata comes from nowhere and goes nowhere. That is why he is called Tathāgata." }
+            { "n": 8, "id": "merit", "line": "This merit is not the nature of merit. That is why the Tathāgata calls it great merit." },
+            { "n": 9, "id": "nonreturner", "line": "A nonreturner is one who doesn’t come back, and in reality there’s no such thing as not coming back. That is why such a one is called a nonreturner." },
+            { "n": 14, "id": "true", "line": "this true appearance is not appearance. That is why the Tathāgata calls it true appearance." },
+            { "n": 17, "id": "all-things", "line": "what are called all things are not all things. That is why they are called all things." },
+            { "n": 28, "id": "merit", "line": "bodhisattvas have no need to covet or cling to the merit of what they do. That is why it is said that they do not receive merit." },
+            { "n": 29, "id": "tathagata", "line": "The Tathāgata comes from nowhere and goes nowhere. That is why he is called Tathāgata." }
           ]
         },
         {
           "h": "Only the second step",
           "body": "The thing is taken away, and the name is not given back yet.",
           "items": [
-            { "n": 5, "line": "What the Tathāgata calls the marks of the body are not marks of the body." },
-            { "n": 5, "line": "When you see that appearances are not appearances, you see the Tathāgata." },
-            { "n": 14, "line": "The notion of a self is not a notion." },
-            { "n": 14, "line": "The notions of a person, a living being and someone who lives on are not notions." },
-            { "n": 14, "line": "If the heart rests somewhere, that is not resting." },
-            { "n": 14, "line": "The Tathāgata says all appearances are not appearances. And all living beings are not living beings." },
-            { "n": 21, "line": "they are neither living beings nor other than living beings." },
-            { "n": 25, "line": "the Tathāgata says that having a self is not having a self." }
+            { "n": 5, "id": "marks", "line": "What the Tathāgata calls the marks of the body are not marks of the body." },
+            { "n": 5, "id": "appearances", "line": "When you see that appearances are not appearances, you see the Tathāgata." },
+            { "n": 14, "id": "self", "line": "The notion of a self is not a notion." },
+            { "n": 14, "id": "notions", "line": "The notions of a person, a living being and someone who lives on are not notions." },
+            { "n": 14, "id": "resting", "line": "If the heart rests somewhere, that is not resting." },
+            { "n": 14, "id": "appearances", "line": "The Tathāgata says all appearances are not appearances. And all living beings are not living beings." },
+            { "n": 21, "id": "neither", "line": "they are neither living beings nor other than living beings." },
+            { "n": 25, "id": "self", "line": "the Tathāgata says that having a self is not having a self." }
           ]
         },
         {
           "h": "Close kin",
           "body": "Nothing to enter, nothing to teach, nothing to gain. Most give the name back, and two give the reason the name can be spoken.",
           "items": [
-            { "n": 9, "line": "A stream-enterer is one who enters the current, and there’s nothing to enter. One enters no sight, sound, smell, taste, touch or object of mind. That is called a stream-enterer." },
-            { "n": 9, "line": "A once-returner goes and comes once, and in reality there’s no going or coming. That is called a once-returner." },
-            { "n": 9, "line": "Precisely because there’s no practice Subhūti performs, he’s called Subhūti who delights in living free from conflict." },
-            { "n": 19, "line": "if merit had any substance, the Tathāgata would not speak of gaining much merit. Precisely because there is no such thing as merit, the Tathāgata speaks of gaining much merit." },
-            { "n": 21, "line": "in teaching the Dharma there is no Dharma we can put into words. That is called teaching the Dharma." },
-            { "n": 22, "line": "in unsurpassed complete awakening there wasn’t even the slightest thing for me to gain. That is called unsurpassed complete awakening." },
-            { "n": 23, "line": "this Dharma is even, with nothing higher or lower. That is called unsurpassed complete awakening." },
-            { "n": 30, "line": "If that gathering of specks really existed, the Buddha would not speak of a gathering of specks." }
+            { "n": 9, "id": "stream-enterer", "line": "A stream-enterer is one who enters the current, and there’s nothing to enter. One enters no sight, sound, smell, taste, touch or object of mind. That is called a stream-enterer." },
+            { "n": 9, "id": "once-returner", "line": "A once-returner goes and comes once, and in reality there’s no going or coming. That is called a once-returner." },
+            { "n": 9, "id": "subhuti", "line": "Precisely because there’s no practice Subhūti performs, he’s called Subhūti who delights in living free from conflict." },
+            { "n": 19, "id": "merit", "line": "if merit had any substance, the Tathāgata would not speak of gaining much merit. Precisely because there is no such thing as merit, the Tathāgata speaks of gaining much merit." },
+            { "n": 21, "id": "teaching", "line": "in teaching the Dharma there is no Dharma we can put into words. That is called teaching the Dharma." },
+            { "n": 22, "id": "awakening", "line": "in unsurpassed complete awakening there wasn’t even the slightest thing for me to gain. That is called unsurpassed complete awakening." },
+            { "n": 23, "id": "even", "line": "this Dharma is even, with nothing higher or lower. That is called unsurpassed complete awakening." },
+            { "n": 30, "id": "if-specks", "line": "If that gathering of specks really existed, the Buddha would not speak of a gathering of specks." }
           ]
         }
       ]
@@ -89,7 +89,12 @@
         {
           "h": "A ship of planks",
           "body": "Picture the ship of Theseus. Plutarch tells how the Athenians kept it for centuries. As each plank rotted, they put in a new one. Is it still the same ship?\n\nLook for the ship apart from its planks, its ropes, its builders, its repairs and the people who sail it. No ship is left over. So the ship is not a ship. And the planks and the work and the sea come together, so we can say “ship” and sail in it. That is called a ship.\n\nThis is the reading I brought to the conversation.",
-          "sources": [["https://en.wikipedia.org/wiki/Ship_of_Theseus", "Wikipedia · Ship of Theseus ↗"]]
+          "sources": [
+            [
+              "https://en.wikipedia.org/wiki/Ship_of_Theseus",
+              "Wikipedia · Ship of Theseus ↗"
+            ]
+          ]
         },
         {
           "h": "The sutra takes the planks too",
@@ -103,14 +108,25 @@
           "h": "Two truths",
           "body": "Later Buddhist thinkers spoke of two truths: the truth of everyday speech and the ultimate truth. In everyday speech, the ship sails. Looked for as a thing with a nature of its own, no ship is found. Both are true of the same ship.\n\nNāgārjuna, of the Madhyamaka school, wrote that whatever arises from conditions is emptiness, and that this is a name given in dependence, the middle way (Mūlamadhyamakakārikā 24.18). The Diamond Sutra itself does not use the word [[emptiness|emptiness]]. It shows it instead.",
           "sources": [
-            ["https://en.wikipedia.org/wiki/Two_truths_doctrine", "Wikipedia · Two truths ↗"],
-            ["https://en.wikipedia.org/wiki/M%C5%ABlamadhyamakak%C4%81rik%C4%81", "Wikipedia · Mūlamadhyamakakārikā ↗"]
+            [
+              "https://en.wikipedia.org/wiki/Two_truths_doctrine",
+              "Wikipedia · Two truths ↗"
+            ],
+            [
+              "https://en.wikipedia.org/wiki/M%C5%ABlamadhyamakak%C4%81rik%C4%81",
+              "Wikipedia · Mūlamadhyamakakārikā ↗"
+            ]
           ]
         },
         {
           "h": "Is, and is not",
           "body": "In Japanese, 即非 is read soku-hi. D. T. Suzuki gave that name to a logic of “is and is not”: affirmation by way of negation. The yes comes back after the no, and it comes back changed.\n\nNeon and Astra both point to a word Suzuki’s formula leaves out. The sutra does not say “That is X”. It says “That is called X”.",
-          "sources": [["https://plato.stanford.edu/entries/kyoto-school/", "Stanford Encyclopedia · The Kyoto School ↗"]]
+          "sources": [
+            [
+              "https://plato.stanford.edu/entries/kyoto-school/",
+              "Stanford Encyclopedia · The Kyoto School ↗"
+            ]
+          ]
         },
         {
           "h": "A practice for the heart",
