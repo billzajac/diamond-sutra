@@ -1635,7 +1635,7 @@ test('Four lines: place links, the note on the two texts, Try it, and the scene 
   slider.dispatchEvent(new w.Event('input'))
   assert.equal(lines[1].getAttribute('aria-pressed'), 'true', 'going back shows the second line')
   assert.equal(slider.getAttribute('aria-valuetext'), 'The beginning')
-  assert.match(d.querySelector('.where-when').textContent, /^The beginning · /)
+  assert.match(d.querySelector('.where-when .where-live').textContent, /^The beginning · /)
   lines[2].click()
   assert.equal(slider.value, '0', 'a line comes back to now')
   assert.equal(slider.getAttribute('aria-valuetext'), 'Now')
@@ -1655,6 +1655,14 @@ test('Four lines: place links, the note on the two texts, Try it, and the scene 
   assert.equal(card.querySelectorAll('.ship-word').length, 7)
   tap('Start again')
   assert.equal(card.querySelectorAll('.plank.new').length, 0)
+  // Inside a plank and back: the ship is as it was. A button that hides itself hands the focus on.
+  tap('Replace a plank')
+  const look = [...card.querySelectorAll('button')].find((b) => b.textContent === 'Look inside a plank')
+  look.focus()
+  look.click()
+  assert.ok(look.hidden && d.activeElement && d.activeElement !== look && card.contains(d.activeElement), 'the focus stays in the ship')
+  tap('Back to the ship')
+  assert.equal(card.querySelectorAll('.plank.new').length, 1)
   // The note on the two texts: open at the top of "Read the Sanskrit".
   goTo(w, '#/p/17/sanskrit')
   const box = d.querySelector('details[data-name="sanskrit-17"]')
@@ -1662,6 +1670,72 @@ test('Four lines: place links, the note on the two texts, Try it, and the scene 
   const note = box.querySelector('.differs')
   assert.ok(note && note.querySelector('.zh-quote[lang="zh-Hant"]') && note.querySelector('.sanskrit[lang="sa-Latn"]'))
   assert.equal(d.activeElement, note)
+})
+
+test('the drawn scene: every colour it sets is a colour, and a run back to now says "Now" once', async (t) => {
+  const styles = []
+  const frames = []
+  const watchers = []
+  const dom = openBook(SITE + '#/four-lines', (w) => {
+    class Watch {
+      constructor(fn) {
+        this.fn = fn
+        watchers.push(this)
+      }
+      observe() {}
+      disconnect() {}
+    }
+    w.IntersectionObserver = Watch
+    w.ResizeObserver = Watch
+    w.requestAnimationFrame = (fn) => frames.push(fn)
+    Object.defineProperty(w.document, 'hidden', { get: () => false })
+    for (const k of ['clientWidth', 'clientHeight']) Object.defineProperty(w.HTMLCanvasElement.prototype, k, { get: () => 320 })
+    // A context that keeps every colour the scene sets, and measures text a little.
+    w.HTMLCanvasElement.prototype.getContext = () => {
+      const rec = { createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }), measureText: (t) => ({ width: t.length * 7 }) }
+      return new Proxy(rec, {
+        get: (o, k) => (k in o ? o[k] : () => {}),
+        set: (o, k, v) => {
+          if (k === 'fillStyle' || k === 'strokeStyle') styles.push(v)
+          o[k] = v
+          return true
+        },
+      })
+    }
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  for (const x of watchers) x.fn([{ isIntersecting: true }])
+  let clock = 0
+  const run = (n) => {
+    for (let i = 0; i < n; i++) {
+      const now = frames.splice(0)
+      clock += 50
+      for (const f of now) f(clock)
+    }
+  }
+  const lines = [...d.querySelectorAll('.where-line')]
+  for (const i of [1, 3, 0]) {
+    lines[i].click()
+    run(40)
+  }
+  const slider = d.querySelector('.where-slider')
+  slider.value = 60
+  slider.dispatchEvent(new w.Event('input'))
+  run(60)
+  assert.ok(styles.length > 100, 'the scene draws')
+  assert.ok(styles.every((v) => (typeof v === 'string' && v.length > 0) || typeof v === 'object'), 'every colour is set')
+  // From the beginning back to now: the stop's words change once, to "Now".
+  const when = d.querySelector('.where-when .where-live')
+  const told = []
+  new w.MutationObserver(() => told.push(when.textContent)).observe(when, { childList: true, subtree: true, characterData: true })
+  lines[2].click()
+  run(80)
+  await new Promise((r) => setTimeout(r, 0))
+  assert.equal(slider.value, '0')
+  assert.equal(told.length, 1)
+  assert.match(told[0], /^Now/)
 })
 
 test('the scene keeps its observers while its page shows, and lets them go when the page changes', async (t) => {

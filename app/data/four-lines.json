@@ -100,7 +100,7 @@
             "second": "Build a ship from the old planks",
             "inside": "Look inside a plank",
             "again": "Start again",
-            "count": "{n} of {all} planks are new.",
+            "count": "{n} of {all} planks are new: the solid gold ones.",
             "sayStart": "This is the ship of Theseus. Each plank will rot in time. Replace one.",
             "saySome": "Is it still the same ship?",
             "sayDone": "Every plank is new, and the ship still sails. Is it the same ship?",
@@ -114,14 +114,18 @@
               "a forest",
               "a woodcutter",
               "a carpenter"
-            ]
+            ],
+            "toShip": "Back to the ship",
+            "pile": "old planks",
+            "newShip": "new planks",
+            "oldShip": "old planks"
           }
         },
         {
           "h": "Where do I end?",
-          "body": "Here is another way I come to the four lines. It grows from three meditations: [[All who came before me|practice/before]], [[My spiritual ancestors|practice/spiritual]] and [[All who come after me|practice/after]].\n\nStart with blood. My DNA came from my two parents, and theirs from their parents, back past every name I know, to the earliest living cells.\n\nThis body is also what I have eaten, drunk and breathed: water, minerals, proteins, air. Each atom of it was part of something else first, back to the young Earth. Much of its hydrogen goes back to the first minutes of the universe. Its carbon, oxygen and iron were made in stars that lived and died, some of them in explosions. Follow it back far enough, and our physics reaches a hot, dense beginning, where its equations stop working.\n\nThen spirit. Most of my words and ideas came to me from other people. Feelings travel too. Picture a stranger who smiles, and something in me shifts. Even the thoughts and feelings that start in me grow from all of this.\n\nLook for me apart from all of it, and nothing is left over. So I am not me. And all of it meets here, for now, so I can say “I”. That is called me. And it moves on through me, to all who come after me.\n\nEvery thing and every idea can be looked at this way: the stars, the ancestors, and this big picture of myself too. Thích Nhất Hạnh called this interbeing. His Three Earth Touchings, which my meditations grew from, hold blood and spiritual ancestors and descendants.",
+          "body": "Here is another way I come to the four lines. It grows from three meditations: [[All who came before me|practice/before]], [[My spiritual ancestors|practice/spiritual]] and [[All who come after me|practice/after]].\n\nStart with blood. My DNA came from my two parents, and theirs from their parents, back past every name I know, to the earliest living cells.\n\nThis body is also what I have eaten, drunk and breathed: water, minerals, proteins, air. Each atom of it was part of something else first, back to the young Earth. Its hydrogen goes back to the first minutes of the universe. Its carbon, oxygen and iron were made in stars that lived and died, some of them in explosions. Follow it back far enough, and our physics reaches a hot, dense beginning. At its very start, the equations stop working.\n\nThen spirit. Most of my words and ideas came to me from other people. Feelings travel too. Picture a stranger who smiles, and something in me shifts. Even the thoughts and feelings that start in me grow from all of this.\n\nLook for me apart from all of it, and nothing is left over. So it is not me. And all of it meets here, for now, so I can say “I”. That is called me. And it moves on through me, to all who come after me.\n\nEvery thing and every idea can be looked at this way: the stars, the ancestors, and this big picture of myself too. Thích Nhất Hạnh called this interbeing. His Three Earth Touchings, which my meditations grew from, hold blood and spiritual ancestors and descendants.",
           "scene": {
-            "title": "Where do I end? · in pictures",
+            "title": "The four lines, in pictures",
             "how": "Tap a line. Then slide further out, and further back.",
             "label": "Where do I end? A standing figure, drawn as an outline and filled by a cloud of points that spills past its edge. The points stream in and out, and almost none of them stays.",
             "steps": [
@@ -139,7 +143,7 @@
               },
               {
                 "line": "Here.",
-                "say": "At every moment I make my continuation: what I do with body, speech and mind goes out from here and goes on, in others and in the world. It is not a self that goes on. The acts go on. See [[the Five Remembrances|practice/remembrances]]."
+                "say": "At every moment I make my continuation: what I do with body, speech and mind goes out from here and goes on, in others and in the world. It is not a self that goes on. The acts go on, as Thích Nhất Hạnh taught. See [[the Five Remembrances|practice/remembrances]]."
               }
             ],
             "kinds": [
@@ -229,7 +233,8 @@
                   "say": "About 13.8 billion years ago, hot and dense everywhere: not a point in space. Some call it a singularity, where our equations stop working. What came before, our physics cannot say."
                 }
               ]
-            }
+            },
+            "acts": ["body", "speech", "mind"]
           },
           "sources": [
             ["https://plumvillage.org/key-practice-texts/the-three-earth-touchings", "Plum Village · The Three Earth Touchings ↗"],

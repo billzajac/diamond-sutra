@@ -97,13 +97,18 @@ export function shipWidget(data) {
     mode = 'inside'
     draw()
   })
+  const toShip = button(data.toShip, () => {
+    mode = 'one' // back from inside a plank to the ship as it was
+    draw()
+  })
   const again = button(data.again, () => {
-    replaced = mode === 'inside' && replaced < n ? replaced : 0 // back from inside a plank to the ship as it was
+    replaced = 0
     mode = 'one'
     draw()
   })
   again.classList.add('quiet-button')
-  actions.append(replace, all, second, inside, again)
+  toShip.classList.add('quiet-button')
+  actions.append(replace, all, second, inside, toShip, again)
   box.append(picture, count, say, actions)
 
   function draw() {
@@ -118,15 +123,24 @@ export function shipWidget(data) {
       const right = ship(planks, Array(n).fill(false))
       right.setAttribute('class', 'ship-boat ship-right')
       kids.push(left, right)
-    } else {
-      kids.push(ship(planks, fresh))
+      kids.push(
+        svg('text', { class: 'ship-tag', x: 82, y: 182 }, data.newShip),
+        svg('text', { class: 'ship-tag', x: 238, y: 182 }, data.oldShip),
+      )
+    } else if (mode === 'one') {
+      const boat = ship(planks, fresh)
+      // The plank just put in comes in softly.
+      if (replaced) boat.querySelectorAll('.plank')[order[replaced - 1]]?.classList.add('just')
+      kids.push(boat)
       // The old planks pile up on the shore as they come out.
-      const pile = svg('g', { class: 'ship-pile' })
-      for (let i = 0; i < replaced; i++)
-        pile.append(svg('rect', { class: 'plank', x: 8 + (i % 3) * 3, y: 178 - Math.floor(i / 3) * 4, width: 30, height: 3.4, rx: 1 }))
-      kids.push(pile)
-    }
-    if (mode === 'inside') {
+      if (replaced) {
+        const pile = svg('g', { class: 'ship-pile' })
+        for (let i = 0; i < replaced; i++)
+          pile.append(svg('rect', { class: 'plank', x: 8 + (i % 3) * 3, y: 176 - Math.floor(i / 3) * 4, width: 30, height: 3.4, rx: 1 }))
+        pile.append(svg('text', { class: 'ship-tag', x: 70, y: 182 }, data.pile))
+        kids.push(pile)
+      }
+    } else {
       // One plank, large, opens into what it is made of; the words come one by one, around it.
       kids.length = 0
       const at = svg('g', { class: 'ship-inside' })
@@ -142,14 +156,19 @@ export function shipWidget(data) {
     picture.replaceChildren(...kids)
     const done = replaced === n
     count.textContent = mode === 'one' ? data.count.replace('{n}', () => replaced).replace('{all}', () => n) : ''
-    say.textContent =
+    const words =
       mode === 'two' ? data.sayTwo : mode === 'inside' ? data.sayInside : done ? data.sayDone : replaced ? data.saySome : data.sayStart
+    if (say.textContent !== words) say.textContent = words // the same words are not read out again
     picture.setAttribute('aria-label', data.label + ' ' + (count.textContent || say.textContent))
+    const had = document.activeElement
     replace.hidden = done || mode !== 'one'
     all.hidden = done || replaced === 0 || mode !== 'one'
-    second.hidden = !done || mode === 'two'
+    second.hidden = !done || mode !== 'one'
     inside.hidden = mode === 'inside'
+    toShip.hidden = mode === 'one'
     again.hidden = replaced === 0 && mode === 'one'
+    // A button that hid itself hands the focus on to the first one still shown.
+    if (had && actions.contains(had) && had.hidden) [...actions.children].find((b) => !b.hidden)?.focus()
   }
   draw()
   return box

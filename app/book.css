@@ -1790,7 +1790,7 @@ a.section-link {
 /* "Where do I end?" (where.js): a card of its own. The lines on top, their words, the picture, then the slider. */
 .where-card {
   --where-card: color-mix(in srgb, var(--bamboo) 13%, var(--paper));
-  --where-0: #a0612a;
+  --where-0: #94591f;
   --where-1: #1d6a62;
   --where-2: #a2475a;
   --where-3: #5a55a0;
@@ -1836,7 +1836,7 @@ a.section-link {
   padding: 6px 10px;
   background: color-mix(in srgb, var(--paper) 55%, transparent);
   color: var(--muted);
-  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
   border-radius: 10px;
   text-align: left;
   font: 1.08rem/1.3 Book, serif;
@@ -1848,7 +1848,6 @@ a.section-link {
   box-shadow: inset 3px 0 var(--gold);
 }
 .where-say {
-  min-height: 3lh;
   margin: 0.7rem 0 0.6rem;
   font-size: 1.02rem;
   line-height: 1.5;
@@ -1890,7 +1889,6 @@ a.section-link {
   color: var(--muted);
 }
 .where-when {
-  min-height: 3lh;
   margin: 0.4rem 0 0;
   font: 500 0.88rem/1.45 var(--sans);
   color: var(--ink);
@@ -1903,13 +1901,22 @@ a.section-link {
   font: 500 0.88rem/1.5 var(--sans);
 }
 .where-all summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
   color: var(--green);
 }
-.where-group {
+.where-all .where-group {
   margin: 0.3rem 0 0.6rem;
+  font-size: 0.88rem;
+}
+/* A steady box: every text in one grid cell, the hidden ones holding the height of the longest. */
+.where-steady {
+  display: grid;
+}
+.where-steady > * {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.where-ghost {
+  visibility: hidden;
 }
 /* Ready words for "Try it": small chips that wrap. */
 .try-words {
@@ -1983,7 +1990,12 @@ p[tabindex="-1"]:focus,
   fill: color-mix(in srgb, var(--muted) 55%, var(--paper));
   stroke: var(--ink);
   stroke-width: 0.6;
-  transition: fill 0.5s ease;
+}
+.plank.just {
+  animation: plank-in 0.6s ease;
+}
+@keyframes plank-in {
+  from { fill-opacity: 0.2; }
 }
 .plank:not(.new) {
   stroke-dasharray: 3 2;
@@ -1993,22 +2005,35 @@ p[tabindex="-1"]:focus,
   stroke-width: 0.9;
 }
 .plank.open {
-  animation: here-line 1.8s ease 1;
   fill: var(--gold);
 }
 .ship-boat {
   transform-box: view-box;
   transform-origin: 160px 120px;
-  transition: transform 0.7s ease;
 }
 .ship-left {
   transform: translate(-78px, 8px) scale(0.5);
+  animation: ship-left 0.7s ease;
 }
 .ship-right {
   transform: translate(78px, 8px) scale(0.5);
+  animation: ship-right 0.7s ease;
+}
+@keyframes ship-left {
+  from { transform: none; }
+}
+@keyframes ship-right {
+  from { transform: translate(0, 8px) scale(0.5); opacity: 0; }
+}
+.ship-tag {
+  fill: var(--muted);
+  stroke: none;
+  font: 500 10px var(--sans);
+  text-anchor: middle;
 }
 .ship-word {
   fill: var(--ink);
+  stroke: none;
   font: 500 12px var(--sans);
   text-anchor: middle;
   opacity: 0;
@@ -2024,6 +2049,9 @@ p[tabindex="-1"]:focus,
 @keyframes ship-word {
   to { opacity: 1; }
 }
+.ship-count:empty {
+  display: none;
+}
 .ship-count {
   margin: 0.6rem 0 0;
   font: 500 0.92rem/1.4 var(--sans);
@@ -2034,6 +2062,8 @@ p[tabindex="-1"]:focus,
   margin: 0.3rem 0 0.6rem;
 }
 .ship-actions {
+  min-height: calc(2 * 44px + 8px);
+  align-content: flex-start;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -2048,6 +2078,6 @@ p[tabindex="-1"]:focus,
   border: 1px solid color-mix(in srgb, var(--muted) 80%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .plank, .ship-boat { transition: none; }
-  .ship-word, .plank.open { animation: none; opacity: 1; }
+  .plank.just, .ship-left, .ship-right { animation: none; }
+  .ship-word { animation: none; opacity: 1; }
 }

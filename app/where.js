@@ -87,7 +87,7 @@ const MIND = [0, -1.7]
 const STEPS = [
   { figure: 1, frame: 1, held: 0.95, come: 0.08, go: 0.08, names: 0, acts: 0 },
   { figure: 0.3, frame: 0, held: 0.45, come: 0.95, go: 0.65, names: 1, acts: 0 },
-  { figure: 0.85, frame: 0, held: 0.95, come: 0.45, go: 0.45, names: 0.3, acts: 0 },
+  { figure: 0.85, frame: 0, held: 0.95, come: 0.45, go: 0.45, names: 0, acts: 0 },
   { figure: 0.7, frame: 0, held: 0.85, come: 0.25, go: 0.4, names: 0, acts: 1 },
 ]
 const KINDS = 4 // how a thing comes in: into the body, through eyes and ears, on the skin, into the mind; a colour each
@@ -100,10 +100,12 @@ export function whereScene(scene, rich = (words) => [words]) {
     if (words != null) node.textContent = words
     return node
   }
-  const box = make('figure', 'where-card')
+  const box = make('section', 'where-card')
   const title = make('p', 'where-title', scene.title)
   title.setAttribute('role', 'heading')
   title.setAttribute('aria-level', '4')
+  title.id = 'where-title-' + (made + 1)
+  box.setAttribute('aria-labelledby', title.id)
   const how = make('p', 'where-how', scene.how)
   const lines = make('div', 'where-lines')
   const lineButtons = scene.steps.map((s, i) => {
@@ -113,8 +115,23 @@ export function whereScene(scene, rich = (words) => [words]) {
     return b
   })
   lines.append(...lineButtons)
-  const say = make('p', 'where-say')
-  say.setAttribute('aria-live', 'polite')
+  // A box as tall as the longest of its texts, so nothing under it moves when the words change: every text sits,
+  // hidden, in the same grid cell as the live words.
+  const steady = (cls, texts) => {
+    const outer = make('div', 'where-steady ' + cls)
+    const live = make('p', 'where-live')
+    live.setAttribute('aria-live', 'polite')
+    for (const t of texts) {
+      const ghost = make('p', 'where-ghost')
+      ghost.setAttribute('aria-hidden', 'true')
+      ghost.append(...t)
+      outer.append(ghost)
+    }
+    outer.append(live)
+    return [outer, live]
+  }
+  const stopWords = (s) => [make('strong', '', s.name), ...(s.say ? [' · ', ...rich(s.say)] : [])]
+  const [sayBox, say] = steady('where-say', scene.steps.map((s) => rich(s.say)))
   const canvas = make('canvas', 'where-canvas')
   canvas.setAttribute('role', 'img')
   // The slider: further back in time and space.
@@ -135,10 +152,9 @@ export function whereScene(scene, rich = (words) => [words]) {
   const slider = Object.assign(make('input', 'where-slider'), { type: 'range', id, min: 0, max: (scene.back.stops.length - 1) * 10, step: 1, value: 0 })
   const ends = make('div', 'where-ends')
   ends.append(make('span', '', scene.back.stops[0].name), make('span', '', scene.back.stops.at(-1).name))
-  const when = make('p', 'where-when')
-  when.setAttribute('aria-live', 'polite')
-  back.append(slideLabel, slider, ends, when)
-  box.append(title, how, lines, say, canvas, back, all)
+  const [whenBox, when] = steady('where-when', scene.back.stops.map(stopWords))
+  back.append(slideLabel, slider, ends, whenBox)
+  box.append(title, how, lines, sayBox, canvas, back, all)
 
   let step = 0
   const now = { ...STEPS[0], back: 0 }
@@ -151,31 +167,42 @@ export function whereScene(scene, rich = (words) => [words]) {
   } catch {}
   // The words for a stop change only when the stop does, so a screen reader hears each stop once.
   let told = -1
-  const tellWhen = () => {
-    const k = Math.round(Number(slider.value) / 10)
-    const s = scene.back.stops[k]
-    slider.setAttribute('aria-valuetext', s.name)
-    if (k === told) return
+  // `quiet`: while the slider runs back on its own, only its value changes; the words say "Now" once, at the start.
+  const tellWhen = (quiet = false) => {
+    const k = Math.floor(Number(slider.value) / 10 + 0.2)
+    slider.setAttribute('aria-valuetext', scene.back.stops[k].name)
+    if (quiet || k === told) return
     told = k
-    when.replaceChildren(make('strong', '', s.name), ...(s.say ? [' · ', ...rich(s.say)] : []))
+    when.replaceChildren(...stopWords(scene.back.stops[k]))
+  }
+  const tellNow = () => {
+    if (told === 0) return
+    told = 0
+    when.replaceChildren(...stopWords(scene.back.stops[0]))
   }
   let returning = false // a line was tapped: the slider runs back to now on its own
   function show(i) {
     step = i
     for (const k of Object.keys(STEPS[i])) goal[k] = STEPS[i][k]
     lineButtons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
-    say.replaceChildren(...rich(scene.steps[i].say))
+    if (say.dataset.step !== String(i)) say.replaceChildren(...rich(scene.steps[i].say))
+    say.dataset.step = i
   }
   // A tap on a line shows that line, back at now; at the third line the run back is the point.
+  let stillFresh = false // under reduced motion, each tap of a line shows the next names
   function go(i) {
+    stillFresh = true
     show(i)
     goal.back = 0
-    returning = true
-    if (!ctx || reducedMotion()) {
+    returning = now.back > 0.005
+    // Off screen, under reduced motion or without a canvas, there is no run to watch: go straight to now.
+    if (!ctx || reducedMotion() || !visible) {
       Object.assign(now, goal)
       slider.value = 0
+      returning = false
     }
-    tellWhen()
+    tellNow()
+    tellWhen(true)
     wake()
   }
   // The slider belongs to the second line: going back shows it.
@@ -187,6 +214,16 @@ export function whereScene(scene, rich = (words) => [words]) {
     tellWhen()
     wake()
   })
+  // The arrow keys move one stop at a time.
+  slider.addEventListener('keydown', (e) => {
+    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]
+    if (!by) return
+    e.preventDefault()
+    const k = clamp(Math.round(Number(slider.value) / 10) + by, 0, scene.back.stops.length - 1)
+    slider.value = k * 10
+    slider.dispatchEvent(new Event('input'))
+  })
+  let visible = false
   if (!ctx) {
     canvas.hidden = true
     go(0)
@@ -227,6 +264,7 @@ export function whereScene(scene, rich = (words) => [words]) {
       const a = arm * Math.PI + r * 5.2 + (rnd() - 0.5) * 0.7 * (1 - r * 0.5)
       return [Math.cos(a) * r, Math.sin(a) * r * 0.62, rnd()]
     }),
+    few: [],
     group: Array.from({ length: 22 }, () => [(rnd() - 0.5) * 1.8, (rnd() - 0.5) * 1.4, 0.2 + rnd() * 0.6]),
     web: (() => {
       const knots = Array.from({ length: 26 }, () => {
@@ -254,9 +292,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     colors = null,
     outline = null,
     running = false,
-    visible = false,
-    last = 0,
-    clock = 0
+    last = 0
   const readColors = () => {
     const css = getComputedStyle(box)
     const v = (name, or) => css.getPropertyValue(name).trim() || or
@@ -266,7 +302,7 @@ export function whereScene(scene, rich = (words) => [words]) {
       muted: v('--muted', '#666'),
       gold: v('--gold', '#8a5c26'),
       paper: v('--paper', '#fff'),
-      card: v('--where-card', '#fff'),
+      card: getComputedStyle(canvas).backgroundColor || '#fff', // the picture's own ground, resolved
       earth: v('--where-earth', '#3d84a0'),
       deep: v('--where-deep', '#173b4a'),
       font: css.fontFamily,
@@ -284,7 +320,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     draw()
   }
   // One figure unit on screen, at now (the figure fills about 70% of the height).
-  const unit = () => Math.min(w / 10.5, (h * 0.72) / 8)
+  const unit = () => Math.min(w / 10.5, (h * 0.68) / 8) // the circle's top stays inside
   // The figure's outline, drawn once for each size and theme on a canvas of its own.
   const drawOutline = () => {
     const u = unit(),
@@ -339,10 +375,17 @@ export function whereScene(scene, rich = (words) => [words]) {
   let shown = []
   let nextName = 0,
     nameClock = 0
-  const order = things.map((_, i) => i).sort(() => rnd() - 0.5)
+  const order = things.map((_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
   const nameBox = (n, u) => {
     ctx.font = '500 ' + Math.round(14 * dpr) + 'px ' + colors.font
-    const wd = (ctx.measureText?.(things[n.i].label)?.width || 60 * dpr) + 12 * dpr
+    const width = (t) => ctx.measureText?.(t)?.width || 60 * dpr
+    let wd = width(things[n.i].label)
+    ctx.font = '600 ' + Math.round(12 * dpr) + 'px ' + colors.sans
+    wd = Math.max(wd, width(things[n.i].by)) + 12 * dpr
     return { x: w / 2 + n.x * u, y: h / 2 + n.y * u, half: wd / 2, tall: 30 * dpr }
   }
   const addName = () => {
@@ -354,6 +397,7 @@ export function whereScene(scene, rich = (words) => [words]) {
       const a = rnd() * Math.PI * 2,
         r = 3.2 + rnd() * 1.6
       const n = { i, x: Math.cos(a) * r * 1.05, y: Math.sin(a) * r * 0.92, age: 0 }
+      if (outside(n.x, n.y + 0.3) < 0.6) continue // not on the arms or the body
       const b = nameBox(n, u)
       if (b.x - b.half < 4 * dpr || b.x + b.half > w - 4 * dpr || b.y - b.tall / 2 < 4 * dpr || b.y + b.tall > h - 4 * dpr) continue
       const hits = shown.some((o) => {
@@ -380,7 +424,8 @@ export function whereScene(scene, rich = (words) => [words]) {
     for (const n of shown) n.age = NAME_LIFE / 2
   }
 
-  // What goes out at "Here.": traces from the hands and feet, ripples from the mouth, small lights from the head.
+  sky.few = sky.arms.filter((_, i) => i % 5 === 0)
+  // What goes out at "Here.": traces from the hands and feet, arcs from the mouth, small lights from the chest.
   let acts = []
   let actClock = 0
   const addActs = () => {
@@ -455,7 +500,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     if (a > 0.01) {
       const r = radius(4)
       const galaxy = (x, y, s, tilt) => {
-        for (const [px, py, b] of sky.arms.filter((_, i) => i % 5 === 0)) {
+        for (const [px, py, b] of sky.few) {
           const rx = px * Math.cos(tilt) - py * Math.sin(tilt),
             ry = px * Math.sin(tilt) + py * Math.cos(tilt)
           dot(x + rx * s, y + ry * s, dpr, colors.ink, a * (0.3 + 0.4 * b))
@@ -485,10 +530,18 @@ export function whereScene(scene, rich = (words) => [words]) {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) * 0.6)
       g.addColorStop(0, '#fff4dc') // a hot, pale light, the same in both themes
       g.addColorStop(0.45, colors.gold)
-      g.addColorStop(1, colors.by[0])
+      g.addColorStop(1, colors.gold)
       ctx.globalAlpha = ease(toward) * 0.8
       ctx.fillStyle = g
       ctx.fillRect(0, 0, w, h)
+    }
+    // The stop's name, in the picture's corner, so a far view is never a picture without a name.
+    if (z > 0.3) {
+      ctx.globalAlpha = clamp((z - 0.3) * 3)
+      ctx.fillStyle = colors.ink
+      ctx.font = '600 ' + Math.round(13 * dpr) + 'px ' + colors.sans
+      ctx.textAlign = 'left'
+      ctx.fillText(scene.back.stops[Math.round(z)].name, 12 * dpr, 22 * dpr)
     }
     // Here: a small ring at the centre, from the Earth onward.
     if (z > 0.35 && z < 5.5) {
@@ -498,9 +551,13 @@ export function whereScene(scene, rich = (words) => [words]) {
       ctx.beginPath()
       ctx.arc(cx, cy, 5 * dpr, 0, Math.PI * 2)
       ctx.stroke()
-      ctx.fillStyle = colors.gold
-      ctx.font = '600 ' + Math.round(12 * dpr) + 'px ' + colors.sans
+      ctx.font = '600 ' + Math.round(13 * dpr) + 'px ' + colors.sans
       ctx.textAlign = 'left'
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = colors.card
+      ctx.lineWidth = 4 * dpr
+      ctx.strokeText(scene.back.here, cx + 9 * dpr, cy - 7 * dpr)
+      ctx.fillStyle = colors.ink
       ctx.fillText(scene.back.here, cx + 9 * dpr, cy - 7 * dpr)
     }
   }
@@ -544,7 +601,25 @@ export function whereScene(scene, rich = (words) => [words]) {
       ctx.fillStyle = colors.by[p.k]
       ctx.fillRect(cx + q.x * u - s / 2, cy + q.y * u - s / 2, s, s)
     }
-    // At "Here.": body, speech and mind going out.
+    // At "Here.": body, speech and mind going out, each named where it starts.
+    if (now.acts > 0.01) {
+      ctx.globalAlpha = now.acts * near * 0.9
+      ctx.font = '600 ' + Math.round(11.5 * dpr) + 'px ' + colors.sans
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = colors.card
+      ctx.lineWidth = 4 * dpr
+      scene.acts.forEach((word, k) => {
+        const [x, y, align] = [
+          [HANDS[1][0] - 0.2, HANDS[1][1] + 0.75, 'right'],
+          [MOUTH[0] + 0.75, MOUTH[1] + 0.1, 'left'],
+          [MIND[0] + 0.95, MIND[1] + 0.15, 'left'],
+        ][k]
+        ctx.textAlign = align
+        ctx.strokeText(word, cx + x * u, cy + y * u)
+        ctx.fillStyle = [colors.by[2], colors.by[1], colors.gold][k]
+        ctx.fillText(word, cx + x * u, cy + y * u)
+      })
+    }
     if (now.acts > 0.01)
       for (const a of acts) {
         const life = clamp(1 - a.age / 3.2)
@@ -599,9 +674,10 @@ export function whereScene(scene, rich = (words) => [words]) {
         ctx.strokeText(thing.label, x, y)
         ctx.fillStyle = colors.ink
         ctx.fillText(thing.label, x, y)
+        ctx.font = '600 ' + Math.round(12 * dpr) + 'px ' + colors.sans
+        ctx.strokeText(thing.by, x, y + 15 * dpr)
         ctx.fillStyle = colors.by[thing.k]
-        ctx.font = '600 ' + Math.round(10.5 * dpr) + 'px ' + colors.sans
-        ctx.fillText(thing.by, x, y + 14 * dpr)
+        ctx.fillText(thing.by, x, y + 15 * dpr)
       }
     }
     ctx.globalAlpha = 1
@@ -614,7 +690,6 @@ export function whereScene(scene, rich = (words) => [words]) {
     if (!visible || document.hidden) return
     const dt = Math.min((t - (last || t)) / 1000, 0.1)
     last = t
-    clock += dt
     for (const k of Object.keys(now)) {
       // The third line runs back to now quickly; the slider follows the hand closely.
       const rate = k === 'back' ? (returning ? 2.4 : 7) : 2.2
@@ -622,7 +697,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     }
     if (returning) {
       slider.value = Math.round(now.back * 10)
-      tellWhen()
+      tellWhen(true)
       if (now.back < 0.005) returning = false
     }
     for (const p of points) {
@@ -645,12 +720,16 @@ export function whereScene(scene, rich = (words) => [words]) {
       addActs()
     }
     draw()
+    // Past the Earth, once every part has eased into place, nothing in the picture moves: the loop rests until a tap.
+    const settled = Object.keys(now).every((k) => Math.abs(goal[k] - now[k]) < 0.002)
+    if (settled && !returning && now.back > 0.85) return
     wake()
   }
   function wake() {
     if (!ctx) return
     if (reducedMotion()) {
-      if (goal.names > 0.5 && !shown.length) stillNames()
+      if (goal.names > 0.5 && (!shown.length || stillFresh)) stillNames()
+      stillFresh = false
       if (goal.acts > 0.5 && !acts.length) stillActs()
       return draw()
     }
