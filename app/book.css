@@ -1665,3 +1665,36 @@ a.section-link {
   margin-left: -0.45em;
   text-indent: 0;
 }
+/* Four lines: every place the pattern appears, each line a link to its section. */
+.four-lines h3 {
+  font: 600 1.05rem/1.3 var(--sans);
+  margin: 2rem 0 0.5rem;
+}
+.instances {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+.page a.instance {
+  display: block;
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.instance .where {
+  display: block;
+  font: 500 0.8rem/1.4 var(--sans);
+  color: var(--gold);
+}
+.instance .line {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--rule);
+}
+@media (hover: hover) {
+  .page a.instance:hover .line {
+    text-decoration-color: var(--gold);
+  }
+}

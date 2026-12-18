@@ -86,7 +86,7 @@ export const portable = () => {
     (_, name) => 'url(' + uri(name, 'font/woff2') + ')',
   )
   const book = {}
-  for (const name of ['sections', 'history', 'practice', 'glossary', 'timeline', 'map', 'routes', 'art', 'lexicon', 'readings', 'sanskrit']) {
+  for (const name of ['sections', 'history', 'practice', 'glossary', 'timeline', 'map', 'routes', 'art', 'lexicon', 'readings', 'sanskrit', 'four-lines']) {
     if (existsSync('app/data/' + name + '.json'))
       book[name === 'sections' ? 'p' : name] = JSON.parse(read('data/' + name + '.json'))
   }

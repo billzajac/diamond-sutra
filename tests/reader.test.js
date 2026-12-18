@@ -1565,3 +1565,20 @@ test('a kept character drawer: a run with a colon keeps its key, and its charact
   await until(() => p.querySelector('[role="dialog"]') && !p.querySelector('[role="dialog"]').closest('[hidden]'))
   assert.ok(p.querySelector('button.han[data-n="1"][data-at="0"]')?.classList.contains('open'), 'the character is marked')
 })
+
+test('the Four lines page links every line to its section, and a section with the pattern links back', async (t) => {
+  const dom = openBook(SITE + '#/four-lines')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.equal(d.querySelector('h1').textContent, 'Four lines')
+  assert.equal(d.querySelector('main .verse').children.length, 4)
+  const links = [...d.querySelectorAll('main a.instance')]
+  assert.ok(links.length >= 30)
+  assert.ok(links.every((a) => /^#\/p\/\d+$/.test(a.hash)))
+  assert.equal(d.querySelector('header nav a[aria-current]')?.hash, '#/four-lines')
+  goTo(w, '#/p/13')
+  assert.ok([...d.querySelectorAll('main a')].some((a) => a.hash === '#/four-lines'))
+  goTo(w, '#/p/1')
+  assert.ok(![...d.querySelectorAll('main a')].some((a) => a.hash === '#/four-lines'))
+})

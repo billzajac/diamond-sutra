@@ -24,6 +24,7 @@ import { blink, configureTrail, findRecord, focusQuiet, onScreen, recordOf } fro
 import { charDrawer, hereReadings } from './chars.js'
 import { termMatcher } from './terms.js'
 import { VOICES, VOICE_ART } from './voices.js'
+import { FOUR_LINES } from './four-lines.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -606,6 +607,7 @@ function reading(s, continuous = false) {
       ? [route('p/' + s.n, 'Reflect on section ' + s.n + '  →', 'quiet')]
       : [
           reflectionBox(s, label('A question to sit with'), question()),
+          ...(FOUR_LINES.test(s.zh) ? [route('four-lines', 'Four lines · X is not X  →', 'quiet')] : []),
           ...(books.practice.some((b) => b.n === s.n && b.id === 'one-minute')
             ? []
             : [route('practice/one-minute', 'Touch the earth · one minute  →', 'quiet')]),
@@ -1436,6 +1438,42 @@ function about() {
     ),
   ]
 }
+// "Four lines": the sutra's pattern (X is not X. That is called X.), every place it appears, and ways of reading it,
+// with the readers' dissent. The content is data/four-lines.json; each listed line links to its section.
+function fourLines() {
+  const data = books['four-lines']
+  const sources = (list = []) => list.map(([href, name]) => link(href, name, 'source'))
+  const instance = ({ n, line }) => {
+    const a = route('p/' + n, '', 'instance')
+    // A line can start inside its sentence: it shows with a capital, and its words stay those of the section.
+    a.append(el('span', 'where', 'Section ' + n), el('span', 'line', line[0].toUpperCase() + line.slice(1)))
+    return el('li', '', a)
+  }
+  const group = (g) => [
+    heading('h3', g.h),
+    ...text(g.body),
+    el('ul', 'instances', ...g.items.map(instance)),
+  ]
+  const sub = (x) => [heading('h3', x.h), ...text(x.body), ...sources(x.sources)]
+  return [
+    el(
+      'article',
+      'page four-lines',
+      label('The heart of the sutra'),
+      heading('h1', data.title),
+      ...text(data.verse),
+      ...data.parts.flatMap((part) => [
+        ...(part.h ? [heading('h2', part.h)] : []),
+        ...(part.body ? text(part.body) : []),
+        ...sources(part.sources),
+        ...(part.groups || []).flatMap(group),
+        ...(part.sub || []).flatMap(sub),
+      ]),
+      route('journal', 'My journal  →', 'source'),
+      route('contents', 'Read the sutra  →', 'primary'),
+    ),
+  ]
+}
 // Keep the reader’s place for each visit, including separate visits to the same section.
 history.scrollRestoration = 'manual'
 const visits = new Map()
@@ -1694,6 +1732,7 @@ function needs(type, id) {
   if (type === 'history' && id) return { extras: ['timeline', 'art', 'glossary'] }
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
+  if (type === 'four-lines') return { required: ['four-lines'] }
   // A section whose place comes back with "Read the Sanskrit" open: the Sanskrit first, so the place is right.
   if (type === 'p' || type === 'all') {
     const token = history.state?.visit
@@ -1756,6 +1795,7 @@ function render() {
     draw: () => (id === 'how' ? drawHow() : drawPage()),
     map: mapPage,
     timeline: timelinePage,
+    'four-lines': fourLines,
   }
   const group = Object.hasOwn(types, type)
   let nodes
