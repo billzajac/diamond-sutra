@@ -313,15 +313,8 @@ export function whereScene(scene, rich = (words) => [words]) {
     begin(p)
     return p
   })
-  // The places of a few hundred stars, galaxies and threads of the cosmic web, made once.
+  // The places of the Local Group's small galaxies and of the cosmic web's threads, made once.
   const sky = {
-    arms: Array.from({ length: 700 }, () => {
-      const arm = Math.floor(rnd() * 2),
-        r = Math.pow(rnd(), 0.7)
-      const a = arm * Math.PI + r * 5.2 + (rnd() - 0.5) * 0.7 * (1 - r * 0.5)
-      return [Math.cos(a) * r, Math.sin(a) * r * 0.62, rnd()]
-    }),
-    few: [],
     group: Array.from({ length: 22 }, () => [(rnd() - 0.5) * 1.8, (rnd() - 0.5) * 1.4, 0.2 + rnd() * 0.6]),
     web: (() => {
       const knots = Array.from({ length: 26 }, () => {
@@ -349,6 +342,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     colors = null,
     outline = null,
     globe = null,
+    galaxy = null,
     running = false,
     last = 0
   // A theme colour as three numbers, so that a gradient can fade it out.
@@ -379,7 +373,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     colors.glowRgb = rgb(colors.glow)
     colors.earthRgb = rgb(colors.earth)
     colors.deepRgb = rgb(colors.deep)
-    outline = globe = null
+    outline = globe = galaxy = null
   }
   const size = () => {
     dpr = Math.min(globalThis.devicePixelRatio || 1, 2)
@@ -387,7 +381,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     h = canvas.clientHeight * dpr
     canvas.width = Math.round(w)
     canvas.height = Math.round(h)
-    outline = globe = null
+    outline = globe = galaxy = null
     draw()
   }
   // One figure unit on screen, at now (the figure fills about 70% of the height).
@@ -495,7 +489,6 @@ export function whereScene(scene, rich = (words) => [words]) {
     for (const n of shown) n.age = NAME_LIFE / 2
   }
 
-  sky.few = sky.arms.filter((_, i) => i % 5 === 0)
   // What goes out at "Here.": traces from the hands and feet, arcs from the mouth, small lights from the chest.
   let acts = []
   let actClock = 0
@@ -635,6 +628,100 @@ export function whereScene(scene, rich = (words) => [words]) {
     o.restore()
     return c
   }
+  // The Milky Way seen from above, painted once for each size and theme on a canvas of its own: a barred spiral
+  // about 87,000 light-years across (the disc's radius is 1 here). A glowing bulge and bar; four arms, each a
+  // logarithmic spiral with a pitch of about 12°; a faint disc between them; and the small Orion Arm, where the Sun
+  // is, about 27,000 light-years out (0.62), between the Sagittarius arm inside it and the Perseus arm outside it.
+  const MW = (() => {
+    const k = Math.tan((12 * Math.PI) / 180),
+      start = 0.2
+    const sun = { r: 0.62, a: Math.PI / 2 } // below the centre, as in most maps
+    // The arm just inside the Sun passes at 0.62 / 1.17, the one just outside at 0.62 * 1.17 (each arm is
+    // exp(k π / 2) wider than the last at the same angle).
+    const inner = sun.a - Math.log(sun.r / Math.exp((k * Math.PI) / 4) / start) / k
+    const arms = [0, 1, 2, 3].map((i) => inner - (i * Math.PI) / 2)
+    return { k, start, sun, arms, x: Math.cos(sun.a) * sun.r, y: Math.sin(sun.a) * sun.r }
+  })()
+  const drawGalaxy = () => {
+    const r = Math.round(R() * 2.4),
+      half = Math.ceil(r * 1.1),
+      c = document.createElement('canvas')
+    c.width = c.height = half * 2
+    c.r = r
+    const o = c.getContext('2d')
+    if (!o) return null
+    o.translate(half, half)
+    const rnd = seeded(7)
+    const puff = (x, y, size, rgb, alpha) => {
+      const g = o.createRadialGradient(x, y, 0, x, y, size)
+      g.addColorStop(0, 'rgba(' + rgb + ',' + alpha + ')')
+      g.addColorStop(1, 'rgba(' + rgb + ',0)')
+      o.fillStyle = g
+      o.fillRect(x - size, y - size, size * 2, size * 2)
+    }
+    const glow = colors.glowRgb,
+      star = rgb(colors.ink)
+    // The faint disc.
+    puff(0, 0, r * 1.05, glow, 0.16)
+    // The arms: soft light along each, and stars scattered round it, more of them near the arm's line.
+    const along = (arm, t) => {
+      const rr = MW.start * Math.exp(MW.k * t)
+      return [Math.cos(arm + t) * rr, Math.sin(arm + t) * rr, rr]
+    }
+    MW.arms.forEach((arm, i) => {
+      const major = i % 2 === 1 // two arms are wider and brighter, as old stars show them
+      // The two major arms run from the bar's ends to the disc's edge; the two minor ones are shorter and fainter.
+      const outer = major ? 1.02 : 0.85,
+        from = major ? 0 : Math.log(0.3 / MW.start) / MW.k,
+        end = Math.log(outer / MW.start) / MW.k
+      for (let t = from; t < end; t += 0.035) {
+        const [x, y, rr] = along(arm, t)
+        const fade = clamp((outer - rr) / 0.25) * clamp((rr - 0.17) / 0.12) * (major ? 1 : 0.7)
+        puff(x * r, y * r, r * (0.05 + rr * 0.05), glow, (major ? 0.09 : 0.06) * fade)
+        for (let n = 0; n < (major ? 5 : 3); n++) {
+          const spread = (rnd() - 0.5) * (rnd() - 0.5) * 0.22 * (0.5 + rr)
+          const px = x + Math.cos(arm + t) * spread,
+            py = y + Math.sin(arm + t) * spread
+          o.globalAlpha = (0.25 + rnd() * 0.6) * fade
+          o.fillStyle = rnd() < 0.12 ? 'rgb(' + glow + ')' : 'rgb(' + star + ')'
+          const s = (rnd() < 0.08 ? 2.2 : 1) * dpr
+          o.fillRect(px * r - s / 2, py * r - s / 2, s, s)
+        }
+      }
+    })
+    // The small Orion Arm, through the Sun.
+    for (let t = -0.55; t < 0.45; t += 0.03) {
+      const a = MW.sun.a + t,
+        rr = MW.sun.r * Math.exp(MW.k * t)
+      const x = Math.cos(a) * rr,
+        y = Math.sin(a) * rr
+      puff(x * r, y * r, r * 0.045, glow, 0.08 * clamp(1 - Math.abs(t + 0.05) / 0.5))
+      for (let n = 0; n < 3; n++) {
+        const spread = (rnd() - 0.5) * 0.06
+        o.globalAlpha = 0.2 + rnd() * 0.5
+        o.fillStyle = 'rgb(' + star + ')'
+        o.fillRect((x + Math.cos(a) * spread) * r - dpr / 2, (y + Math.sin(a) * spread) * r - dpr / 2, dpr, dpr)
+      }
+    }
+    // Stars of the disc, between the arms.
+    for (let n = 0; n < 900; n++) {
+      const a = rnd() * TAU,
+        rr = Math.sqrt(rnd()) * 1.0
+      o.globalAlpha = 0.12 + rnd() * 0.3
+      o.fillStyle = 'rgb(' + star + ')'
+      o.fillRect(Math.cos(a) * rr * r, Math.sin(a) * rr * r, dpr, dpr)
+    }
+    o.globalAlpha = 1
+    // The bar and the bulge: old stars, warm and dense at the centre.
+    o.save()
+    o.rotate(MW.arms[1])
+    o.scale(1, 0.32)
+    puff(0, 0, r * 0.26, glow, 0.7)
+    o.restore()
+    puff(0, 0, r * 0.15, glow, 0.6)
+    puff(0, 0, r * 0.05, '255,246,222', 0.85)
+    return c
+  }
   // Further back. Each stop is drawn about six times wider than the one before, with here at the centre.
   const R = () => Math.min(w, h) * 0.36
   const drawBack = (z) => {
@@ -668,7 +755,7 @@ export function whereScene(scene, rich = (words) => [words]) {
     // 2. The Solar System: the Earth is here, so the Sun is to one side, at the Earth's distance. The orbits are in
     // proportion to the real ones, squeezed by a square root (drawn distance = SUN_AT × √AU): without the squeeze
     // the four inner planets would sit inside the Sun's dot. The sizes of the Sun and the planets are not to scale.
-    a = seen(2) * clamp((z - 1.35) / 0.35) * clamp((2.95 - z) / 0.5) // gone before the Milky Way, where it would be a smudge at the centre
+    a = seen(2) * clamp((z - 1.35) / 0.35) * clamp((2.65 - z) / 0.3) // gone before the Milky Way, where it would be a smudge at the centre
     if (a > 0.01) {
       const r = radius(2),
         one = r * SUN_AT,
@@ -726,33 +813,44 @@ export function whereScene(scene, rich = (words) => [words]) {
       ctx.arc(sx, cy, sun, 0, TAU)
       ctx.fill()
     }
-    // 3. The Milky Way: the Sun is about halfway out from its centre.
-    a = seen(3)
+    // 3. The Milky Way: here is in the Orion Arm, about 27,000 light-years from the centre. It comes only once the
+    // Solar System goes, so its arms never look as near as the planets.
+    a = seen(3) * clamp((z - 2.6) / 0.3)
     if (a > 0.01) {
-      const r = radius(3),
-        gx = cx - r * 0.55,
-        gy = cy
-      for (const [x, y, b] of sky.arms) dot(gx + x * r, gy + y * r, dpr * (1 + b), b < 0.5 ? colors.ink : colors.gold, a * (0.25 + 0.5 * b))
+      if (galaxy === null) galaxy = drawGalaxy() || false
+      if (galaxy) {
+        // The Sun's place in the galaxy sits on here, at the centre of the picture.
+        const r = radius(3),
+          side = (galaxy.width * r) / galaxy.r
+        ctx.globalAlpha = a
+        ctx.drawImage(galaxy, cx - MW.x * r - side / 2, cy - MW.y * r - side / 2, side, side)
+      }
     }
     // 4. The Local Group: the Milky Way here, Andromeda and the small ones around.
     a = seen(4)
     if (a > 0.01) {
       const r = radius(4)
-      const galaxy = (x, y, s, tilt) => {
-        for (const [px, py, b] of sky.few) {
-          const rx = px * Math.cos(tilt) - py * Math.sin(tilt),
-            ry = px * Math.sin(tilt) + py * Math.cos(tilt)
-          dot(x + rx * s, y + ry * s, dpr, colors.ink, a * (0.3 + 0.4 * b))
-        }
+      // The Milky Way is the one drawn at 3. Andromeda (larger) and Triangulum use the same picture, tilted, as
+      // we see them from here.
+      if (galaxy === null) galaxy = drawGalaxy() || false
+      const other = (x, y, s, turn, tilt) => {
+        if (!galaxy) return
+        const side = (galaxy.width * s) / galaxy.r
+        ctx.save()
+        ctx.globalAlpha = a
+        ctx.translate(x, y)
+        ctx.rotate(turn)
+        ctx.scale(1, tilt)
+        ctx.drawImage(galaxy, -side / 2, -side / 2, side, side)
+        ctx.restore()
       }
-      galaxy(cx, cy, r * 0.16, 0)
-      galaxy(cx + r * 0.62, cy - r * 0.3, r * 0.22, 0.9)
-      galaxy(cx + r * 0.45, cy + r * 0.45, r * 0.09, -0.5)
+      other(cx + r * 0.62, cy - r * 0.3, r * 0.24, 0.65, 0.3)
+      other(cx + r * 0.45, cy + r * 0.45, r * 0.09, -0.5, 0.7)
       for (const [x, y, s] of sky.group) dot(cx + x * r * 0.7, cy + y * r * 0.7, dpr * (1 + s * 2), colors.muted, a * 0.6)
     }
     // 5. The observable universe: a sphere round here, threads and knots of galaxies; its edge is the oldest light.
     // 6. The beginning: the whole web draws in to one bright point at the centre. All that can be seen now was once
-    // in a region far smaller than an atom. The point is that region, not the whole universe: the stop's words say so.
+    // in a tiny region. The point is that region, not the whole universe: the stop's words say so.
     const toward = clamp(z - 5) // 0 at the universe, 1 at the beginning
     a = z > 5 ? 1 : seen(5)
     if (a > 0.01 && toward < 1) {
