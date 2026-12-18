@@ -20,8 +20,8 @@ import { reducedMotion } from './js/core/trail.js'
 import { LAND } from './globe.js'
 
 const POINTS = 560
-// The globe looks at this place (degrees east, degrees north): Africa, Europe and Asia, with India near the middle.
-const GLOBE = { lon: 58, lat: 22 }
+// The globe looks at this place (degrees east, degrees north), where here is: Los Angeles, with North America round it.
+const GLOBE = { lon: -118.24, lat: 34.05 }
 // The planets: distance from the Sun (in AU, the Earth's own distance), the angle it is drawn at (from the Sun, 0 is
 // toward the Earth), its dot's size (not to scale: at this scale no planet would show at all), and its colour.
 const PLANETS = [
