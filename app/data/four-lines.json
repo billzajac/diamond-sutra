@@ -7,7 +7,7 @@
     },
     {
       "h": "The pattern",
-      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than thirty times: to the Buddha’s teachings, a body, the perfection of wisdom, particles of dust, a world, the thirty-two marks, minds, living beings, ordinary people and a single whole, among others. Three of them:\n\nA world is not a world. That is called a world. (Section 13)\nAll these minds are not minds. That is called mind. (Section 18)\nOrdinary people are not ordinary people. That is called ordinary people. (Section 25)\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes 是名, “this is called”, the Sanskrit has tenocyate, “for that reason it is called”. It closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit.\n\nThe two texts do not match line for line. This Sanskrit is a modern edition of later manuscripts, and Kumārajīva translated from a copy that is lost. In Sections 14 and 21 the Chinese gives a name back where this Sanskrit stops after the negation. In Section 17 the Sanskrit gives a name back that the Chinese does not."
+      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than twenty times, and more than thirty with its close kin: to the Buddha’s teachings, a body, the perfection of wisdom, particles of dust, a world, the thirty-two marks, minds, living beings, ordinary people and a single whole, among others. Three of them:\n\nA world is not a world. That is called a world. (Section 13)\nAll these minds are not minds. That is called mind. (Section 18)\nOrdinary people are not ordinary people. That is called ordinary people. (Section 25)\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes 是名, “this is called”, the Sanskrit has tenocyate, “for that reason it is called”. It closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit.\n\nThe two texts do not match line for line. This Sanskrit is a modern edition of later manuscripts, and Kumārajīva translated from a copy that is lost. In Sections 14 and 21 the Chinese gives a name back where this Sanskrit stops after the negation. In Section 17 the Sanskrit gives a name back that the Chinese does not."
     },
     {
       "h": "Every place it appears",
@@ -63,17 +63,18 @@
             { "n": 14, "line": "The notions of a person, a living being and someone who lives on are not notions." },
             { "n": 14, "line": "If the heart rests somewhere, that is not resting." },
             { "n": 14, "line": "The Tathāgata says all appearances are not appearances. And all living beings are not living beings." },
+            { "n": 21, "line": "they are neither living beings nor other than living beings." },
             { "n": 25, "line": "the Tathāgata says that having a self is not having a self." }
           ]
         },
         {
           "h": "Close kin",
-          "body": "Nothing to enter, nothing to teach, nothing to gain, and still a name.",
+          "body": "Nothing to enter, nothing to teach, nothing to gain. Most give the name back, and two give the reason the name can be spoken.",
           "items": [
-            { "n": 9, "line": "Stream entry means entering the current, and there’s nothing to enter. One enters no sight, sound, smell, taste, touch or object of mind. That is called a stream-enterer." },
+            { "n": 9, "line": "A stream-enterer is one who enters the current, and there’s nothing to enter. One enters no sight, sound, smell, taste, touch or object of mind. That is called a stream-enterer." },
             { "n": 9, "line": "A once-returner goes and comes once, and in reality there’s no going or coming. That is called a once-returner." },
             { "n": 9, "line": "Precisely because there’s no practice Subhūti performs, he’s called Subhūti who delights in living free from conflict." },
-            { "n": 19, "line": "if merit had any substance, the Tathāgata would not speak of gaining much merit." },
+            { "n": 19, "line": "if merit had any substance, the Tathāgata would not speak of gaining much merit. Precisely because there is no such thing as merit, the Tathāgata speaks of gaining much merit." },
             { "n": 21, "line": "in teaching the Dharma there is no Dharma we can put into words. That is called teaching the Dharma." },
             { "n": 22, "line": "in unsurpassed complete awakening there wasn’t even the slightest thing for me to gain. That is called unsurpassed complete awakening." },
             { "n": 23, "line": "this Dharma is even, with nothing higher or lower. That is called unsurpassed complete awakening." },
@@ -92,7 +93,7 @@
         },
         {
           "h": "The sutra takes the planks too",
-          "body": "All the readers in the conversation gave the same answer to the ship, kindly: it is a true first step, and the sutra keeps walking. In Section 13, particles of dust are not particles of dust. In Section 30, the specks, the world and the single whole all go the same way. No plank is left to be the real thing.\n\nSome things in the pattern have no planks at all: patience, merit, the teaching, a view of a self.\n\nAstra asked a question to carry the ship further. When does a piece of wood become a plank? The question that takes the ship apart works on each plank too. And the ship still sails. Someone still needs to repair it."
+          "body": "All the readers in the conversation gave the same answer to the ship, kindly: it is a true first step, and the sutra keeps walking. In Section 13, particles of dust are not particles of dust. In Section 30, the gathering of specks, the world and the single whole all go the same way. No plank is left to be the real thing.\n\nAnd some things in the pattern have no planks at all: patience, merit, the teaching, a view of a self.\n\nAstra asked a question to carry the ship further. When does a piece of wood become a plank? The question that takes the ship apart works on each plank too. And the ship still sails. Someone still needs to repair it."
         },
         {
           "h": "Naming without holding",
@@ -134,7 +135,7 @@
         },
         {
           "h": "“That is why” or “That is called”?",
-          "body": "The Sanskrit gives a reason every time. Kumārajīva writes 故, “therefore”, in only a few places (Sections 8, 9, 14, 17, 28 and 29), and 是名, “this is called”, everywhere else.\n\nFable and Astra voted to follow the Chinese: the English says “That is why” only where the Chinese has 故. “That” already points back at the negation, as 是 does.\n\nNeon dissents. Neon thinks Kumārajīva shortened the reason to keep his clauses even, two characters against two (即非 X，是名 X), and that English readers lose the surprising “why”. In Section 9, where the Sanskrit gives a reason each time, he closes in three different ways.\n\nNeon also finds “That is called” strained with a plural, as in “That is called ordinary people”.\n\nThe sutra’s English here follows the majority. The four lines at the top follow Neon and the Sanskrit."
+          "body": "The Sanskrit gives a reason every time. In the naming step, Kumārajīva writes 故, “therefore”, in only a few places (Sections 8, 9, 14, 17, 28 and 29), and mostly 是名, “this is called”. Section 19 gives its reason with 以…故, and Section 9 once with 以…而名.\n\nFable and Astra voted to follow the Chinese: the English says “That is why” only where the Chinese has 故. “That” already points back at the negation, as 是 does.\n\nNeon dissents. Neon thinks Kumārajīva shortened the reason to keep his clauses even, two characters against two (即非 X，是名 X), and that English readers lose the surprising “why”. In Section 9, where the Sanskrit gives a reason each time, he closes in three different ways.\n\nNeon also finds “That is called” strained with a plural, as in “That is called ordinary people”.\n\nThe sutra’s English here follows the majority. The four lines at the top follow Neon and the Sanskrit."
         },
         {
           "h": "A logic, or a teaching move?",

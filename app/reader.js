@@ -1458,9 +1458,10 @@ function fourLines() {
     return el('li', '', a)
   }
   // Each group is closed at first, so the readings below stay near; its name keeps it open on Back and reload.
-  const group = (g, i) => {
+  let groups = 0 // a name for each group on the page, across parts
+  const group = (g) => {
     const box = details(g.h + ' · ' + g.items.length, ...text(g.body), el('ul', 'instances', ...g.items.map(instance)))
-    box.dataset.name = 'four-lines-' + i
+    box.dataset.name = 'four-lines-' + groups++
     return box
   }
   const sub = (x) => [heading('h3', x.h), ...text(x.body), ...sources(x.sources)]
@@ -1628,7 +1629,7 @@ function reopenTrail() {
   Promise.allSettled([
     loadGlossary(),
     ...(trail.keys.some((k) => /^(drawer|places):/.test(k))
-      ? ['timeline', 'routes', 'art', 'map'].map(loadData)
+      ? ['timeline', 'routes', 'art', 'map', 'four-lines'].map(loadData)
       : []),
     ...(chars ? [loadData('lexicon'), loadData('readings')] : []),
   ]).then(() => {
@@ -1741,7 +1742,7 @@ function needs(type, id) {
   if (type === 'history' && id) return { extras: ['timeline', 'art', 'glossary'] }
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
-  if (type === 'four-lines') return { required: ['four-lines'] }
+  if (type === 'four-lines') return { required: ['four-lines'], extras: ['glossary'] }
   // A section whose place comes back with "Read the Sanskrit" open: the Sanskrit first, so the place is right.
   if (type === 'p' || type === 'all') {
     const token = history.state?.visit
@@ -2061,10 +2062,10 @@ try {
     }
     // The last tap wins. A tap made while the glossary loads opens nothing if the reader has moved on.
     termWanted = term
-    // Timeline and routes come too, for "Appears in"; the drawer opens without them if they fail.
+    // Timeline, routes and Four lines come too, for "Appears in"; the drawer opens without them if they fail.
     Promise.all([
       loadGlossary(),
-      Promise.allSettled(['timeline', 'routes', 'art'].map(loadData)),
+      Promise.allSettled(['timeline', 'routes', 'art', 'four-lines'].map(loadData)),
     ]).then(
       () => {
         if (termWanted !== term || !term.isConnected || term.closest('[hidden]')) return

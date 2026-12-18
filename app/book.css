@@ -1707,6 +1707,7 @@ a.section-link {
 }
 .page a.instance {
   display: block;
+  width: auto; /* not fit-content, as other links in <details>: the whole row is the link */
   border-top: 1px solid var(--rule);
   padding: 12px 0;
   color: var(--ink);

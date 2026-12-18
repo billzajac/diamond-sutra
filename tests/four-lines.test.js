@@ -37,3 +37,22 @@ test('the English gives 是名 one shape: "That is called X."', () => {
 test('the four lines are four lines', () => {
   assert.equal(page.verse.split('\n').length, 4)
 })
+
+test('the page lists each 是名 of a section once, as its "That is called" line', () => {
+  for (const s of sections) {
+    const named = (s.zh.match(/(?:^|[^以])是名/g) || []).length
+    const lines = items.filter((i) => i.n === s.n).map((i) => i.line)
+    assert.equal(new Set(lines).size, lines.length, 'Section ' + s.n + ' lists a line twice')
+    assert.equal(lines.reduce((sum, l) => sum + count(l, 'That is called'), 0), named, 'Section ' + s.n)
+  }
+})
+
+test('the page links only to drawers that exist, and each of its characters is in the lexicon', () => {
+  const glossary = read('app/data/glossary.json')
+  const lexicon = read('app/data/lexicon.json')
+  const bodies = page.parts.flatMap((p) => [p.body, ...(p.groups || []).map((g) => g.body), ...(p.sub || []).map((x) => x.body)])
+  const all = [page.verse, ...bodies.filter(Boolean)].join('\n')
+  for (const [, id] of all.matchAll(/\[\[[^|\]]+\|([^\]]+)\]\]/g)) assert.ok(Object.hasOwn(glossary, id), id)
+  const chars = lexicon
+  for (const c of all.match(/\p{Script=Han}/gu) || []) assert.ok(Object.hasOwn(chars, c), c)
+})
