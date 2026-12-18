@@ -103,8 +103,6 @@ header nav {
 header nav a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
   min-height: 44px; /* a phone's tap size */
   padding: 12px 0;
   color: var(--muted);
@@ -776,7 +774,7 @@ details a,
 summary {
   scroll-margin-top: 1rem;
 }
-/* Five nav items fit one row on a phone (375 to 430 px); below 340 px the brand takes its own row. */
+/* Five nav items fit one row on a phone (360 to 430 px); below 360 px the brand takes its own row. */
 @media (max-width: 430px) {
   header nav {
     gap: 9px;
@@ -786,7 +784,7 @@ summary {
     gap: 4px;
   }
 }
-@media (max-width: 340px) {
+@media (max-width: 359px) {
   header {
     flex-wrap: wrap;
     min-height: 0;
