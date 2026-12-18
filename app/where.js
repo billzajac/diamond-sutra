@@ -591,6 +591,39 @@ export function whereScene(scene, rich = (words) => [words]) {
       o.closePath()
     }
     o.fill()
+    // Clouds: soft puffs in streaks, thicker where the Earth's weather gathers (near the equator and in the storm
+    // belts of the middle latitudes), each flattened toward the edge as the sphere turns away. The same every time.
+    const rnd = seeded(23)
+    for (let k = 0; k < 150; k++) {
+      const band = rnd()
+      const lat0 = band < 0.3 ? (rnd() - 0.5) * 22 : (rnd() < 0.5 ? -1 : 1) * (38 + rnd() * 26),
+        lon0 = rnd() * 360 - 180,
+        len = 6 + Math.floor(rnd() * 12),
+        drift = (rnd() - 0.5) * 1.6
+      for (let j = 0; j < len; j++) {
+        const lat = lat0 + j * drift + (rnd() - 0.5) * 2,
+          lon = lon0 + j * (1.4 + rnd() * 1.2)
+        if (Math.hypot(lat - GLOBE.lat, (lon - GLOBE.lon) * Math.cos(lat * Math.PI / 180)) < 7) continue // here stays clear
+        const l = lon * 10 * rad - l0,
+          f = lat * 10 * rad,
+          cf = Math.cos(f),
+          sf = Math.sin(f)
+        const x = cf * Math.sin(l),
+          y = -(cos0 * sf - sin0 * cf * Math.cos(l)),
+          z = sin0 * sf + cos0 * cf * Math.cos(l)
+        if (z <= 0.05) continue
+        const size = r * (0.03 + rnd() * 0.05)
+        const puff = o.createRadialGradient(x * r, y * r, 0, x * r, y * r, size)
+        const alpha = 0.12 + rnd() * 0.22
+        puff.addColorStop(0, 'rgba(255,255,255,' + alpha + ')')
+        puff.addColorStop(0.5, 'rgba(255,255,255,' + alpha * 0.6 + ')')
+        puff.addColorStop(1, 'rgba(255,255,255,0)')
+        o.fillStyle = puff
+        o.beginPath()
+        o.ellipse(x * r, y * r, size * Math.max(z, 0.2), size, Math.atan2(y, x), 0, TAU)
+        o.fill()
+      }
+    }
     // Light from the upper left: a bright side, and a shadow that deepens toward the lower right.
     g = o.createRadialGradient(-r * 0.42, -r * 0.45, r * 0.05, -r * 0.2, -r * 0.2, r * 1.3)
     g.addColorStop(0, 'rgba(255,255,255,0.2)')
