@@ -2,7 +2,7 @@
 
 The raw answers behind app/data/four-lines.json. Three readers answered one brief alone (round 1), then read each other and answered again (round 2): Claude Fable 5.2 (medium effort), GPT-6.3 Astra via Codex, and Gemini 4 Neon (xhigh). Claude Opus 5.5 wrote the brief and gathered the page.
 
-Outcome: 'is not X' (all three, Fable changed sides); 'That is called X' (all three); 'That is why' only where the Chinese has 故 (Fable and Astra; Neon dissents and would follow the Sanskrit tena everywhere); the gift verse (Astra's, chosen by all three).
+Outcome: 'is not X' (all three, Fable changed sides); passive naming, with no one who calls (all three), in the form 'That is called X' (Fable and Astra; Neon finds it strained with plurals); 'That is why' only where the Chinese has 故 (Fable and Astra; Neon dissents and would follow the Sanskrit tena everywhere); the gift verse (Astra's, chosen by all three).
 
 ---
 

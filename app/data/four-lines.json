@@ -3,15 +3,15 @@
   "verse": "I call it a gift.\nOn its own, it is not a gift.\nThat is why I call it a gift.\nHere.",
   "parts": [
     {
-      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 12, 13, 24 and 32, and it does not say which four lines. These are the four I keep coming back to, and the ones I most want to share.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back. The verse above was written by one of the readers in the conversation at the end of this page. All the other readers chose it too."
+      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 13, 24 and 32. In Section 12, the place where someone speaks even four lines is to be honored like a shrine. The sutra does not say which four lines. These are the four I keep coming back to, and the ones I most want to share.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back. The verse above was written by one of the readers in the conversation at the end of this page. All the other readers chose it too."
     },
     {
       "h": "The pattern",
-      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than thirty times: to the Buddha’s teachings, a body, the perfection of wisdom, particles of dust, a world, the thirty-two marks, minds, living beings, ordinary people and a single whole, among others.\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes 是名, “this is called”, the Sanskrit has tenocyate, “for that reason it is called”. It closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit."
+      "body": "In Kumārajīva’s Chinese the full form runs like this:\n\n如來說 X，即非 X，是名 X。\nThe Tathāgata says X\nis not X.\nThat is called X.\n\nThe Chinese gives a name back this way more than thirty times: to the Buddha’s teachings, a body, the perfection of wisdom, particles of dust, a world, the thirty-two marks, minds, living beings, ordinary people and a single whole, among others. Three of them:\n\nA world is not a world. That is called a world. (Section 13)\nAll these minds are not minds. That is called mind. (Section 18)\nOrdinary people are not ordinary people. That is called ordinary people. (Section 25)\n\nThe Sanskrit says the last step a little differently. Where Kumārajīva mostly writes 是名, “this is called”, the Sanskrit has tenocyate, “for that reason it is called”. It closes this way 36 times, in 18 sections, and each time it gives a reason. So “I call it X because it is not X” is very close to the Sanskrit.\n\nThe two texts do not match line for line. This Sanskrit is a modern edition of later manuscripts, and Kumārajīva translated from a copy that is lost. In Sections 14 and 21 the Chinese gives a name back where this Sanskrit stops after the negation. In Section 17 the Sanskrit gives a name back that the Chinese does not."
     },
     {
       "h": "Every place it appears",
-      "body": "Tap a line to read it in its section.",
+      "body": "Open a group, then tap a line to read it in its section.",
       "groups": [
         {
           "h": "The full form",
@@ -43,10 +43,10 @@
         },
         {
           "h": "With a reason",
-          "body": "Here the Chinese itself says “therefore” (是故 or 故).",
+          "body": "Here the Chinese itself says “therefore”: 是故 or 故.",
           "items": [
             { "n": 8, "line": "This merit is not the nature of merit. That is why the Tathāgata calls it great merit." },
-            { "n": 9, "line": "A nonreturner is one who doesn’t come back, and in reality there’s no such thing as not coming back. That is why he is called a nonreturner." },
+            { "n": 9, "line": "A nonreturner is one who doesn’t come back, and in reality there’s no such thing as not coming back. That is why such a one is called a nonreturner." },
             { "n": 14, "line": "this true appearance is not appearance. That is why the Tathāgata calls it true appearance." },
             { "n": 17, "line": "what are called all things are not all things. That is why they are called all things." },
             { "n": 28, "line": "bodhisattvas have no need to covet or cling to the merit of what they do. That is why it is said that they do not receive merit." },
@@ -60,6 +60,7 @@
             { "n": 5, "line": "What the Tathāgata calls the marks of the body are not marks of the body." },
             { "n": 5, "line": "When you see that appearances are not appearances, you see the Tathāgata." },
             { "n": 14, "line": "The notion of a self is not a notion." },
+            { "n": 14, "line": "The notions of a person, a living being and someone who lives on are not notions." },
             { "n": 14, "line": "If the heart rests somewhere, that is not resting." },
             { "n": 14, "line": "The Tathāgata says all appearances are not appearances. And all living beings are not living beings." },
             { "n": 25, "line": "the Tathāgata says that having a self is not having a self." }
@@ -69,7 +70,7 @@
           "h": "Close kin",
           "body": "Nothing to enter, nothing to teach, nothing to gain, and still a name.",
           "items": [
-            { "n": 9, "line": "Stream entry means entering the current, and there’s nothing to enter." },
+            { "n": 9, "line": "Stream entry means entering the current, and there’s nothing to enter. One enters no sight, sound, smell, taste, touch or object of mind. That is called a stream-enterer." },
             { "n": 9, "line": "A once-returner goes and comes once, and in reality there’s no going or coming. That is called a once-returner." },
             { "n": 9, "line": "Precisely because there’s no practice Subhūti performs, he’s called Subhūti who delights in living free from conflict." },
             { "n": 19, "line": "if merit had any substance, the Tathāgata would not speak of gaining much merit." },
@@ -107,7 +108,7 @@
         },
         {
           "h": "Is, and is not",
-          "body": "In Japanese, 即非 is read soku-hi. D. T. Suzuki gave that name to a logic of “is and is not”: affirmation by way of negation. The yes comes back after the no, and it comes back changed.\n\nNeon and Fable both point to a word Suzuki’s formula leaves out. The sutra does not say “That is X”. It says “That is called X”.",
+          "body": "In Japanese, 即非 is read soku-hi. D. T. Suzuki gave that name to a logic of “is and is not”: affirmation by way of negation. The yes comes back after the no, and it comes back changed.\n\nNeon and Astra both point to a word Suzuki’s formula leaves out. The sutra does not say “That is X”. It says “That is called X”.",
           "sources": [["https://plato.stanford.edu/entries/kyoto-school/", "Stanford Encyclopedia · The Kyoto School ↗"]]
         },
         {
@@ -133,7 +134,7 @@
         },
         {
           "h": "“That is why” or “That is called”?",
-          "body": "The Sanskrit gives a reason every time. Kumārajīva writes 故, “therefore”, in only a few places (Sections 8, 9, 14, 17, 28 and 29), and 是名, “this is called”, everywhere else.\n\nFable and Astra voted to follow the Chinese: the English says “That is why” only where the Chinese has 故. “That” already points back at the negation, as 是 does.\n\nNeon dissents. Neon thinks Kumārajīva shortened the reason to keep his clauses even, two characters against two (即非 X，是名 X), and that English readers lose the surprising “why”. In Section 9, where the Sanskrit gives a reason each time, he closes in three different ways.\n\nThe sutra’s English here follows the majority. The four lines at the top follow Neon and the Sanskrit."
+          "body": "The Sanskrit gives a reason every time. Kumārajīva writes 故, “therefore”, in only a few places (Sections 8, 9, 14, 17, 28 and 29), and 是名, “this is called”, everywhere else.\n\nFable and Astra voted to follow the Chinese: the English says “That is why” only where the Chinese has 故. “That” already points back at the negation, as 是 does.\n\nNeon dissents. Neon thinks Kumārajīva shortened the reason to keep his clauses even, two characters against two (即非 X，是名 X), and that English readers lose the surprising “why”. In Section 9, where the Sanskrit gives a reason each time, he closes in three different ways.\n\nNeon also finds “That is called” strained with a plural, as in “That is called ordinary people”.\n\nThe sutra’s English here follows the majority. The four lines at the top follow Neon and the Sanskrit."
         },
         {
           "h": "A logic, or a teaching move?",
@@ -143,7 +144,7 @@
     },
     {
       "h": "How the English says it",
-      "body": "Across the sutra, the pattern now has one shape. The Tathāgata says X is not X. That is called X. Where the Chinese gives a reason, the English says “That is why it is called X”. Where the Chinese stops after the negation, so does the English.\n\n“Is not”, not “is no”. “Ordinary people are no ordinary people” sounds like praise, and “no X” can slide into “there is no X”. The Chinese 非 says the thing is not X. The sutra has another word, 無, for “there is none”.\n\n“That is called”, not “we call it”. The Chinese and the Sanskrit name no one who does the calling.\n\nIn Section 9, the name given back is the person: a stream-enterer, a once-returner, a nonreturner."
+      "body": "Across the sutra, the pattern now has one shape. The Tathāgata says X is not X. That is called X. Where the Chinese gives a reason, the English says “That is why it is called X”. Where the Chinese stops after the negation, so does the English.\n\n“Is not”, not “is no”. “Ordinary people are no ordinary people” sounds like praise, and “no X” can slide into “there is no X”. The Chinese 非 says the thing is not X. The sutra has another word, 無, for “there is none”.\n\n“That is called”, not “we call it”. In the bare formula, the Chinese 是名 and the Sanskrit ucyate name no one who does the calling. Where the Chinese names the Tathāgata, as in Sections 8 and 14, the English names him too.\n\nIn Section 9, the name given back is the person: a stream-enterer, a once-returner, a nonreturner."
     },
     {
       "h": "Try it",

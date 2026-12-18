@@ -21,6 +21,8 @@ test('every line on the Four lines page is in its section, word for word', () =>
 test('the page lists every section whose Chinese takes a name away and gives it back', () => {
   const listed = new Set(items.map((i) => i.n))
   for (const s of sections) if (FOUR_LINES.test(s.zh)) assert.ok(listed.has(s.n), 'Section ' + s.n)
+  // And each listed section links back to the page.
+  for (const n of listed) assert.match(sections[n - 1].zh, FOUR_LINES, 'Section ' + n)
 })
 
 // 以是名字 ("by this name", Section 13) is not the pattern.

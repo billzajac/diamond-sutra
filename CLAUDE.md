@@ -31,7 +31,8 @@ any change to the reader. Run `npm run library` after any change to
 
 - `app/` is the whole site. No bundler, no framework, no service worker.
   - `index.html`, `book.css`, `reader.js` (hash router: `#/`, `#/contents`, `#/p/N`, `#/p/N/note`,
-    `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`).
+    `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`,
+    `#/four-lines`).
   - `store.js`: one storage object for every core call (memory mode while storage cannot be read), the journal in
     memory (`state`), the syncer and the Sync UI, and `startJournal()` (the start order).
   - `identity.js`: the journal store (`makeJournal`, app `diamond`, units 1 to 32), shared with the Worker.
@@ -85,6 +86,12 @@ any change to the reader. Run `npm run library` after any change to
     `routes.json` (stages between place drawers, each with a certainty and a source), `map.json`, and `art.json`
     with `app/art/*.jpg`. `loadData(name)` loads each once; a route's page waits for its files (`needs()`), then
     renders and restores its place once. History chapters carry `era: [from, to]` and `art: [id]`.
+  - "Four lines" (`fourLines`, `data/four-lines.json`, loaded on first use): the sutra's 即非 X，是名 X, rendered
+    everywhere as "X is not X. That is called X." ("That is why it is called X" only where the Chinese has 故),
+    every place it appears (each line word for word from its section, by its groups, closed at first), ways of
+    reading it and the readers' dissent. `four-lines.js` (`FOUR_LINES`) picks the sections that link to it from their
+    Chinese. `docs/four-lines-conversation.md` keeps the models' conversation behind the page.
+    `tests/four-lines.test.js` holds the lines, the links both ways and the English shape of 是名.
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.

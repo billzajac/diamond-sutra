@@ -848,6 +848,9 @@ function appearsIn(id) {
     })
     for (const [term, g] of Object.entries(books.glossary || {}))
       for (const field of [g.body, g.more]) add(field, { key: 'term:' + term, name: g.title, term })
+    // The Four lines page, once its file has loaded (a new file builds this list again).
+    for (const part of books['four-lines']?.parts || [])
+      for (const x of [part, ...(part.sub || [])]) add(x.body, { key: 'four-lines', name: 'Four lines' })
     // Timeline events and map routes name their drawers by id, not with markup.
     const point = (id, place) => add('[[x|' + id + ']]', place)
     for (const e of books.timeline || [])
@@ -1446,14 +1449,20 @@ function fourLines() {
   const instance = ({ n, line }) => {
     const a = route('p/' + n, '', 'instance')
     // A line can start inside its sentence: it shows with a capital, and its words stay those of the section.
-    a.append(el('span', 'where', 'Section ' + n), el('span', 'line', line[0].toUpperCase() + line.slice(1)))
+    // The hidden colon gives screen readers a pause between "Section 8" and the line.
+    a.append(
+      el('span', 'where', 'Section ' + n),
+      el('span', 'sr', ': '),
+      el('span', 'line', line[0].toUpperCase() + line.slice(1)),
+    )
     return el('li', '', a)
   }
-  const group = (g) => [
-    heading('h3', g.h),
-    ...text(g.body),
-    el('ul', 'instances', ...g.items.map(instance)),
-  ]
+  // Each group is closed at first, so the readings below stay near; its name keeps it open on Back and reload.
+  const group = (g, i) => {
+    const box = details(g.h + ' · ' + g.items.length, ...text(g.body), el('ul', 'instances', ...g.items.map(instance)))
+    box.dataset.name = 'four-lines-' + i
+    return box
+  }
   const sub = (x) => [heading('h3', x.h), ...text(x.body), ...sources(x.sources)]
   return [
     el(
@@ -1466,7 +1475,7 @@ function fourLines() {
         ...(part.h ? [heading('h2', part.h)] : []),
         ...(part.body ? text(part.body) : []),
         ...sources(part.sources),
-        ...(part.groups || []).flatMap(group),
+        ...(part.groups || []).map(group),
         ...(part.sub || []).flatMap(sub),
       ]),
       route('journal', 'My journal  →', 'source'),
@@ -1780,6 +1789,8 @@ function render() {
         button('Try again', () => render()),
         ['map', 'timeline'].includes(type)
           ? wayBack('', (n) => 'Return to Chapter ' + n)
+          : type === 'four-lines'
+          ? route('contents', 'Return to the sutra')
           : route('history', 'Return to the history'),
       ),
     )
