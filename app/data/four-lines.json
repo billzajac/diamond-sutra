@@ -3,7 +3,7 @@
   "verse": "I call it a gift.\nIt is not a gift.\nThat is why I call it a gift.\nHere.",
   "parts": [
     {
-      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 13, 24 and 32. In Section 12, the place where someone speaks even four lines is to be honored like a shrine. The sutra does not say which four lines. These are the four lines I want to spend time with and want to share with others.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back.\n\nI’m Billie. I asked the question behind this page, and three AI readers talked it out with me. Astra wrote the verse above in that conversation. In the second round, all three readers changed “no gift” to “not a gift”, and all three chose it for this page. In the fourth round, I asked for its second line to follow the sutra more closely: “On its own, it is not a gift” became “It is not a gift”, as the sutra says “a world is not a world”. Its third line still says “That is why”, as the Sanskrit does. The sutra’s English follows the Chinese."
+      "body": "The sutra says that whoever keeps even four lines of it and shares them gains great merit. It says so in Sections 8, 11, 13, 24 and 32. In Section 12, the place where someone speaks even four lines is to be honored like a shrine. The sutra does not say which four lines. These are the four lines I want to spend time with and want to share with others.\n\nThey hold the sutra’s most surprising move. The Buddha names something. He says it is not that thing. Then he gives the name back.\n\nI’m Billie. I asked the question behind this page, and three AI readers talked it out with me. Astra wrote the verse above in that conversation. In the second round, all three readers changed “no gift” to “not a gift”, and all three chose it for this page. In the fourth round, I asked for the scene’s second line to follow the sutra more closely. Neon proposed “It is not me”, and the verse took the same shape for the whole page: “On its own, it is not a gift” became “It is not a gift”, as the sutra says “a world is not a world”. Its third line still says “That is why”, as the Sanskrit does. The sutra’s English follows the Chinese."
     },
     {
       "h": "The pattern",
@@ -90,7 +90,8 @@
           "h": "A ship of planks",
           "body": "Picture the ship of Theseus. Plutarch tells how the Athenians kept it for centuries. As each plank rotted, they put in a new one. Is it still the same ship?\n\nLook for the ship apart from its planks, its ropes, its builders, its repairs and the people who sail it. No ship is left over. So the ship is not a ship. And the planks and the work and the sea come together, so we can say “ship” and sail in it. That is called a ship.\n\nThis is the reading I brought to the conversation.",
           "sources": [
-            ["https://en.wikipedia.org/wiki/Ship_of_Theseus", "Wikipedia · Ship of Theseus ↗"]
+            ["https://en.wikipedia.org/wiki/Ship_of_Theseus", "Wikipedia · Ship of Theseus ↗"],
+            ["https://en.wikipedia.org/wiki/Interbeing", "Wikipedia · Interbeing ↗"]
           ],
           "ship": {
             "label": "A ship drawn from planks.",
@@ -234,7 +235,14 @@
             ["https://plumvillage.org/key-practice-texts/the-three-earth-touchings", "Plum Village · The Three Earth Touchings ↗"],
             ["https://en.wikipedia.org/wiki/Interbeing", "Wikipedia · Interbeing ↗"],
             ["https://science.nasa.gov/astrobiology/learning-resources/alp/are-we-really-made-of-star-stuff/", "NASA · Are we really made of star stuff? ↗"],
-            ["https://en.wikipedia.org/wiki/Big_Bang", "Wikipedia · Big Bang ↗"]
+            ["https://en.wikipedia.org/wiki/Big_Bang", "Wikipedia · Big Bang ↗"],
+            ["https://science.nasa.gov/earth/facts/", "NASA · Earth facts ↗"],
+            ["https://science.nasa.gov/solar-system/solar-system-facts/", "NASA · Solar System facts ↗"],
+            ["https://en.wikipedia.org/wiki/Milky_Way", "Wikipedia · Milky Way ↗"],
+            ["https://en.wikipedia.org/wiki/Local_Group", "Wikipedia · Local Group ↗"],
+            ["https://en.wikipedia.org/wiki/Andromeda_Galaxy", "Wikipedia · Andromeda Galaxy ↗"],
+            ["https://en.wikipedia.org/wiki/Observable_universe", "Wikipedia · Observable universe ↗"],
+            ["https://en.wikipedia.org/wiki/Age_of_the_universe", "Wikipedia · Age of the universe ↗"]
           ]
         },
         {
@@ -325,7 +333,7 @@
     },
     {
       "h": "Who talked this out",
-      "body": "I asked the question behind this page. I brought the ship of Theseus and the ancestors, I shaped the English and the page, and I keep taking part.\n\nThree AI models talked it out with me, in three rounds: Claude Fable 5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google). Each read the Chinese, the Sanskrit and this English and answered alone. Then each read the others and answered them. In the third round they read my new ideas, checked the English against the Chinese again, and helped design the scene. Claude Opus 5.5 (Anthropic) gathered it into this page.\n\nTheir words are paraphrased here. Like the rest of this edition, it has not had an independent scholarly review."
+      "body": "I asked the question behind this page. I brought the ship of Theseus and the ancestors, I shaped the English and the page, and I keep taking part.\n\nThree AI models talked it out with me, in four rounds: Claude Fable 5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google). Each read the Chinese, the Sanskrit and this English and answered alone. Then each read the others and answered them. In the third round they read my new ideas, checked the English against the Chinese again, and helped design the scene. In the fourth round, Fable and Neon read my next ideas and then the finished page, and helped shape the scene, the ship and Section 16. Astra’s plan had run out that day. Claude Opus 5.5 (Anthropic) gathered it into this page.\n\nTheir words are paraphrased here. Like the rest of this edition, it has not had an independent scholarly review."
     }
   ]
 }

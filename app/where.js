@@ -563,7 +563,7 @@ export function whereScene(scene, rich = (words) => [words]) {
           const x = a.x + a.vx * a.age,
             y = a.y + a.vy * a.age + (a.kind === 2 ? Math.sin(a.age * 2 + a.wob) * 0.15 : 0)
           ctx.globalAlpha = now.acts * near * life
-          ctx.fillStyle = a.kind === 0 ? colors.by[4] : colors.gold
+          ctx.fillStyle = a.kind === 0 ? colors.by[2] : colors.gold
           const s = dpr * (a.kind === 2 ? 3.2 : 2.4)
           if (a.kind === 2) {
             ctx.beginPath()
