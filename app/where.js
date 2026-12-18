@@ -71,7 +71,6 @@ export function whereScene(scene) {
   })
   names.append(...nameButtons)
   box.append(canvas, lines, say, names)
-  if (scene.how) box.append(make('p', 'where-how', scene.how))
 
   let step = 0
   let focus = -1 // the origin followed further back, or -1
@@ -86,10 +85,10 @@ export function whereScene(scene) {
   const words = () => {
     const s = scene.steps[step]
     say.textContent = focus < 0 ? s.say : scene.origins[focus].say
-    canvas.setAttribute('aria-label', scene.label + ' ' + s.line + ' ' + say.textContent)
   }
   function go(i) {
     step = i
+    reroute(focus, -1)
     focus = -1
     Object.assign(goal, STEPS[i])
     if (!ctx || reducedMotion()) Object.assign(now, goal)
@@ -98,8 +97,11 @@ export function whereScene(scene) {
     words()
     wake()
   }
+  let reroute = () => {} // the points on their way in take the new streams at once
   function follow(k) {
+    const was = focus
     focus = k
+    reroute(was, k)
     // Following a stream back shows the streams.
     if (k >= 0 && step === 0) {
       step = 1
@@ -116,6 +118,9 @@ export function whereScene(scene) {
     go(0)
     return box
   }
+  // Only a drawn scene can be turned.
+  canvas.setAttribute('aria-label', scene.label)
+  if (scene.how) box.append(make('p', 'where-how', scene.how))
 
   const rnd = seeded(108)
   // Each origin comes in from its own side; its own sources (`from`) fan out around that side, further back.
@@ -149,6 +154,9 @@ export function whereScene(scene) {
     begin(p)
     return p
   })
+  reroute = (...changed) => {
+    for (const p of points) if (p.t < 0.4 && changed.includes(p.o)) begin(p)
+  }
 
   let yaw = 0.6,
     pitch = -0.25,
@@ -267,17 +275,19 @@ export function whereScene(scene) {
   }
   // Drag sideways to turn the scene; a vertical drag still scrolls the page (touch-action: pan-y).
   canvas.addEventListener('pointerdown', (e) => {
-    drag = { x: e.clientX, y: e.clientY, yaw, pitch }
+    if (!e.isPrimary || e.button > 0) return
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch }
+    canvas.setPointerCapture?.(e.pointerId)
   })
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return
+    if (!drag || e.pointerId !== drag.id) return
     yaw = drag.yaw + (e.clientX - drag.x) * 0.01
     pitch = Math.max(-1.1, Math.min(1.1, drag.pitch + (e.clientY - drag.y) * 0.006))
     draw()
   })
   for (const end of ['pointerup', 'pointercancel', 'pointerleave'])
-    canvas.addEventListener(end, () => {
-      drag = null
+    canvas.addEventListener(end, (e) => {
+      if (drag && e.pointerId === drag.id) drag = null
     })
   const seen = new IntersectionObserver((entries) => {
     visible = entries.some((x) => x.isIntersecting)

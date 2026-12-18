@@ -1858,3 +1858,21 @@ a.section-link {
   border-color: var(--gold);
   box-shadow: inset 0 0 0 1px var(--gold);
 }
+/* A paragraph or panel the router focuses (a line's paragraph, the note on the two texts) shows no ring: it is not a
+   control, and its blink or its panel already shows the place. */
+p[tabindex="-1"]:focus,
+.differs:focus {
+  outline: none;
+}
+/* Forced colors drop backgrounds and shadows: the line's mark and the chosen line use system colors. */
+@media (forced-colors: active) {
+  .here-line {
+    forced-color-adjust: none;
+    background: Mark;
+    color: MarkText;
+  }
+  .where-line[aria-pressed="true"],
+  .where-name[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

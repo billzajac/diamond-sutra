@@ -1640,3 +1640,32 @@ test('Four lines: place links, the note on the two texts, Try it, and the scene 
   assert.ok(note && note.querySelector('.zh-quote[lang="zh-Hant"]') && note.querySelector('.sanskrit[lang="sa-Latn"]'))
   assert.equal(d.activeElement, note)
 })
+
+test('the scene keeps its observers while its page shows, and lets them go when the page changes', async (t) => {
+  const made = []
+  const dom = openBook(SITE + '#/four-lines', (w) => {
+    class Watch {
+      constructor() {
+        this.on = new Set()
+        made.push(this)
+      }
+      observe(x) {
+        this.on.add(x)
+      }
+      disconnect() {
+        this.on.clear()
+      }
+    }
+    w.IntersectionObserver = Watch
+    w.ResizeObserver = Watch
+  })
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  const canvas = d.querySelector('.where-canvas')
+  assert.ok(canvas && !canvas.hidden, 'the scene is drawn')
+  const watching = () => made.filter((m) => m.on.has(canvas)).length
+  assert.equal(watching(), 2, 'both observers watch the scene')
+  goTo(w, '#/p/1')
+  assert.equal(watching(), 0, 'both let it go')
+})

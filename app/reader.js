@@ -1528,7 +1528,7 @@ function tryIt(t) {
   verse.setAttribute('aria-live', 'polite')
   const fill = () => {
     const x = input.value.trim() || t.placeholder
-    verse.replaceChildren(...t.lines.map((line) => el('span', 'line', line.replaceAll('{x}', x))))
+    verse.replaceChildren(...t.lines.map((line) => el('span', 'line', line.replaceAll('{x}', () => x))))
   }
   input.addEventListener('input', fill)
   fill()
@@ -1820,7 +1820,7 @@ function showLine(n, id) {
       const from = Math.max(at - start, 0)
       const to = Math.min(at + line.length - start, t.data.length)
       start += t.data.length
-      if (from >= to || !t.data.slice(from, to).trim()) continue
+      if (from >= to) continue
       const piece = t.splitText(from)
       piece.splitText(to - from)
       const span = el('span', 'here-line')
@@ -1895,6 +1895,7 @@ function render() {
     remember()
     store()
     visit = undefined
+    stopScenes()
     main.replaceChildren(
       el(
         'div',
@@ -1923,6 +1924,8 @@ function render() {
     timeline: timelinePage,
     'four-lines': fourLines,
   }
+  // The scenes on the page before stop now, before this page builds its own.
+  stopScenes()
   const group = Object.hasOwn(types, type)
   let nodes
   if (group && !id) nodes = contents(type)
@@ -1934,7 +1937,6 @@ function render() {
   else if (Object.hasOwn(pages, type)) nodes = pages[type]()
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
-  stopScenes()
   main.replaceChildren(...nodes)
   restored = null
   if (books.glossary) settleTerms()
@@ -2051,11 +2053,20 @@ function render() {
     // "Where the Chinese and the Sanskrit differ" (or the Sanskrit itself), opened and at the top.
     const box = main.querySelector('details[data-name="sanskrit-' + n + '"]')
     box.open = true
+    // Marked as a restore: when the wait for the Sanskrit failed, it says so and does not ask again at once.
+    box.dataset.restoring = '1'
     fillSanskrit(box)
+    delete box.dataset.restoring
     const at = box.querySelector('.differs') || box
     at.tabIndex = -1
     at.focus({ preventScroll: true })
     at.scrollIntoView({ block: 'start' })
+    // A font that arrives later changes the height above: go there again then, if the reader has not moved.
+    if (document.fonts && document.fonts.status !== 'loaded') {
+      const page = main.firstChild
+      const y = scrollY
+      document.fonts.ready.then(() => main.firstChild === page && scrollY === y && at.scrollIntoView({ block: 'start' }))
+    }
   } else if (type === 'p' && /^line-[a-z-]+$/.test(target) && main.querySelector('article')) {
     showLine(n, target.slice(5))
   } else if (type === 'about' && id === 'sanskrit') {
