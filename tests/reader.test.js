@@ -1640,7 +1640,7 @@ test('Four lines: place links, the note on the two texts, Try it, and the scene 
   assert.equal(slider.value, '0', 'a line comes back to now')
   assert.equal(slider.getAttribute('aria-valuetext'), 'Now')
   assert.ok(d.querySelectorAll('.where-all .where-group').length === 4)
-  assert.match(d.querySelector('.where-all').textContent, /a soda \(drunk\)/)
+  assert.match(d.querySelector('.where-all').textContent, /tea \(sipped\)/)
   // The ship: a plank at a time, all at once, the second ship, and inside a plank.
   const card = d.querySelector('.ship-card')
   const tap = (words) => [...card.querySelectorAll('button')].find((b) => b.textContent === words && !b.hidden).click()

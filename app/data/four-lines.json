@@ -139,7 +139,7 @@
               },
               {
                 "line": "That is why I call it me.",
-                "say": "Back to now. All of it meets here, for now, and keeps a shape. That is called me."
+                "say": "Back to now. All of it meets here, and I call it me. Others see their own parts of it, and that is what they think of as me."
               },
               {
                 "line": "Here.",
@@ -155,14 +155,14 @@
             "list": "Every name in the picture",
             "things": [
               { "label": "parents", "by": "born of", "kind": 0 },
-              { "label": "water", "by": "drunk", "kind": 0 },
+              { "label": "water", "by": "sipped", "kind": 0 },
               { "label": "a great meal", "by": "eaten", "kind": 0 },
-              { "label": "a soda", "by": "drunk", "kind": 0 },
+              { "label": "tea", "by": "sipped", "kind": 0 },
               { "label": "an apple", "by": "eaten", "kind": 0 },
               { "label": "bread", "by": "eaten", "kind": 0 },
               { "label": "air", "by": "breathed", "kind": 0 },
               { "label": "smoke from a fire", "by": "breathed", "kind": 0 },
-              { "label": "rain", "by": "drunk", "kind": 0 },
+              { "label": "rain", "by": "drunk in", "kind": 0 },
               { "label": "a bird", "by": "heard", "kind": 1 },
               { "label": "the clouds", "by": "seen", "kind": 1 },
               { "label": "a tree", "by": "seen", "kind": 1 },

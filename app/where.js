@@ -34,54 +34,92 @@ function seeded(seed) {
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 
-// The figure, in units: y runs down, from the top of the head (-4) to the soles (+4); the hands reach about ±4, as in
-// the drawing, so the square is 8 by 8 and the circle is centred at the navel. Each limb is a rounded stroke: [x1, y1,
-// x2, y2, width]. No sex is drawn.
-const HEAD = { x: 0, y: -3.42, r: 0.5 }
-// The body as smooth strokes: each line is [x, y, width] points, and the width eases from one point to the next.
-const BODY = [
-  [[0, -2.95, 0.4], [0, -2.5, 0.46]], // neck
-  [[-0.82, -2.33, 0.5], [0.82, -2.33, 0.5]], // shoulders
-  [[0, -2.4, 1.62], [0, -1.8, 1.52], [0, -1.1, 1.26], [0, -0.45, 1.22], [0, 0.15, 1.38]], // chest, waist, hips
-  ...[-1, 1].flatMap((s) => [
-    [[0.85 * s, -2.3, 0.44], [2.3 * s, -1.85, 0.32], [3.66 * s, -1.4, 0.25], [3.98 * s, -1.3, 0.18]], // arm, a little lowered
-    [[0.36 * s, 0.2, 0.62], [0.56 * s, 2.0, 0.42], [0.7 * s, 3.74, 0.28], [1.0 * s, 3.9, 0.18]], // leg and foot
-  ]),
+// The figure, in units: y runs down, from the top of the head (-4) to the soles (+4); the fingertips reach ±4, as in
+// the drawing, so the square is 8 by 8 and the circle is centred at the navel. The canon is eight heads: the chin at
+// -3, the fork of the legs near 0, the knees near +2. No sex is drawn, and no face.
+// An arm runs from the shoulder `ARM.at`, a little lowered (`ARM.turn`): `arm(along, off)` is a place `along` it and
+// `off` to its side (negative is the upper edge).
+const ARM = { at: [0.93, -2.36], turn: 0.28 }
+const arm = (along, off) => [
+  ARM.at[0] + along * Math.cos(ARM.turn) - off * Math.sin(ARM.turn),
+  ARM.at[1] + along * Math.sin(ARM.turn) + off * Math.cos(ARM.turn),
 ]
-const LIMBS = BODY.flatMap((line) =>
-  line.slice(1).flatMap(([x2, y2, w2], i) => {
-    const [x1, y1, w1] = line[i]
-    return Array.from({ length: 6 }, (_, k) => {
-      const t0 = k / 6,
-        t1 = (k + 1) / 6
-      const at = (t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]
-      return [...at(t0), ...at(t1), w1 + (w2 - w1) * ((t0 + t1) / 2)]
-    })
-  }),
-)
+// The right half of the outline, from the crown down and round to the fork of the legs: [x, y], and a third number
+// marks a corner (the curve is smooth between corners). The left half is its mirror.
+const HALF = [
+  ...[[0, -4], [0.16, -3.98], [0.3, -3.895], [0.39, -3.72], [0.405, -3.53], [0.385, -3.36], [0.35, -3.24]], // head
+  ...[[0.3, -3.14, 1], [0.265, -3.05], [0.255, -2.96], [0.265, -2.89], [0.32, -2.81], [0.44, -2.74], [0.64, -2.67], [0.88, -2.6]], // neck
+  ...[arm(0.2, -0.25), arm(0.5, -0.235), arm(0.9, -0.2), arm(1.25, -0.18), arm(1.55, -0.2), arm(1.9, -0.17)], // arm, above
+  ...[arm(2.3, -0.125), arm(2.48, -0.15), arm(2.64, -0.195), arm(2.76, -0.2), [...arm(2.8, -0.14), 1]], // thumb
+  ...[arm(2.95, -0.125), arm(3.12, -0.09), arm(3.2, 0), arm(3.12, 0.09), arm(2.9, 0.14), arm(2.65, 0.16), arm(2.45, 0.15)], // hand
+  ...[arm(2.3, 0.125), arm(1.9, 0.18), arm(1.55, 0.2), arm(1.25, 0.17), arm(0.9, 0.21), arm(0.55, 0.22), arm(0.3, 0.21)], // arm, below
+  ...[[0.86, -2.02, 1], [0.84, -1.75], [0.79, -1.4], [0.72, -1.0], [0.74, -0.7], [0.8, -0.4], [0.84, -0.1]], // ribs, waist, hip
+  ...[[0.87, 0.2], [0.88, 0.6], [0.87, 1.1], [0.85, 1.6], [0.835, 1.95], [0.845, 2.2], [0.9, 2.55], [0.895, 2.9]], // thigh, knee, calf
+  ...[[0.87, 3.3], [0.865, 3.6], [0.885, 3.74], [0.95, 3.81], [1.1, 3.89], [1.19, 3.95], [1.17, 3.995], [1.05, 4, 1]], // ankle, foot
+  ...[[0.72, 4, 1], [0.63, 3.975], [0.59, 3.88], [0.605, 3.72], [0.6, 3.55], [0.52, 3.2], [0.4, 2.8], [0.36, 2.5]], // heel, calf
+  ...[[0.37, 2.2], [0.36, 1.95], [0.32, 1.7], [0.26, 1.3], [0.19, 0.9], [0.12, 0.6], [0.06, 0.4], [0.02, 0.31], [0, 0.29]], // inside of the leg
+]
+// Faint lines inside the outline, right side (mirrored too): the jaw and the collarbone.
+const HINTS = [
+  [[0.3, -3.14], [0.17, -3.01], [0, -2.965]],
+  [[0.08, -2.6], [0.3, -2.63], [0.62, -2.6]],
+]
+// A smooth curve through the points (Catmull-Rom), as a list of short straight steps.
+function curve(pts, steps = 4) {
+  const out = []
+  const get = (i) => pts[clamp(i, 0, pts.length - 1)]
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b, c, d] = [get(i - 1), get(i), get(i + 1), get(i + 2)]
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps
+      out.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)))
+    }
+  }
+  out.push(pts[pts.length - 1].slice(0, 2))
+  return out
+}
+// The whole outline as one closed list of places: both halves, smooth from corner to corner (and over the crown and
+// the fork, which are not corners). The picture and `outside()` both use it, so they agree.
+const OUTLINE = (() => {
+  const all = [...HALF, ...HALF.slice(1, -1).reverse().map(([x, y, corner]) => [-x, y, corner])]
+  const first = all.findIndex((p) => p[2])
+  const round = [...all.slice(first), ...all.slice(0, first), all[first]]
+  const out = []
+  let run = []
+  for (const p of round) {
+    run.push(p)
+    if (p[2] && run.length > 1) {
+      out.push(...curve(run).slice(0, -1))
+      run = [p]
+    }
+  }
+  return out
+})()
 const NAVEL = { x: 0, y: -0.85 }
-const CIRCLE = 4.83 // from the navel to the soles of the spread feet
-// How far a place is outside the body (negative inside).
+const CIRCLE = 4 - NAVEL.y // from the navel to the ground between the feet
+// How far a place is outside the body (negative inside): the distance to the outline's nearest step.
 function outside(x, y) {
-  let d = Math.hypot(x - HEAD.x, y - HEAD.y) - HEAD.r
-  for (const [x1, y1, x2, y2, wd] of LIMBS) {
+  let d = Infinity,
+    inside = false
+  for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i++) {
+    const [x1, y1] = OUTLINE[j],
+      [x2, y2] = OUTLINE[i]
+    if (y1 > y !== y2 > y && x < x1 + ((x2 - x1) * (y - y1)) / (y2 - y1)) inside = !inside
     const dx = x2 - x1,
       dy = y2 - y1
     const t = clamp(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1))
-    d = Math.min(d, Math.hypot(x - x1 - dx * t, y - y1 - dy * t) - wd / 2)
+    d = Math.min(d, Math.hypot(x - x1 - dx * t, y - y1 - dy * t))
   }
-  return d
+  return inside ? -d : d
 }
-// Where the actions go out from: hands and feet (body), the mouth (speech), the chest (mind: the sutra's 心 is also
-// the heart).
-const HANDS = [
-  [-4.02, -1.28],
-  [4.02, -1.28],
-  [-1.05, 3.92],
-  [1.05, 3.92],
-]
-const MOUTH = [0, -3.2]
-const MIND = [0, -1.7]
+// Where the actions go out from: the fingertips and the toes (body), the mouth (speech), the chest (mind: the sutra's
+// 心 is also the heart).
+const HANDS = [arm(3.2, 0), [1.17, 3.95]].flatMap(([x, y]) => [
+  [-x, y],
+  [x, y],
+])
+const MOUTH = [0, -3.22]
+const MIND = [0, -1.8]
 
 // How strong each part of the picture is at each of the four lines. `back` is where the slider goes: 0 is now.
 const STEPS = [
@@ -331,24 +369,24 @@ export function whereScene(scene, rich = (words) => [words]) {
     if (!o) return null
     const at = (x, y) => [w / 2 + x * u, h / 2 + y * u]
     const line = 1.4 * dpr
-    o.lineCap = 'round'
-    o.strokeStyle = o.fillStyle = colors.ink
-    // The body: each stroke drawn a little wide, then the same strokes cut out, so only the outer edge is left.
-    const body = (extra) => {
-      for (const [x1, y1, x2, y2, wd] of LIMBS) {
-        o.lineWidth = wd * u + extra
-        o.beginPath()
-        o.moveTo(...at(x1, y1))
-        o.lineTo(...at(x2, y2))
-        o.stroke()
-      }
-      o.beginPath()
-      o.arc(...at(HEAD.x, HEAD.y), HEAD.r * u + extra / 2, 0, Math.PI * 2)
-      o.fill()
+    o.lineJoin = o.lineCap = 'round'
+    o.strokeStyle = colors.ink
+    const path = (pts) => {
+      o.moveTo(...at(...pts[0]))
+      for (const p of pts.slice(1)) o.lineTo(...at(...p))
     }
-    body(line * 2)
-    o.globalCompositeOperation = 'destination-out'
-    body(0)
+    // The body: one closed line.
+    o.lineWidth = line
+    o.beginPath()
+    path(OUTLINE)
+    o.closePath()
+    o.stroke()
+    // The jaw and the collarbones, thinner and fainter.
+    o.lineWidth = dpr
+    o.globalAlpha = 0.55
+    o.beginPath()
+    for (const hint of HINTS) for (const side of [1, -1]) path(curve(hint.map(([x, y]) => [x * side, y])))
+    o.stroke()
     return c
   }
   // Where a point is on its way (t from 0 to 1), and which part of the way it is on.
@@ -612,7 +650,7 @@ export function whereScene(scene, rich = (words) => [words]) {
         const [x, y, align] = [
           [HANDS[1][0] - 0.2, HANDS[1][1] + 0.75, 'right'],
           [MOUTH[0] + 0.75, MOUTH[1] + 0.1, 'left'],
-          [MIND[0] + 0.95, MIND[1] + 0.15, 'left'],
+          [MIND[0] + 0.95, MIND[1] + 0.5, 'left'],
         ][k]
         ctx.textAlign = align
         ctx.strokeText(word, cx + x * u, cy + y * u)
