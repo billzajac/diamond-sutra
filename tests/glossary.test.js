@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
-import { parseMarkup, plainText } from '../app/markup.js'
+import { PLACE, parseMarkup, plainText } from '../app/markup.js'
 import { VOICES, VOICE_ART } from '../app/voices.js'
 
 const read = (name) => JSON.parse(readFileSync('app/data/' + name + '.json', 'utf8'))
@@ -61,6 +61,7 @@ test('every drawer link names an entry, and sections stay light', () => {
 test('every entry is complete and sourced', () => {
   for (const [id, g] of Object.entries(glossary)) {
     assert.match(id, /^[a-z0-9-]+$/)
+    assert.doesNotMatch(id, PLACE, id + ' reads as a place in the book')
     assert.ok(g.title && KINDS.includes(g.kind), id)
     assert.ok(
       g.body && words(plainText(g.body)) <= 90,

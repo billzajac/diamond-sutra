@@ -4,6 +4,9 @@
 
 const MARKUP = /\[\[([^[\]|]+)\|([^[\]|]+)\]\]/g
 
+/** A link's id that names a place in the book ("p/13/line-world", "practice/before"), not a drawer. */
+export const PLACE = /^(p|practice|history|about|four-lines)(\/[\w-]+)*$/
+
 /** Text and links, in order. Anything that is not a whole [[text|id]] stays as literal text. */
 export function parseMarkup(s) {
   const parts = []

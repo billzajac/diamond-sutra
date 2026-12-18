@@ -1830,7 +1830,7 @@ a.section-link {
   box-shadow: inset 3px 0 var(--gold);
 }
 .where-say {
-  min-height: 3lh;
+  min-height: 2lh;
   margin-top: 0.8rem;
 }
 .where-how {

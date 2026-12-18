@@ -9,6 +9,12 @@ import { reducedMotion } from './js/core/trail.js'
 const POINTS = 640
 const VIEW = 9 // the camera's distance from the centre, in world units
 const EDGE = 3.4 // where the streams come in and go out
+const live = new Set() // each scene's stop(), until its page goes
+/** Stop every scene: its loop, observers and listeners. The router calls this before it draws another page. */
+export function stopScenes() {
+  for (const stop of live) stop()
+  live.clear()
+}
 
 // A small seeded random: the same scene on every visit.
 function seeded(seed) {
@@ -291,6 +297,7 @@ export function whereScene(scene) {
   }
   document.addEventListener('visibilitychange', onShow)
   function stop() {
+    live.delete(stop)
     seen.disconnect()
     resized.disconnect()
     scheme?.removeEventListener?.('change', recolor)
@@ -298,6 +305,7 @@ export function whereScene(scene) {
   }
   seen.observe(canvas)
   resized.observe(canvas)
+  live.add(stop)
   go(0)
   return box
 }

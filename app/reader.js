@@ -1,7 +1,7 @@
 import { landscape } from './landscape.js'
 import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
-import { parseMarkup, plainText } from './markup.js'
+import { PLACE, parseMarkup, plainText } from './markup.js'
 import { openSheet, reopenSheet, sheetOpen } from './sheet.js'
 import { centuryOf, centuryText, yearText } from './time.js'
 import { drawMap, mapSpot, viewFor } from './map.js'
@@ -25,7 +25,7 @@ import { charDrawer, hereReadings } from './chars.js'
 import { termMatcher } from './terms.js'
 import { VOICES, VOICE_ART } from './voices.js'
 import { FOUR_LINES, lineOf } from './four-lines.js'
-import { whereScene } from './where.js'
+import { stopScenes, whereScene } from './where.js'
 
 const main = document.querySelector('main')
 document.querySelector('.skip').onclick = (event) => {
@@ -86,7 +86,6 @@ function sectionLinks(s) {
   out.push(s.slice(last))
   return out.filter((x) => x !== '')
 }
-const PLACE = /^(p|practice|history|about|four-lines)(\/[\w-]+)*$/
 // A drawer link is a button that names its glossary entry; an id the glossary lacks shows as plain words.
 // `at` is { n, noteAt } for a section's English: the phrase noteAt opens that section's margin note.
 const inline = (s, at = null) => {
@@ -1526,6 +1525,7 @@ function tryIt(t) {
   })
   input.setAttribute('autocapitalize', 'none')
   const verse = el('p', 'verse try-verse')
+  verse.setAttribute('aria-live', 'polite')
   const fill = () => {
     const x = input.value.trim() || t.placeholder
     verse.replaceChildren(...t.lines.map((line) => el('span', 'line', line.replaceAll('{x}', x))))
@@ -1800,8 +1800,8 @@ window.addEventListener('popstate', () =>
 window.addEventListener('popstate', () => {
   termWanted = null
 })
-// A section opened from the Four lines page at one of its lines ("#/p/N/line-ID"): the line's words blink, then keep
-// a soft mark while the page shows, and the line comes into view. Each piece of text in it gets its own span, so the
+// A section opened from the Four lines page at one of its lines ("#/p/N/line-ID"): the line comes into view, and its
+// words blink, then keep a soft mark. On arrival only: Back, Forward and a reload return to the reader's place. Each piece of text in it gets its own span, so the
 // mark crosses drawer words and the margin mark; the words do not change. A line the page cannot find: its section
 // opens at the top.
 function showLine(n, id) {
@@ -1849,19 +1849,21 @@ function showLine(n, id) {
 // content; the others are extras (lanes, art), and the page shows without them when they do not load.
 function needs(type, id, target) {
   // A section opened at one of its lines: the page's list names the line; the drawers' words settle first.
-  if (type === 'p' && /^line-[a-z-]+$/.test(target || '')) return { extras: ['four-lines', 'glossary'] }
   if (type === 'p' && target === 'sanskrit') return { extras: ['sanskrit'] }
   if (type === 'history' && id) return { extras: ['timeline', 'art', 'glossary'] }
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
   if (type === 'four-lines') return { required: ['four-lines'], extras: ['glossary'] }
   // A section whose place comes back with "Read the Sanskrit" open: the Sanskrit first, so the place is right.
+  // A section opened at one of its lines: the page's list names the line; the drawers' words settle first.
+  const line = type === 'p' && /^line-[a-z-]+$/.test(target || '') ? ['four-lines', 'glossary'] : []
   if (type === 'p' || type === 'all') {
     const token = history.state?.visit
     const open = token && (visits.get(token) || placeOf(token))?.open
     if (open && Object.entries(open).some(([name, on]) => on && name.startsWith('sanskrit-')))
-      return { extras: ['sanskrit'] }
+      return { extras: [...line, 'sanskrit'] }
   }
+  if (line.length) return { extras: line }
   return {}
 }
 let waitedFor = '' // the hash whose data was waited for once, so a failed load does not wait again
@@ -1932,6 +1934,7 @@ function render() {
   else if (Object.hasOwn(pages, type)) nodes = pages[type]()
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
+  stopScenes()
   main.replaceChildren(...nodes)
   restored = null
   if (books.glossary) settleTerms()
