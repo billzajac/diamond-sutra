@@ -1,5 +1,6 @@
 // Rebuild the checked-in Library export after changing a file it reads
-// (scripts/library-entries.mjs: sections, four-lines, practice, history, glossary).
+// (scripts/library-entries.mjs: sections, four-lines, practice, history, glossary, timeline,
+// routes, art; and app/prose.js, app/voices.js).
 // Run npm ci and npm run build in ../library first. The reader needs neither model.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

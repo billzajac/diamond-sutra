@@ -25,14 +25,15 @@ npx wrangler d1 execute diamond-sync --remote --file worker/sync-schema.sql   # 
 
 Run `npm test` before you say a change is done. Run `npm run portable` after
 any change to the reader. Run `npm run library` after any change to `sections.json`, `four-lines.json`,
-`practice.json`, `history.json` or `glossary.json` in `app/data/`; `tests/library.test.js` fails until you do.
+`practice.json`, `history.json`, `glossary.json`, `timeline.json`, `routes.json` or `art.json` in `app/data/`, or `app/prose.js`; `tests/library.test.js` fails until you do.
 
 ## Layout
 
 - `app/` is the whole site. No bundler, no framework, no service worker.
   - `index.html`, `book.css`, `reader.js` (hash router: `#/`, `#/contents`, `#/p/N`, `#/p/N/note`,
     `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`,
-    `#/four-lines[/part]`, `#/drawer/ID` (a drawer as a page, for links from the Library);
+    `#/four-lines[/part]`, `#/timeline[/century[/event]]`, `#/map[/route]`, `#/about[/part]`, and `#/drawer/ID` and
+    `#/art/ID` (a drawer or a work of art as a page, for links from the Library; `[data-part]` marks each part);
     `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its note on the two texts).
   - `store.js`: one storage object for every core call (memory mode while storage cannot be read), the journal in
     memory (`state`), the syncer and the Sync UI, and `startJournal()` (the start order).
@@ -79,7 +80,8 @@ any change to the reader. Run `npm run library` after any change to `sections.js
     A voice is not a drawer. Its text counts as the note's for the hash test, links and the Library.
   - `map.js`: maps as SVG from `data/map.json` (built once by `scripts/build-map.py` from Natural Earth 1:50m:
     land, lakes, rivers, no borders). Place buttons sit over the drawing; close places share one button.
-  - `time.js`: `yearText()` and centuries for the timeline.
+  - `time.js`: `yearText()`, centuries, lanes and `eventSlug()` (an event's address, from its first words) for the timeline.
+  - `prose.js`: the words of About and "How the draw works", and the Sanskrit parallels in two margins (`PARALLELS`).
   - `landscape.js` (the cover) and `plates.js` (the line illustrations) draw on canvas.
   - `data/sections.json`, `practice.json`, `history.json`: the content. `data/glossary.json`: the drawers
     (`id → { title, kind, zh?, sa?, pi?, dates?, place?, body ≤ 90 words, more? ≤ 250, sources }`), loaded on
@@ -110,8 +112,8 @@ any change to the reader. Run `npm run library` after any change to `sections.js
     Sanskrit differ, quoted from both (the test checks each quote), at the top of "Read the Sanskrit".
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs` from the entries of
     `scripts/library-entries.mjs`: the sections, notes, questions and `differs`, the parts of Four lines, the
-    practices, the history chapters and the drawers, each with its own address. New kinds of text go there too, or
-    the Library cannot find them. Not in it: the timeline, the map's routes, the art's stories and About. Chapter search ranks the sections only; the rest answer word search. The Library
+    practices, the history chapters, the timeline's events, the map's journeys, the art, the drawers and About, each with its own address. New kinds of text go there too, or
+    the Library cannot find them. Chapter search ranks the sections only; the rest answer word search. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.
 - `worker/pack.js`: the Wrangler entry (the core Worker with Diamond's values; 403 for any other origin).

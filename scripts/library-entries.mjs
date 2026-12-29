@@ -5,10 +5,12 @@ import { readFileSync } from 'node:fs'
 import { plainText } from '../app/markup.js'
 import { partSlug } from '../app/four-lines.js'
 import { VOICES } from '../app/voices.js'
+import { ABOUT, DRAW_HOW, PARALLELS } from '../app/prose.js'
+import { LANES, centuryOf, centuryText, eventSlug, yearText } from '../app/time.js'
 
 const data = new URL('../app/data/', import.meta.url)
 const raw = (name) => readFileSync(new URL(name + '.json', data))
-const FILES = ['sections', 'four-lines', 'practice', 'history', 'glossary']
+const FILES = ['sections', 'four-lines', 'practice', 'history', 'glossary', 'timeline', 'routes', 'art']
 
 /** The hash of the files the entries come from: a change in any of them needs `npm run library`. */
 export const sourceHash = () => {
@@ -26,6 +28,10 @@ export const LABELS = {
   practice: 'Practice',
   history: 'History',
   drawer: 'About a word or name',
+  timeline: 'Timeline',
+  route: 'Map',
+  art: 'Art',
+  about: 'About this book',
 }
 
 const plain = (s) => s.replace(/\s+/g, ' ').trim()
@@ -37,9 +43,10 @@ export const indexText = ({ title, body, find }) =>
     .replace(/\p{Mn}/gu, '')
 
 const join = (...parts) => parts.flat().filter(Boolean).join('\n\n')
-// A section's note holds its other voice too (the card in the margin), with the voice's name and book.
-const voiced = (note, voice) =>
-  voice ? join(note, VOICES[voice.by].name + ' · ' + VOICES[voice.by].book, voice.text) : note
+// A section's note holds the rest of its margin too: its other voice, with the voice's name and book, and its
+// Sanskrit parallel.
+const voiced = ({ n, note, voice }) =>
+  join(note, voice && [VOICES[voice.by].name + ' · ' + VOICES[voice.by].book, voice.text], PARALLELS[n])
 
 /**
  * [{ key, title, type, body, find?, names?, href, context }]. body: the words a reader sees, with no drawer markup.
@@ -47,15 +54,16 @@ const voiced = (note, voice) =>
  * entries have a key that starts with its number; the other entries answer word search.
  */
 export function libraryEntries() {
-  const [sections, four, practices, history, glossary] = FILES.map((name) => JSON.parse(raw(name)))
+  const [sections, four, practices, history, glossary, timeline, routes, art] = FILES.map((name) => JSON.parse(raw(name)))
   if (sections.length !== 32 || sections.some((s, i) => s.n !== i + 1)) throw Error('Expected sections 1–32')
   const out = []
   const add = (e) => out.push({ ...e, body: plainText(e.body) })
 
-  for (const { n, title, en, note, voice, question, zh } of sections) {
+  for (const s of sections) {
+    const { n, title, en, question, zh } = s
     const at = { title, context: 'Section ' + n }
     add({ ...at, key: [n, 'section'], type: 'section', body: en, find: zh, href: '#/p/' + n })
-    add({ ...at, key: [n, 'note'], type: 'note', body: voiced(note, voice), href: '#/p/' + n + '/note' })
+    add({ ...at, key: [n, 'note'], type: 'note', body: voiced(s), href: '#/p/' + n + '/note' })
     add({ ...at, key: [n, 'question'], type: 'question', body: question, href: '#/p/' + n + '/question' })
   }
   for (const { n, title, differs: d } of sections)
@@ -128,5 +136,46 @@ export function libraryEntries() {
       context: '',
     })
   }
+
+  // The rest of the history: each event, each journey on the map, and each work of art (its page is "#/art/ID").
+  for (const e of timeline) {
+    const century = centuryOf(e.from)
+    add({
+      key: 'timeline-' + eventSlug(e),
+      type: 'timeline',
+      title: yearText(e.from, e.to, e.approx) + ' · ' + LANES.find(([lane]) => lane === e.region)[1],
+      body: e.text,
+      href: '#/timeline/' + century + '/' + eventSlug(e),
+      context: 'Timeline · ' + centuryText(century),
+    })
+  }
+  for (const { id, title, stages } of routes)
+    add({
+      key: 'route-' + id,
+      type: 'route',
+      title,
+      body: join(
+        stages.map((st) => {
+          const ends = [st.from, st.to].map((at) => (at ? plainText(glossary[at].title) : 'not known'))
+          return ends.join(' → ') + ' · ' + yearText(st.year[0], st.year[1], st.approx) + '\n' + st.text
+        }),
+      ),
+      href: '#/map/' + id,
+      context: 'Where the sutra went',
+    })
+  for (const [id, { title, alt, story, creator, date, collection }] of Object.entries(art))
+    add({
+      key: 'art-' + id,
+      type: 'art',
+      title,
+      body: join(alt, story, [creator, date, collection].filter(Boolean).join(' · ')),
+      href: '#/art/' + id,
+      context: '',
+    })
+  const about = (key, title, body, href, context) => add({ key: 'about-' + key, type: 'about', title, body, href, context })
+  about('words', 'A word about the words', ABOUT.words, '#/about', '')
+  about('sanskrit', 'The Sanskrit and the Chinese', ABOUT.sanskrit, '#/about/sanskrit', 'A word about the words')
+  about('reading', 'Reading here', join(ABOUT.reading, ABOUT.sounds, ABOUT.journal), '#/about/reading', 'A word about the words')
+  about('draw', 'How the draw works', DRAW_HOW, '#/draw/how', 'Draw a section')
   return out
 }
