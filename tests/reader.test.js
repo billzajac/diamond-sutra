@@ -1602,9 +1602,13 @@ test('every address the Library links to opens its own text', async (t) => {
       assert.equal(d.activeElement.textContent, title, href)
     } else if (type === 'about' && href.startsWith('#/about/')) {
       assert.equal(d.activeElement.textContent, title, href)
+    } else if (type === 'voice') {
+      assert.equal(d.activeElement.textContent, title, href)
+      assert.ok(d.activeElement.closest('details').open, href)
     } else assert.equal(h1, title, href)
-    if (type === 'art') assert.ok(d.querySelector('.drawer-page').textContent.includes(body.split('\n')[0]), href)
-    if (type === 'differs') assert.ok(d.querySelector('details[open] .differs') === d.activeElement, href)
+    if (type === 'route') for (const words of body.split('\n').filter((line) => line && !line.includes(' → '))) assert.ok(d.querySelector('main').textContent.includes(words), href)
+    if (type === 'art') assert.ok(d.querySelector('.drawer-page').textContent.includes(body.split('\n\n').at(-2)), href)
+    if (type === 'differs') assert.ok(d.activeElement.matches('details[open], details[open] .differs'), href)
     if (type === 'drawer') assert.ok(d.querySelector('.drawer-page p[data-block]'), href)
   }
   goTo(w, '#/drawer/nothing')

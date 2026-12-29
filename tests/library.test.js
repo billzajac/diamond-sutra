@@ -95,7 +95,7 @@ test('The Library finds the rest of the book too: Four lines, practices, history
   for (const p of json('practice')) assert.ok(hrefs.has('#/practice/' + p.id), p.id)
   json('history').forEach((_, i) => assert.ok(hrefs.has('#/history/' + (i + 1))))
   for (const id of Object.keys(json('glossary'))) assert.ok(hrefs.has('#/drawer/' + id), id)
-  for (const s of json('sections')) assert.equal(hrefs.has('#/p/' + s.n + '/sanskrit'), Boolean(s.differs))
+  for (const s of json('sections')) assert.ok(hrefs.has('#/p/' + s.n + '/sanskrit'))
   // The history's side trips and the About page: every event, journey and work of art.
   for (const type of ['timeline', 'routes', 'art']) {
     const all = json(type)
@@ -107,7 +107,9 @@ test('The Library finds the rest of the book too: Four lines, practices, history
   for (const id of Object.keys(json('art'))) assert.ok(hrefs.has('#/art/' + id), id)
   assert.ok(found('scholarly review').includes('#/about'))
   assert.ok(found('gilgit').includes('#/about/sanskrit'))
-  assert.ok(found('salaka').length || found('samantapasadika').includes('#/draw/how'))
+  assert.ok(found('samantapasadika').includes('#/draw/how'))
+  assert.ok(found('philosophical entertainer').some((href) => href.endsWith('/voice')))
+  assert.ok(found('sravastyam').includes('#/p/1/sanskrit'))
   for (const d of ix.docs) assert.ok(LABELS[d.type], d.type)
   assert.ok(!ix.docs.some((d) => /\[\[|\{x\}|undefined/.test(d.snippet)))
 })

@@ -1245,7 +1245,7 @@ function timelinePage() {
                 'div',
                 'lane' + (items.length ? '' : ' empty'),
                 label(name),
-                el('ul', 'events', ...items.map(eventItem)),
+                el('ul', 'events', ...items.map((e) => eventItem(e))),
               )
             }),
           ),
@@ -2078,15 +2078,17 @@ function render() {
     }
   } else if (
     type === 'p' &&
-    ['note', 'question'].includes(target) &&
+    ['note', 'question', 'voice'].includes(target) &&
     main.querySelector('article')
   ) {
     const note = [...main.querySelectorAll('details')].find(
       (d) => d.querySelector('summary').textContent === 'In the margin',
     )
-    if (target === 'note') note.open = true
+    if (target !== 'question') note.open = true
+    const who = target === 'voice' && note.querySelector('.voice-who')
+    if (who) who.open = true // "Who was Alan Watts?"
     const focus =
-      target === 'note' ? note.querySelector('summary') : main.querySelector('.reflection')
+      target === 'question' ? main.querySelector('.reflection') : (who || note).querySelector('summary')
     if (target === 'question') focus.tabIndex = -1
     focus.focus({ preventScroll: true })
     focus.scrollIntoView({ block: 'start' })

@@ -34,7 +34,7 @@ any change to the reader. Run `npm run library` after any change to `sections.js
     `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`,
     `#/four-lines[/part]`, `#/timeline[/century[/event]]`, `#/map[/route]`, `#/about[/part]`, and `#/drawer/ID` and
     `#/art/ID` (a drawer or a work of art as a page, for links from the Library; `[data-part]` marks each part);
-    `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its note on the two texts).
+    `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its note on the two texts, `#/p/N/voice` at "Who was …?").
   - `store.js`: one storage object for every core call (memory mode while storage cannot be read), the journal in
     memory (`state`), the syncer and the Sync UI, and `startJournal()` (the start order).
   - `identity.js`: the journal store (`makeJournal`, app `diamond`, units 1 to 32), shared with the Worker.
@@ -111,8 +111,8 @@ any change to the reader. Run `npm run library` after any change to `sections.js
   - A section's `differs` (`{ body, zh, zhEn, sa, saEn, after? }`): where Kumārajīva's Chinese and Vaidya's
     Sanskrit differ, quoted from both (the test checks each quote), at the top of "Read the Sanskrit".
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs` from the entries of
-    `scripts/library-entries.mjs`: the sections, notes, questions and `differs`, the parts of Four lines, the
-    practices, the history chapters, the timeline's events, the map's journeys, the art, the drawers and About, each with its own address. New kinds of text go there too, or
+    `scripts/library-entries.mjs`: the sections, notes, questions, the whole Sanskrit with its credit and `differs`, who the other voices were (`#/p/N/voice`), the parts of Four lines, the
+    practices, the history chapters, the timeline's events, the map's journeys, the art, the drawers and About, each with its own address. Left out: the character drawers of `lexicon.json` (dictionary data) and the map journeys' certainty and source lines. New kinds of text go there too, or
     the Library cannot find them. Chapter search ranks the sections only; the rest answer word search. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.

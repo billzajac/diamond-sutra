@@ -10,7 +10,7 @@ import { LANES, centuryOf, centuryText, eventSlug, yearText } from '../app/time.
 
 const data = new URL('../app/data/', import.meta.url)
 const raw = (name) => readFileSync(new URL(name + '.json', data))
-const FILES = ['sections', 'four-lines', 'practice', 'history', 'glossary', 'timeline', 'routes', 'art']
+const FILES = ['sections', 'four-lines', 'practice', 'history', 'glossary', 'timeline', 'routes', 'art', 'sanskrit']
 
 /** The hash of the files the entries come from: a change in any of them needs `npm run library`. */
 export const sourceHash = () => {
@@ -32,6 +32,7 @@ export const LABELS = {
   route: 'Map',
   art: 'Art',
   about: 'About this book',
+  voice: 'Another voice',
 }
 
 const plain = (s) => s.replace(/\s+/g, ' ').trim()
@@ -41,6 +42,9 @@ export const indexText = ({ title, body, find }) =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/\p{Mn}/gu, '')
+
+const SANSKRIT_CREDIT =
+  'The Sanskrit: P. L. Vaidya’s edition (1961), from the Digital Sanskrit Buddhist Canon by way of GRETIL, CC BY-NC-SA 4.0.'
 
 const join = (...parts) => parts.flat().filter(Boolean).join('\n\n')
 // A section's note holds the rest of its margin too: its other voice, with the voice's name and book, and its
@@ -54,7 +58,7 @@ const voiced = ({ n, note, voice }) =>
  * entries have a key that starts with its number; the other entries answer word search.
  */
 export function libraryEntries() {
-  const [sections, four, practices, history, glossary, timeline, routes, art] = FILES.map((name) => JSON.parse(raw(name)))
+  const [sections, four, practices, history, glossary, timeline, routes, art, sanskrit] = FILES.map((name) => JSON.parse(raw(name)))
   if (sections.length !== 32 || sections.some((s, i) => s.n !== i + 1)) throw Error('Expected sections 1–32')
   const out = []
   const add = (e) => out.push({ ...e, body: plainText(e.body) })
@@ -66,16 +70,29 @@ export function libraryEntries() {
     add({ ...at, key: [n, 'note'], type: 'note', body: voiced(s), href: '#/p/' + n + '/note' })
     add({ ...at, key: [n, 'question'], type: 'question', body: question, href: '#/p/' + n + '/question' })
   }
+  // "Read the Sanskrit": where the two texts differ, then the whole Sanskrit with its credit.
   for (const { n, title, differs: d } of sections)
-    if (d)
-      add({
-        key: 'differs-' + n,
-        type: 'differs',
-        title,
-        body: join(d.body, d.zh, d.zhEn, d.sa, d.saEn, d.after),
-        href: '#/p/' + n + '/sanskrit',
-        context: 'Section ' + n,
-      })
+    add({
+      key: 'differs-' + n,
+      type: 'differs',
+      title,
+      body: join(d && [d.body, d.zh, d.zhEn, d.sa, d.saEn, d.after], SANSKRIT_CREDIT, sanskrit.sections[n - 1]),
+      href: '#/p/' + n + '/sanskrit',
+      context: 'Section ' + n,
+    })
+  // Who another voice in the margin was: under the first section where they speak.
+  for (const [by, who] of Object.entries(VOICES)) {
+    const { n } = sections.find((s) => s.voice?.by === by)
+    add({
+      key: 'voice-' + by,
+      type: 'voice',
+      title: 'Who was ' + who.name + '?',
+      body: join(who.about, who.dates + ' · ' + who.book),
+      names: [who.name],
+      href: '#/p/' + n + '/voice',
+      context: 'Section ' + n,
+    })
+  }
 
   // Four lines: each part, and each reading inside a part, with the words of its groups, ship or scene. The lines
   // of the groups are the sections' own words, so the sections answer for them. A part that only holds readings
