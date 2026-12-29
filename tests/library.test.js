@@ -109,6 +109,7 @@ test('The Library finds the rest of the book too: Four lines, practices, history
   assert.ok(found('gilgit').includes('#/about/sanskrit'))
   assert.ok(found('samantapasadika').includes('#/draw/how'))
   assert.ok(found('philosophical entertainer').some((href) => href.endsWith('/voice')))
+  assert.ok(found('trisatika').includes('#/p/1/sanskrit') && found('samapta').includes('#/p/32/sanskrit'), 'the title and the ending')
   assert.ok(found('sravastyam').includes('#/p/1/sanskrit'))
   for (const d of ix.docs) assert.ok(LABELS[d.type], d.type)
   assert.ok(!ix.docs.some((d) => /\[\[|\{x\}|undefined/.test(d.snippet)))

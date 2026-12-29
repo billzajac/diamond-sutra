@@ -43,9 +43,6 @@ export const indexText = ({ title, body, find }) =>
     .normalize('NFD')
     .replace(/\p{Mn}/gu, '')
 
-const SANSKRIT_CREDIT =
-  'The Sanskrit: P. L. Vaidya’s edition (1961), from the Digital Sanskrit Buddhist Canon by way of GRETIL, CC BY-NC-SA 4.0.'
-
 const join = (...parts) => parts.flat().filter(Boolean).join('\n\n')
 // A section's note holds the rest of its margin too: its other voice, with the voice's name and book, and its
 // Sanskrit parallel.
@@ -70,15 +67,18 @@ export function libraryEntries() {
     add({ ...at, key: [n, 'note'], type: 'note', body: voiced(s), href: '#/p/' + n + '/note' })
     add({ ...at, key: [n, 'question'], type: 'question', body: question, href: '#/p/' + n + '/question' })
   }
-  // "Read the Sanskrit": where the two texts differ, then the whole Sanskrit with its credit.
+  // "Read the Sanskrit": where the two texts differ, then the whole Sanskrit. The short credit is in the context, which
+  // shows with every result; the full one, with the changes and the license's address, ends the entry.
+  const { source } = sanskrit
   for (const { n, title, differs: d } of sections)
     add({
       key: 'differs-' + n,
       type: 'differs',
       title,
-      body: join(d && [d.body, d.zh, d.zhEn, d.sa, d.saEn, d.after], SANSKRIT_CREDIT, sanskrit.sections[n - 1]),
+      body: join(d && [d.body, d.zh, d.zhEn, d.sa, d.saEn, d.after], n === 1 && sanskrit.title, sanskrit.sections[n - 1], n === sections.length && sanskrit.end,
+        source.title + '. ' + source.entry + '. ' + source.changes + ' ' + source.license + ': ' + source.licenseUrl),
       href: '#/p/' + n + '/sanskrit',
-      context: 'Section ' + n,
+      context: 'Section ' + n + ' · Sanskrit: ed. P. L. Vaidya, via GRETIL, ' + source.license,
     })
   // Who another voice in the margin was: under the first section where they speak.
   for (const [by, who] of Object.entries(VOICES)) {
