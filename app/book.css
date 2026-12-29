@@ -1468,6 +1468,7 @@ figure.art {
   margin: 1.5rem 0;
 }
 figure.art img,
+.drawer-page img,
 .sheet-body img {
   display: block;
   /* Full width with the height its width and height attributes give, so the box is the same before and after
@@ -1682,10 +1683,11 @@ a.section-link {
   text-indent: 0;
 }
 /* Four lines: every place the pattern appears, each line a link to its section. */
-.four-lines [data-part] {
+[data-part] {
   scroll-margin-top: 1.25rem;
 }
-.four-lines [data-part]:focus {
+[data-part]:focus,
+.differs:focus {
   outline: none;
 }
 .four-lines h2 {

@@ -1427,7 +1427,6 @@ test('the way from the Sanskrit to About lands on its own part', async (t) => {
   t.after(() => dom.window.close())
   const d = dom.window.document
   await tick()
-  assert.equal(d.activeElement.id, 'sanskrit')
   assert.equal(d.activeElement.textContent, 'The Sanskrit and the Chinese')
 })
 
@@ -1589,20 +1588,39 @@ test('every address the Library links to opens its own text', async (t) => {
   t.after(() => dom.window.close())
   const w = dom.window,
     d = w.document
-  for (const { type, title, href } of libraryEntries()) {
+  for (const { type, title, body, href } of libraryEntries()) {
     goTo(w, href)
     const h1 = d.querySelector('h1').textContent
     if (type === 'four-lines') {
       assert.equal(h1, 'Four lines')
       if (href !== '#/four-lines') assert.equal(d.activeElement.textContent, title, href + ' focuses its heading')
+    } else if (type === 'timeline') {
+      assert.equal(h1, 'Timeline')
+      assert.ok(d.activeElement.matches('li.event') && d.activeElement.textContent.includes(body), href)
+    } else if (type === 'route') {
+      assert.equal(h1, 'Where the sutra went')
+      assert.equal(d.activeElement.textContent, title, href)
+    } else if (type === 'about' && href.startsWith('#/about/')) {
+      assert.equal(d.activeElement.textContent, title, href)
+    } else if (type === 'voice') {
+      assert.equal(d.activeElement.textContent, title, href)
+      assert.ok(d.activeElement.closest('details').open, href)
     } else assert.equal(h1, title, href)
-    if (type === 'differs') assert.ok(d.querySelector('details[open] .differs') === d.activeElement, href)
+    if (type === 'route') for (const words of body.split('\n').filter((line) => line && !line.includes(' → '))) assert.ok(d.querySelector('main').textContent.includes(words), href)
+    if (type === 'art') assert.ok(d.querySelector('.drawer-page').textContent.includes(body.split('\n\n').at(-2)), href)
+    if (type === 'differs') assert.ok(d.activeElement.matches('details[open] > summary, details[open] .differs'), href)
     if (type === 'drawer') assert.ok(d.querySelector('.drawer-page p[data-block]'), href)
   }
   goTo(w, '#/drawer/nothing')
   assert.equal(d.querySelector('h1').textContent, 'Page not found')
   goTo(w, '#/four-lines/nothing')
   assert.equal(d.querySelector('h1').textContent, 'Four lines')
+  for (const gone of ['#/art', '#/art/nothing']) {
+    goTo(w, gone)
+    assert.equal(d.querySelector('h1').textContent, 'Page not found', gone)
+  }
+  goTo(w, '#/timeline/9/nothing')
+  assert.match(d.activeElement.textContent, /^9th century/, 'an event that is gone: its century')
 })
 
 test('a drawer page online waits for its files, and says so when they do not load', async (t) => {

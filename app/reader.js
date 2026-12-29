@@ -3,7 +3,7 @@ import { plate } from './plates.js'
 import { basket, drawTicket } from './draw.js'
 import { PLACE, parseMarkup, plainText } from './markup.js'
 import { openSheet, reopenSheet, sheetOpen } from './sheet.js'
-import { centuryOf, centuryText, yearText } from './time.js'
+import { LANES, centuryOf, centuryText, eventSlug, yearText } from './time.js'
 import { drawMap, mapSpot, viewFor } from './map.js'
 import {
   STORAGE_WARNING,
@@ -24,6 +24,7 @@ import { blink, configureTrail, findRecord, focusQuiet, onScreen, recordOf } fro
 import { charDrawer, hereReadings } from './chars.js'
 import { termMatcher } from './terms.js'
 import { VOICES, VOICE_ART } from './voices.js'
+import { ABOUT, DRAW_HOW, PARALLELS } from './prose.js'
 import { FOUR_LINES, lineOf, partSlug } from './four-lines.js'
 import { stopScenes, whereScene } from './where.js'
 import { shipWidget } from './ship.js'
@@ -44,6 +45,12 @@ const route = (path, label, cls) => link('#/' + path, label, cls)
 const numbered = (n) => String(n).padStart(2, '0')
 const label = (text) => el('div', 'label', text)
 const heading = (tag, title) => el(tag, '', title)
+// A heading with an address of its own (the Library links to it): "#/four-lines/a-ship-of-planks", "#/about/sanskrit".
+const partHeading = (tag, title, slug = partSlug(title)) => {
+  const node = heading(tag, title)
+  node.dataset.part = slug
+  return node
+}
 // Han characters inside English text get their own language, for screen readers and font choice.
 const han = (p) =>
   p
@@ -360,10 +367,6 @@ function chips(s) {
 }
 // What "In the margin" holds: the note, a Sanskrit parallel for some sections, and the section's practices.
 // The details at the end and the sheet opened from the phrase in the text show the same nodes.
-const PARALLELS = {
-  3: 'The Sanskrit here uses saṃjñā for the notion of a living being. The same word can mean perception. I wonder when noticing you turns into deciding who you are.',
-  10: 'The Sanskrit gives us cittam, heart or mind, and apratiṣṭhitam, without a resting place. I hear both halves in the Chinese. The heart can arise. It doesn’t have to move in.',
-}
 // Another voice in the margin: a card with a small line drawing, the words, and who they were.
 const SVG = 'http://www.w3.org/2000/svg'
 function voiceArt(name) {
@@ -830,9 +833,7 @@ function drawHow() {
       'page',
       route('draw', 'Draw a section', 'label'),
       heading('h1', 'How the draw works'),
-      ...text(
-        'In the monasteries of early India, lay supporters sometimes offered a meal to a few monks rather than to all of them. The commentary on the monastic rules, the Samantapāsādikā, tells how such meals were shared out. Each ticket, a stick of heartwood or a slip of bamboo or palm leaf, named a household’s meal. A distributor put all the tickets in a basket or a fold of his robe and stirred them again and again, from the bottom to the top. Then he handed them out in order of seniority, from the eldest monk down. No monk chose which household would feed him.\n\nThe draw here borrows that picture: the stirred basket, and a ticket nobody chose. Nothing says anyone chose teachings this way. The thirty-two sections are later reading aids.\n\nThere’s a gentle irony I like. In Section 1 the Buddha goes for food from house to house in order, 次第. A meal by ticket and a meal in order: two ways of not choosing who feeds you.\n\nYour browser picks the section with its secure random numbers, before the basket moves. Each section has exactly one chance in thirty-two. The tickets go back after every draw.',
-      ),
+      ...text(DRAW_HOW),
       link(
         'https://www.wisdomlib.org/buddhism/book/vinaya-3-the-cullavagga/d/doc370293.html',
         'Vinaya, Cullavagga 6.21: meals by ticket ↗',
@@ -972,6 +973,22 @@ function drawerPage(id) {
     ),
   ]
 }
+// One work of art as a page of its own ("#/art/ID"), for links from the Library: what its sheet holds.
+function artPage(id) {
+  const { kind, title, nodes } = artView(id)()
+  return [
+    el(
+      'article',
+      'page drawer-page',
+      label(kind),
+      heading('h1', title),
+      ...nodes,
+      route('history', 'A history of the sutra  →', 'primary'),
+    ),
+  ]
+}
+// The part of the page on screen that an address names, or undefined.
+const partAt = (slug) => slug && [...main.querySelectorAll('[data-part]')].find((h) => h.dataset.part === slug)
 // A work of art: the image takes its space before it loads (width and height), so the page keeps its place.
 // The offline copy has no images: the caption and the link to the image stay.
 function artImage(a, lazy) {
@@ -1038,15 +1055,9 @@ function figure(id) {
     ),
   ]
 }
-const LANES = [
-  ['india', 'India'],
-  ['china', 'China'],
-  ['asia', 'Asia'],
-  ['world', 'The wider world'],
-]
 // One event: its years, its sentence, and its drawer or chapter when it has one.
 function eventItem(e, here = 0) {
-  return el(
+  const item = el(
     'li',
     'event',
     el('span', 'when', yearText(e.from, e.to, e.approx)),
@@ -1065,6 +1076,8 @@ function eventItem(e, here = 0) {
       ? [' ', route('history/' + e.chapter, 'Chapter ' + e.chapter + '  →', 'inline-source')]
       : []),
   )
+  item.dataset.part = eventSlug(e) // "#/timeline/9/<slug>" opens the timeline at this event
+  return item
 }
 const during = ([from, to]) =>
   books.timeline.filter((e) => e.from <= to && (e.to ?? e.from) >= from)
@@ -1232,7 +1245,7 @@ function timelinePage() {
                 'div',
                 'lane' + (items.length ? '' : ' empty'),
                 label(name),
-                el('ul', 'events', ...items.map(eventItem)),
+                el('ul', 'events', ...items.map((e) => eventItem(e))),
               )
             }),
           ),
@@ -1429,7 +1442,7 @@ function mapPage() {
         el(
           'section',
           'route',
-          heading('h2', r.title),
+          partHeading('h2', r.title, r.id),
           ...(r.who ? [termButton(r.who, plainText(books.glossary[r.who].title))] : []),
           el('ol', 'stages', ...r.stages.map(stage)),
         ),
@@ -1458,18 +1471,14 @@ function about() {
       'page',
       label('About this translation'),
       heading('h1', 'A word about the words'),
-      ...text(
-        'I love the way Thích Nhất Hạnh reads the Diamond Sutra. I especially love the invitation to look for my continuations in people I may have met only once.\n\nThe English here is a new reading of Kumārajīva’s Chinese translation. AI helped write this edition. It hasn’t had an independent scholarly review. The Chinese follows the received text on Chinese Wikisource, with spacing normalized. The thirty-two divisions are later reading aids. The English titles are ours.',
-      ),
+      ...text(ABOUT.words),
       link(
         'https://zh.wikisource.org/wiki/金剛般若波羅蜜經_(鳩摩羅什)',
         'Read the Chinese source ↗',
         'source',
       ),
-      Object.assign(heading('h2', 'The Sanskrit and the Chinese'), { id: 'sanskrit', tabIndex: -1 }),
-      ...text(
-        'The Chinese is itself a translation. The sutra was composed in India, and it survives in a Buddhist form of [[Sanskrit|sanskrit]]. Some scholars think the earliest copies may have been in another Indian language. Its Sanskrit name is Vajracchedikā Prajñāpāramitā, the perfection of wisdom that cuts like a diamond. No one knows how long before 401 it was composed. Guesses start in the first or second century.\n\n[[Kumārajīva|kumarajiva]]’s team made this Chinese in 401 or 402. As far as we know, that is older than any Sanskrit copy that survives. The Sanskrit copies we have are later manuscripts and fragments: some found near Khotan on the [[Silk Road|silk-road]], one among the [[Gilgit|gilgit]] manuscripts, first found in 1931, and one said to come from Bamiyan in Afghanistan, now in the Schøyen Collection. So the oldest witness to the sutra’s words is a translation.\n\nOthers translated it again from Sanskrit, among them Bodhiruci in 509, Paramārtha around 560, Dharmagupta around 605, Xuanzang in 648, and Yijing in 703. There are Tibetan translations and Central Asian versions too. Kumārajīva’s Chinese is the one most people chanted. It is the text of the printed scroll of 868, and the one Chan grew up with.\n\nOpen “Read the Sanskrit” under the Chinese to see the Sanskrit of each section. It comes from a modern edition, P. L. Vaidya’s (1961), so it doesn’t always say what Kumārajīva’s Chinese says. The manuscripts have no divisions. The edition uses the Chinese thirty-two, and the wording inside them often differs. I love finding the differences. In Section 26 the Sanskrit gives two verses, and Kumārajīva’s Chinese has only the first.',
-      ),
+      partHeading('h2', 'The Sanskrit and the Chinese', 'sanskrit'),
+      ...text(ABOUT.sanskrit),
       route('history/5', 'A room full of translators  →', 'source'),
       link('https://en.wikipedia.org/wiki/Diamond_Sutra', 'Wikipedia · Diamond Sutra ↗', 'source'),
       link(
@@ -1477,19 +1486,13 @@ function about() {
         'The Sanskrit at GRETIL (CC BY-NC-SA 4.0) ↗',
         'source',
       ),
-      heading('h2', 'Reading here'),
-      ...text(
-        'I’ve kept the repetitions. Sometimes I need to hear a question several times. Sometimes it takes me that long to notice that the answer has changed.\n\nOpen “In the margin” for a personal reading. The reflections, questions and meditations are ours. The historical chapters link to their sources.',
-      ),
+      partHeading('h2', 'Reading here', 'reading'),
+      ...text(ABOUT.reading),
       route('history/12', 'Thích Nhất Hạnh and this practice  →', 'source'),
-      ...text(
-        'A phrase marked ✎ in the English opens that section’s margin note. Tap any Chinese character for its reading, its sound and its meanings. The readings and meanings come from the Unicode Unihan database. Where the sutra uses a Buddhist reading, such as bōrě for 般若, the reading follows Wiktionary. The Mandarin recordings are by Chen Wang (audio-cmn), under CC BY-SA. Where no recording fits, your device’s voice reads the character.',
-      ),
+      ...text(ABOUT.sounds),
       link('https://github.com/hugolpz/audio-cmn', 'The recordings (CC BY-SA) ↗', 'source'),
       link('https://www.unicode.org/charts/unihan.html', 'Unihan ↗', 'source'),
-      ...text(
-        'Your journal lives in this browser. If you turn on sync on the Journal page, a copy is also kept on our server, so that your other devices can get it. That copy is not end-to-end encrypted. “Delete synced copy” removes it from the server, and database backups expire within 30 days. Without sync, nothing you write leaves this browser.',
-      ),
+      ...text(ABOUT.journal),
       route('journal', 'My journal  →', 'source'),
       route('contents', 'Read the sutra  →', 'primary'),
     ),
@@ -1524,12 +1527,6 @@ function fourLines() {
     ...(x.scene ? [whereScene(x.scene, (words) => inline(words))] : []),
     ...(x.ship ? [shipWidget(x.ship)] : []),
   ]
-  // Each heading has an address of its own (the Library links to it): "#/four-lines/a-ship-of-planks".
-  const partHeading = (tag, h) => {
-    const node = heading(tag, h)
-    node.dataset.part = partSlug(h)
-    return node
-  }
   const sub = (x) => [partHeading('h3', x.h), ...text(x.body), ...play(x), ...sources(x.sources)]
   return [
     el(
@@ -1892,6 +1889,7 @@ function needs(type, id, target) {
   if (type === 'history' && id) return { extras: ['timeline', 'art', 'glossary'] }
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
+  if (type === 'art') return { required: ['art'] }
   if (type === 'four-lines') return { required: ['four-lines'], extras: ['glossary'] }
   // The others are for "Appears in", the image and the small map: all here before the place is restored.
   if (type === 'drawer') return { required: ['glossary'], extras: ['timeline', 'routes', 'art', 'map', 'four-lines'] }
@@ -1976,6 +1974,7 @@ function render() {
   )
     nodes = page(type, type === 'practice' ? practiceAt(id) : n)
   else if (type === 'drawer' && knownTerm(id)) nodes = drawerPage(id)
+  else if (type === 'art' && Object.hasOwn(books.art, id || '')) nodes = artPage(id)
   else if (Object.hasOwn(pages, type)) nodes = pages[type]()
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
@@ -2016,7 +2015,7 @@ function render() {
       '#/' +
       (['p', 'all', ''].includes(type)
         ? 'contents'
-        : ['map', 'timeline'].includes(type)
+        : ['map', 'timeline', 'art'].includes(type)
           ? 'history'
           : type)
     if (a.hash !== part) a.removeAttribute('aria-current')
@@ -2079,15 +2078,17 @@ function render() {
     }
   } else if (
     type === 'p' &&
-    ['note', 'question'].includes(target) &&
+    ['note', 'question', 'voice'].includes(target) &&
     main.querySelector('article')
   ) {
     const note = [...main.querySelectorAll('details')].find(
       (d) => d.querySelector('summary').textContent === 'In the margin',
     )
-    if (target === 'note') note.open = true
+    if (target !== 'question') note.open = true
+    const who = target === 'voice' && note.querySelector('.voice-who')
+    if (who) who.open = true // "Who was Alan Watts?"
     const focus =
-      target === 'note' ? note.querySelector('summary') : main.querySelector('.reflection')
+      target === 'question' ? main.querySelector('.reflection') : (who || note).querySelector('summary')
     if (target === 'question') focus.tabIndex = -1
     focus.focus({ preventScroll: true })
     focus.scrollIntoView({ block: 'start' })
@@ -2100,8 +2101,9 @@ function render() {
     fillSanskrit(box)
     delete box.dataset.restoring
     const at = box.querySelector('.differs') || box
-    at.tabIndex = -1
-    at.focus({ preventScroll: true })
+    const spot = at === box ? box.querySelector('summary') : at // a summary takes the focus by itself
+    if (spot === at) at.tabIndex = -1
+    spot.focus({ preventScroll: true })
     at.scrollIntoView({ block: 'start' })
     // A font that arrives later changes the height above: go there again then, if the reader has not moved.
     if (document.fonts && document.fonts.status !== 'loaded') {
@@ -2111,17 +2113,11 @@ function render() {
     }
   } else if (type === 'p' && /^line-[a-z-]+$/.test(target) && main.querySelector('article')) {
     showLine(n, target.slice(5))
-  } else if (type === 'about' && id === 'sanskrit') {
-    // "Why the Chinese and the Sanskrit differ": the part about them, not the top of the page.
-    const part = main.querySelector('#sanskrit')
+  } else if ((['four-lines', 'about', 'map'].includes(type) && id) || (type === 'timeline' && partAt(target))) {
+    // One part of the page: a heading, or an event of the timeline. A part that is gone: the top of the page.
+    const part = partAt(type === 'timeline' ? target : id)
     if (part) {
-      part.focus({ preventScroll: true })
-      part.scrollIntoView({ block: 'start' })
-    }
-  } else if (type === 'four-lines' && id) {
-    // One part of the page, from the Library. A part that is gone: the top of the page.
-    const part = [...main.querySelectorAll('[data-part]')].find((h) => h.dataset.part === id)
-    if (part) {
+      if (type === 'timeline') blink(part)
       part.tabIndex = -1
       part.focus({ preventScroll: true })
       part.scrollIntoView({ block: 'start' })

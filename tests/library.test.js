@@ -3,13 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { plainText } from '../app/markup.js'
 import { VOICES } from '../app/voices.js'
+import { PARALLELS } from '../app/prose.js'
 import { indexText, LABELS, libraryEntries, sourceHash } from '../scripts/library-entries.mjs'
 
-// A note with its voice, as the Library holds it.
+// A note with its voice and its Sanskrit parallel, as the Library holds it.
 const voiced = (s) =>
-  s.voice
-    ? [s.note, VOICES[s.voice.by].name + ' · ' + VOICES[s.voice.by].book, s.voice.text].join('\n\n')
-    : s.note
+  [
+    s.note,
+    ...(s.voice ? [VOICES[s.voice.by].name + ' · ' + VOICES[s.voice.by].book, s.voice.text] : []),
+    ...(PARALLELS[s.n] ? [PARALLELS[s.n]] : []),
+  ].join('\n\n')
 
 test('Library search, excerpts and section links match the current text', () => {
   const read = (name) => readFileSync(new URL('../app/data/' + name, import.meta.url))
@@ -92,7 +95,22 @@ test('The Library finds the rest of the book too: Four lines, practices, history
   for (const p of json('practice')) assert.ok(hrefs.has('#/practice/' + p.id), p.id)
   json('history').forEach((_, i) => assert.ok(hrefs.has('#/history/' + (i + 1))))
   for (const id of Object.keys(json('glossary'))) assert.ok(hrefs.has('#/drawer/' + id), id)
-  for (const s of json('sections')) assert.equal(hrefs.has('#/p/' + s.n + '/sanskrit'), Boolean(s.differs))
+  for (const s of json('sections')) assert.ok(hrefs.has('#/p/' + s.n + '/sanskrit'))
+  // The history's side trips and the About page: every event, journey and work of art.
+  for (const type of ['timeline', 'routes', 'art']) {
+    const all = json(type)
+    const got = ix.docs.filter((d) => d.type === (type === 'routes' ? 'route' : type)).length
+    assert.equal(got, Object.keys(all).length, type)
+  }
+  assert.ok(found('sima qian').some((href) => href.startsWith('#/timeline/-2/')))
+  assert.ok(found('lu guang').includes('#/map/kumarajiva'))
+  for (const id of Object.keys(json('art'))) assert.ok(hrefs.has('#/art/' + id), id)
+  assert.ok(found('scholarly review').includes('#/about'))
+  assert.ok(found('gilgit').includes('#/about/sanskrit'))
+  assert.ok(found('samantapasadika').includes('#/draw/how'))
+  assert.ok(found('philosophical entertainer').some((href) => href.endsWith('/voice')))
+  assert.ok(found('trisatika').includes('#/p/1/sanskrit') && found('samapta').includes('#/p/32/sanskrit'), 'the title and the ending')
+  assert.ok(found('sravastyam').includes('#/p/1/sanskrit'))
   for (const d of ix.docs) assert.ok(LABELS[d.type], d.type)
   assert.ok(!ix.docs.some((d) => /\[\[|\{x\}|undefined/.test(d.snippet)))
 })
