@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { portable } from '../scripts/portable.mjs'
+import { libraryEntries } from '../scripts/library-entries.mjs'
 
 const SITE = 'https://diamond.windupworkshop.com/'
 const KEY = 'diamond.journal.v1'
@@ -1581,6 +1582,26 @@ test('the Four lines page links every line to its section, and a section with th
   assert.ok([...d.querySelectorAll('main a')].some((a) => a.hash === '#/four-lines'))
   goTo(w, '#/p/1')
   assert.ok(![...d.querySelectorAll('main a')].some((a) => a.hash === '#/four-lines'))
+})
+
+test('every address the Library links to opens its own text', async (t) => {
+  const dom = openBook(SITE)
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  for (const { type, title, href } of libraryEntries()) {
+    goTo(w, href)
+    const h1 = d.querySelector('h1').textContent
+    if (type === 'four-lines') {
+      assert.equal(h1, 'Four lines')
+      if (href !== '#/four-lines') assert.equal(d.activeElement.textContent, title, href + ' focuses its heading')
+    } else assert.equal(h1, title, href)
+    if (type === 'drawer') assert.ok(d.querySelector('.drawer-page p[data-block]'), href)
+  }
+  goTo(w, '#/drawer/nothing')
+  assert.equal(d.querySelector('h1').textContent, 'Page not found')
+  goTo(w, '#/four-lines/nothing')
+  assert.equal(d.querySelector('h1').textContent, 'Four lines')
 })
 
 test('a line tapped on the Four lines page is marked in its section, across drawer words', async (t) => {

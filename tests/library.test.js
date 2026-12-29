@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { createHash } from 'node:crypto'
 import { plainText } from '../app/markup.js'
 import { VOICES } from '../app/voices.js'
+import { LABELS, libraryEntries, sourceHash } from '../scripts/library-entries.mjs'
 
 // A note with its voice, as the Library holds it.
 const voiced = (s) =>
@@ -14,25 +14,25 @@ const voiced = (s) =>
 test('Library search, excerpts and section links match the current text', () => {
   const read = (name) => readFileSync(new URL('../app/data/' + name, import.meta.url))
   const json = (name) => JSON.parse(read('search/' + name + '.json'))
-  const raw = read('sections.json')
-  const sections = JSON.parse(raw)
+  const sections = JSON.parse(read('sections.json'))
   const ix = json('index'),
     lib = json('library'),
     ex = json('excerpts'),
     deep = json('deep')
   assert.equal(
     ix.sourceHash,
-    createHash('sha256').update(raw).digest('hex'),
-    'Rebuild with node scripts/build-library.mjs',
+    sourceHash(),
+    'Rebuild with npm run library',
   )
   assert.equal(lib.book.origin, 'https://diamond.windupworkshop.com')
-  const entries = sections.flatMap((s) => [s, s, s])
+  const entries = libraryEntries()
+  const inSections = sections.length * 3 // the sections come first
   assert.deepEqual(
-    lib.docs.map((d) => d.href),
+    lib.docs.slice(0, inSections).map((d) => d.href),
     sections.flatMap((s) => ['', '/note', '/question'].map((suffix) => '#/p/' + s.n + suffix)),
   )
   assert.deepEqual(
-    ex.excerpts,
+    ex.excerpts.slice(0, inSections),
     sections.flatMap((s) =>
       [s.en, voiced(s), s.question].map(plainText),
     ),
@@ -40,8 +40,12 @@ test('Library search, excerpts and section links match the current text', () => 
   )
   assert.deepEqual(
     deep.units,
-    entries.map((s) => s.n),
+    entries.map((_, i) => (i < inSections ? Math.floor(i / 3) + 1 : 0)),
+    'chapter search ranks the sections only',
   )
+  assert.deepEqual(ex.excerpts, entries.map((e) => e.body))
+  assert.deepEqual(lib.docs, entries.map(({ href, context }) => ({ href, context })))
+  assert.deepEqual(lib.labels, LABELS)
   ix.docs.forEach((doc, i) => {
     const whole = ex.excerpts[i].replace(/\s+/g, ' ').trim()
     if (whole.length <= 170) assert.equal(doc.snippet, whole, 'a short text keeps every word')
@@ -63,4 +67,20 @@ test('Library search, excerpts and section links match the current text', () => 
     assert.equal(info.count, entries.length)
     assert.equal(read('search/' + file + '.bin').byteLength, info.count * info.dim)
   }
+})
+
+test('The Library finds the rest of the book too: Four lines, practices, history and drawers', () => {
+  const json = (name) => JSON.parse(readFileSync(new URL('../app/data/' + name + '.json', import.meta.url)))
+  const ix = json('search/index')
+  const lib = json('search/library')
+  const found = (word) => lib.docs.filter((_, i) => ix.text[i].includes(word)).map((d) => d.href)
+  assert.ok(found('theseus').includes('#/four-lines/a-ship-of-planks'))
+  const hrefs = new Set(lib.docs.map((d) => d.href))
+  assert.equal(hrefs.size, lib.docs.length, 'each entry has its own address')
+  for (const p of json('practice')) assert.ok(hrefs.has('#/practice/' + p.id), p.id)
+  json('history').forEach((_, i) => assert.ok(hrefs.has('#/history/' + (i + 1))))
+  for (const id of Object.keys(json('glossary'))) assert.ok(hrefs.has('#/drawer/' + id), id)
+  for (const s of json('sections')) assert.equal(hrefs.has('#/p/' + s.n + '/sanskrit'), Boolean(s.differs))
+  for (const d of ix.docs) assert.ok(LABELS[d.type], d.type)
+  assert.ok(!ix.docs.some((d) => /\[\[|\{x\}|undefined/.test(d.snippet)))
 })

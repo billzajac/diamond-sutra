@@ -1,6 +1,6 @@
-// Rebuild the checked-in Library export after changing sections.json.
+// Rebuild the checked-in Library export after changing a file it reads
+// (scripts/library-entries.mjs: sections, four-lines, practice, history, glossary).
 // Run npm ci and npm run build in ../library first. The reader needs neither model.
-import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
@@ -21,19 +21,15 @@ import {
   QUERY_PREFIX,
   textHash,
   toInt8 as quantize,
+  unitOfKey,
 } from '../../library/site/search/deep.js'
 import { libraryEncoder } from '../../library/scripts/eval/deep-node.mjs'
-import { plainText } from '../app/markup.js'
-import { VOICES } from '../app/voices.js'
+import { LABELS, libraryEntries, sourceHash } from './library-entries.mjs'
 
 const library = new URL('../../library/', import.meta.url)
 const data = new URL('../app/data/', import.meta.url)
 const out = new URL('search/', data)
 const read = (path) => JSON.parse(readFileSync(new URL(path, library), 'utf8'))
-const raw = readFileSync(new URL('sections.json', data))
-const sections = JSON.parse(raw)
-if (sections.length !== 32 || sections.some((s, i) => s.n !== i + 1))
-  throw Error('Expected sections 1–32')
 
 const book = {
   id: 'diamond',
@@ -46,23 +42,16 @@ const snip = (s, n = 170) => {
   const t = plain(s)
   return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t
 }
-// The Library sees the words a reader sees: drawer markup ([[text|id]]) is removed first.
-// A section's note holds its other voice too (the card in the margin), with the voice's name and book.
-const voiced = (note, voice) =>
-  voice ? note + '\n\n' + VOICES[voice.by].name + ' · ' + VOICES[voice.by].book + '\n\n' + voice.text : note
-const entries = sections.flatMap(({ n, title, en, note, voice, question, zh }) => [
-  { n, title, type: 'section', body: plainText(en), zh },
-  { n, title, type: 'note', body: plainText(voiced(note, voice)) },
-  { n, title, type: 'question', body: plainText(question) },
-])
-const docs = entries.map(({ n, title, type, body }) => ({
+const entries = libraryEntries()
+const docs = entries.map(({ key, type, title, names, body }) => ({
   type,
-  key: [n, type],
+  key,
   title,
+  ...(names?.length ? { names } : {}),
   snippet: snip(body),
 }))
-const text = entries.map(({ title, body, zh }) =>
-  plain([title, body, zh].join(' '))
+const text = entries.map(({ title, body, find }) =>
+  plain([title, body, find].join(' '))
     .toLowerCase()
     .normalize('NFD')
     .replace(/\p{Mn}/gu, ''),
@@ -78,17 +67,17 @@ const count = docs.length
 const vecs = new Int8Array(count * dim)
 text.forEach((s, i) => vecs.set(toInt8(embed(model, s)), i * dim))
 const vecsHash = bytesHash(vecs.buffer)
-const sourceHash = createHash('sha256').update(raw).digest('hex')
-const ix = { model: MODEL, dim, count, vecsHash, sourceHash, docs, text }
+const ix = { model: MODEL, dim, count, vecsHash, sourceHash: sourceHash(), docs, text }
 loadIndex(ix, vecs.buffer)
 
 const encoder = await libraryEncoder(fileURLToPath(library))
 const deep = new Int8Array(count * DEEP_DIM)
-for (const [i, s] of text.entries()) deep.set(quantize(await encoder.encode(s)), i * DEEP_DIM)
+// Chapter search ranks the sections: an entry outside them has unit 0 and no vector.
+const units = docs.map((d) => unitOfKey(d.key))
+for (const [i, s] of text.entries()) if (units[i]) deep.set(quantize(await encoder.encode(s)), i * DEEP_DIM)
 const empty = []
 for (const q of read('scripts/deep-calibration.json').empty)
   empty.push(await encoder.encode(QUERY_PREFIX + q))
-const units = entries.map((s) => s.n)
 const vectors = { vecs: deep, units }
 const header = {
   v: 1,
@@ -114,11 +103,8 @@ write('library', {
   v: 1,
   book,
   vecsHash,
-  labels: { section: 'Section', note: 'Note', question: 'Question' },
-  docs: entries.map(({ n, type }) => ({
-    href: '#/p/' + n + (type === 'section' ? '' : '/' + type),
-    context: 'Section ' + n,
-  })),
+  labels: LABELS,
+  docs: entries.map(({ href, context }) => ({ href, context })),
 })
 write('excerpts', { v: 1, vecsHash, excerpts: entries.map((s) => s.body) })
 write('deep', header)

@@ -1010,6 +1010,7 @@ button.term {
   padding: 0.6rem 22px calc(2.2rem + env(safe-area-inset-bottom));
   font-size: 1.2rem;
 }
+.drawer-page .forms,
 .sheet .forms {
   display: flex;
   flex-wrap: wrap;
@@ -1017,10 +1018,12 @@ button.term {
   color: var(--muted);
   font-size: 1.05rem;
 }
+.drawer-page .forms .zh,
 .sheet .forms .zh {
   font-size: 1.6rem;
   color: var(--ink);
 }
+.drawer-page .dates,
 .sheet .dates {
   font: 0.9rem/1.4 var(--sans);
   color: var(--muted);
@@ -1679,6 +1682,12 @@ a.section-link {
   text-indent: 0;
 }
 /* Four lines: every place the pattern appears, each line a link to its section. */
+.four-lines [data-part] {
+  scroll-margin-top: 1.25rem;
+}
+.four-lines [data-part]:focus {
+  outline: none;
+}
 .four-lines h2 {
   margin-top: 1.6em;
 }

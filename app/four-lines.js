@@ -10,3 +10,10 @@ export function lineOf(data, n, id) {
   for (const part of data?.parts || [])
     for (const g of part.groups || []) for (const item of g.items) if (item.n === n && item.id === id) return item.line
 }
+
+/** The address of a part of the page, from its heading: "#/four-lines/a-ship-of-planks". */
+export const partSlug = (h) =>
+  h
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')

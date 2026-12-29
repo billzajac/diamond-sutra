@@ -24,15 +24,15 @@ npx wrangler d1 execute diamond-sync --remote --file worker/sync-schema.sql   # 
 ```
 
 Run `npm test` before you say a change is done. Run `npm run portable` after
-any change to the reader. Run `npm run library` after any change to
-`app/data/sections.json`; `tests/library.test.js` fails until you do.
+any change to the reader. Run `npm run library` after any change to `sections.json`, `four-lines.json`,
+`practice.json`, `history.json` or `glossary.json` in `app/data/`; `tests/library.test.js` fails until you do.
 
 ## Layout
 
 - `app/` is the whole site. No bundler, no framework, no service worker.
   - `index.html`, `book.css`, `reader.js` (hash router: `#/`, `#/contents`, `#/p/N`, `#/p/N/note`,
     `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`,
-    `#/four-lines`; `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its
+    `#/four-lines[/part]`, `#/drawer/ID` (a drawer as a page, for links from the Library); `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its
     note on the two texts).
   - `store.js`: one storage object for every core call (memory mode while storage cannot be read), the journal in
     memory (`state`), the syncer and the Sync UI, and `startJournal()` (the start order).
@@ -108,7 +108,10 @@ any change to the reader. Run `npm run library` after any change to
     from Natural Earth 1:110m land (public domain); `data/map.json` holds only two regions, so it cannot give a globe.
   - A section's `differs` (`{ body, zh, zhEn, sa, saEn, after? }`): where Kumārajīva's Chinese and Vaidya's
     Sanskrit differ, quoted from both (the test checks each quote), at the top of "Read the Sanskrit".
-  - `data/search/`: the Library's search export, built by `scripts/build-library.mjs`. The Library
+  - `data/search/`: the Library's search export, built by `scripts/build-library.mjs` from the entries of
+    `scripts/library-entries.mjs`: the sections, notes, questions and `differs`, the parts of Four lines, the
+    practices, the history chapters and the drawers, each with its own address. New kinds of text go there too, or
+    the Library cannot find them. Chapter search ranks the sections only; the rest answer word search. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.
 - `worker/pack.js`: the Wrangler entry (the core Worker with Diamond's values; 403 for any other origin).

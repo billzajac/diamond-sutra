@@ -24,7 +24,7 @@ import { blink, configureTrail, findRecord, focusQuiet, onScreen, recordOf } fro
 import { charDrawer, hereReadings } from './chars.js'
 import { termMatcher } from './terms.js'
 import { VOICES, VOICE_ART } from './voices.js'
-import { FOUR_LINES, lineOf } from './four-lines.js'
+import { FOUR_LINES, lineOf, partSlug } from './four-lines.js'
 import { stopScenes, whereScene } from './where.js'
 import { shipWidget } from './ship.js'
 
@@ -955,6 +955,20 @@ function drawerView(id) {
   view.key = 'drawer:' + id // the sheet goes back to an open drawer and does not stack it again
   return view
 }
+// A drawer as a page of its own ("#/drawer/ID"), so another site can link to it. The Library does.
+function drawerPage(id) {
+  const { kind, title, nodes } = drawerView(id)()
+  return [
+    el(
+      'article',
+      'page drawer-page',
+      label(kind),
+      el('h1', '', title),
+      ...nodes,
+      route('contents', 'Read the sutra  →', 'primary'),
+    ),
+  ]
+}
 // A work of art: the image takes its space before it loads (width and height), so the page keeps its place.
 // The offline copy has no images: the caption and the link to the image stay.
 function artImage(a, lazy) {
@@ -1507,7 +1521,13 @@ function fourLines() {
     ...(x.scene ? [whereScene(x.scene, (words) => inline(words))] : []),
     ...(x.ship ? [shipWidget(x.ship)] : []),
   ]
-  const sub = (x) => [heading('h3', x.h), ...text(x.body), ...play(x), ...sources(x.sources)]
+  // Each heading has an address of its own (the Library links to it): "#/four-lines/a-ship-of-planks".
+  const partHeading = (tag, h) => {
+    const node = heading(tag, h)
+    node.dataset.part = partSlug(h)
+    return node
+  }
+  const sub = (x) => [partHeading('h3', x.h), ...text(x.body), ...play(x), ...sources(x.sources)]
   return [
     el(
       'article',
@@ -1516,7 +1536,7 @@ function fourLines() {
       heading('h1', data.title),
       ...text(data.verse),
       ...data.parts.flatMap((part) => [
-        ...(part.h ? [heading('h2', part.h)] : []),
+        ...(part.h ? [partHeading('h2', part.h)] : []),
         ...(part.body ? text(part.body) : []),
         ...play(part),
         ...sources(part.sources),
@@ -1870,6 +1890,8 @@ function needs(type, id, target) {
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
   if (type === 'four-lines') return { required: ['four-lines'], extras: ['glossary'] }
+  // The others are for "Appears in" and the image, as when a tap opens the drawer.
+  if (type === 'drawer') return { required: ['glossary'], extras: ['timeline', 'routes', 'art', 'four-lines'] }
   // A section whose place comes back with "Read the Sanskrit" open: the Sanskrit first, so the place is right.
   // A section opened at one of its lines: the page's list names the line; the drawers' words settle first.
   const line = type === 'p' && /^line-[a-z-]+$/.test(target || '') ? ['four-lines', 'glossary'] : []
@@ -1921,7 +1943,7 @@ function render() {
         button('Try again', () => render()),
         ['map', 'timeline'].includes(type)
           ? wayBack('', (n) => 'Return to Chapter ' + n)
-          : type === 'four-lines'
+          : ['four-lines', 'drawer'].includes(type)
           ? route('contents', 'Return to the sutra')
           : route('history', 'Return to the history'),
       ),
@@ -1950,6 +1972,7 @@ function render() {
     (type === 'practice' ? practiceAt(id) : Number.isInteger(n) && books[type][n - 1])
   )
     nodes = page(type, type === 'practice' ? practiceAt(id) : n)
+  else if (type === 'drawer' && knownTerm(id)) nodes = drawerPage(id)
   else if (Object.hasOwn(pages, type)) nodes = pages[type]()
   else
     nodes = [el('div', 'opening', heading('h1', 'Page not found'), route('', 'Return to the book'))]
@@ -2092,6 +2115,20 @@ function render() {
       part.focus({ preventScroll: true })
       part.scrollIntoView({ block: 'start' })
     }
+  } else if (type === 'four-lines' && id) {
+    // One part of the page, from the Library. A part that is gone: the top of the page.
+    const part = [...main.querySelectorAll('[data-part]')].find((h) => h.dataset.part === id)
+    if (part) {
+      part.tabIndex = -1
+      part.focus({ preventScroll: true })
+      part.scrollIntoView({ block: 'start' })
+      // A font that arrives later changes the height above: go there again then, if the reader has not moved.
+      if (document.fonts && document.fonts.status !== 'loaded') {
+        const page = main.firstChild
+        const y = scrollY
+        document.fonts.ready.then(() => main.firstChild === page && scrollY === y && part.scrollIntoView({ block: 'start' }))
+      }
+    } else window.scrollTo(0, 0)
   } else if (type === 'timeline' && id) {
     // A chapter's own time: the first century shown from there on (a century with no events has no section).
     const at = [...main.querySelectorAll('section.century')].find(
