@@ -1686,7 +1686,8 @@ a.section-link {
 [data-part] {
   scroll-margin-top: 1.25rem;
 }
-[data-part]:focus {
+[data-part]:focus,
+.differs:focus {
   outline: none;
 }
 .four-lines h2 {

@@ -2101,8 +2101,9 @@ function render() {
     fillSanskrit(box)
     delete box.dataset.restoring
     const at = box.querySelector('.differs') || box
-    at.tabIndex = -1
-    at.focus({ preventScroll: true })
+    const spot = at === box ? box.querySelector('summary') : at // a summary takes the focus by itself
+    if (spot === at) at.tabIndex = -1
+    spot.focus({ preventScroll: true })
     at.scrollIntoView({ block: 'start' })
     // A font that arrives later changes the height above: go there again then, if the reader has not moved.
     if (document.fonts && document.fonts.status !== 'loaded') {
