@@ -24,7 +24,7 @@ import {
   unitOfKey,
 } from '../../library/site/search/deep.js'
 import { libraryEncoder } from '../../library/scripts/eval/deep-node.mjs'
-import { LABELS, libraryEntries, sourceHash } from './library-entries.mjs'
+import { indexText, LABELS, libraryEntries, sourceHash } from './library-entries.mjs'
 
 const library = new URL('../../library/', import.meta.url)
 const data = new URL('../app/data/', import.meta.url)
@@ -50,12 +50,7 @@ const docs = entries.map(({ key, type, title, names, body }) => ({
   ...(names?.length ? { names } : {}),
   snippet: snip(body),
 }))
-const text = entries.map(({ title, body, find }) =>
-  plain([title, body, find].join(' '))
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Mn}/gu, ''),
-)
+const text = entries.map(indexText)
 
 const meta = read(`site/model/${MODEL}.json`)
 const model = loadModel(

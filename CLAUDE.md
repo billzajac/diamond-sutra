@@ -32,8 +32,8 @@ any change to the reader. Run `npm run library` after any change to `sections.js
 - `app/` is the whole site. No bundler, no framework, no service worker.
   - `index.html`, `book.css`, `reader.js` (hash router: `#/`, `#/contents`, `#/p/N`, `#/p/N/note`,
     `#/p/N/question`, `#/all`, `#/practice[/id]`, `#/history[/N]`, `#/journal`, `#/draw[/how]`, `#/about`,
-    `#/four-lines[/part]`, `#/drawer/ID` (a drawer as a page, for links from the Library); `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its
-    note on the two texts).
+    `#/four-lines[/part]`, `#/drawer/ID` (a drawer as a page, for links from the Library);
+    `#/p/N/line-ID` opens a section at a line the Four lines page lists, `#/p/N/sanskrit` at its note on the two texts).
   - `store.js`: one storage object for every core call (memory mode while storage cannot be read), the journal in
     memory (`state`), the syncer and the Sync UI, and `startJournal()` (the start order).
   - `identity.js`: the journal store (`makeJournal`, app `diamond`, units 1 to 32), shared with the Worker.
@@ -111,7 +111,7 @@ any change to the reader. Run `npm run library` after any change to `sections.js
   - `data/search/`: the Library's search export, built by `scripts/build-library.mjs` from the entries of
     `scripts/library-entries.mjs`: the sections, notes, questions and `differs`, the parts of Four lines, the
     practices, the history chapters and the drawers, each with its own address. New kinds of text go there too, or
-    the Library cannot find them. Chapter search ranks the sections only; the rest answer word search. The Library
+    the Library cannot find them. Not in it: the timeline, the map's routes, the art's stories and About. Chapter search ranks the sections only; the rest answer word search. The Library
     (https://library.windupworkshop.com) fetches it cross-origin; `app/_headers` allows that origin.
 - `sources/zh.json`: the Chinese witness. `tests/content.test.js` checks that the sections keep it exactly.
 - `worker/pack.js`: the Wrangler entry (the core Worker with Diamond's values; 403 for any other origin).

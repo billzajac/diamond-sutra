@@ -28,6 +28,14 @@ export const LABELS = {
   drawer: 'About a word or name',
 }
 
+const plain = (s) => s.replace(/\s+/g, ' ').trim()
+/** The words of an entry that word search reads: its title, body and `find`, in lower case with no accents. */
+export const indexText = ({ title, body, find }) =>
+  plain([title, body, find].join(' '))
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+
 const join = (...parts) => parts.flat().filter(Boolean).join('\n\n')
 // A section's note holds its other voice too (the card in the margin), with the voice's name and book.
 const voiced = (note, voice) =>
@@ -61,8 +69,9 @@ export function libraryEntries() {
         context: 'Section ' + n,
       })
 
-  // Four lines: each part, and each reading inside a part, with the words of its ship or scene. The lines of the
-  // groups are the sections' own words, so the sections answer for them.
+  // Four lines: each part, and each reading inside a part, with the words of its groups, ship or scene. The lines
+  // of the groups are the sections' own words, so the sections answer for them. A part that only holds readings
+  // lists their headings.
   const four1 = (x, body, context) =>
     add({
       key: 'four-lines-' + partSlug(x.h || four.title),
@@ -72,16 +81,18 @@ export function libraryEntries() {
       href: '#/four-lines' + (x.h ? '/' + partSlug(x.h) : ''),
       context,
     })
-  const words = ({ body, ship, scene, tryIt }) =>
+  const words = ({ body, groups, sub, ship, scene, tryIt }) =>
     join(
-      body,
+      body || sub?.map((x) => x.h).join('\n'),
+      groups?.map((g) => g.h + '\n' + g.body),
       ship && [ship.sayStart, ship.saySome, ship.sayDone, ship.sayTwo, ship.sayInside],
       scene && scene.steps.map((s) => s.line + '\n' + s.say),
+      scene && scene.back.stops.map((s) => s.name + ' · ' + s.say),
+      scene && scene.kinds.map((k, i) => k + ': ' + scene.things.filter((t) => t.kind === i).map((t) => t.label).join(', ') + '.'),
       tryIt && tryIt.lines.map((l) => l.replaceAll('{x}', tryIt.placeholder)).join('\n'),
     )
   for (const part of four.parts) {
-    const body = words(part)
-    if (body) four1(part, part.h ? body : join(four.verse, body), part.h ? four.title : '')
+    four1(part, part.h ? words(part) : join(four.verse, words(part)), part.h ? four.title : '')
     for (const x of part.sub || []) four1(x, words(x), four.title + ' · ' + part.h)
   }
 
@@ -104,16 +115,18 @@ export function libraryEntries() {
       context: 'A history of the sutra · Chapter ' + (i + 1),
     }),
   )
-  for (const [id, { title, zh, sa, pi, body, more }] of Object.entries(glossary))
+  for (const [id, { title, zh, sa, pi, dates, body, more }] of Object.entries(glossary)) {
+    const forms = [zh, sa, pi].filter(Boolean)
     add({
       key: 'drawer-' + id,
       type: 'drawer',
       title,
       body: join(body, more),
-      find: [zh, sa, pi].filter(Boolean).join(' '),
-      names: [zh, sa, pi].filter(Boolean),
+      find: [...forms, dates].filter(Boolean).join(' '),
+      names: forms.flatMap((f) => f.split(/ · |, /)), // "arhat" names the drawer of the four fruits
       href: '#/drawer/' + id,
       context: '',
     })
+  }
   return out
 }

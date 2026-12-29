@@ -1596,12 +1596,67 @@ test('every address the Library links to opens its own text', async (t) => {
       assert.equal(h1, 'Four lines')
       if (href !== '#/four-lines') assert.equal(d.activeElement.textContent, title, href + ' focuses its heading')
     } else assert.equal(h1, title, href)
+    if (type === 'differs') assert.ok(d.querySelector('details[open] .differs') === d.activeElement, href)
     if (type === 'drawer') assert.ok(d.querySelector('.drawer-page p[data-block]'), href)
   }
   goTo(w, '#/drawer/nothing')
   assert.equal(d.querySelector('h1').textContent, 'Page not found')
   goTo(w, '#/four-lines/nothing')
   assert.equal(d.querySelector('h1').textContent, 'Four lines')
+})
+
+test('a drawer page online waits for its files, and says so when they do not load', async (t) => {
+  for (const works of [true, false]) {
+    const files = {}
+    const dom = openBook(SITE + '#/drawer/kucha', (w) => {
+      // The site, not the offline copy: the files a page loads on first use are fetched.
+      let book
+      Object.defineProperty(w, 'diamondBook', {
+        configurable: true,
+        get: () => book,
+        set: (v) => {
+          book = { ...v, offline: false }
+          for (const name of ['glossary', 'timeline', 'routes', 'art', 'map', 'four-lines']) {
+            files[name] = v[name]
+            delete book[name]
+          }
+        },
+      })
+      w.fetch = async (path) => {
+        const name = /([\w-]+)\.json$/.exec(path)?.[1]
+        return { ok: works, status: works ? 200 : 503, json: async () => files[name] }
+      }
+    })
+    t.after(() => dom.window.close())
+    const d = dom.window.document
+    await until(() => d.querySelector('main h1'))
+    assert.equal(d.querySelector('main h1').textContent, works ? 'Kucha' : 'This page did not load')
+    if (works) {
+      assert.ok(d.querySelector('.drawer-page .locator svg'), 'the map is here with the page')
+      assert.ok([...d.querySelectorAll('.drawer-page details')].find((x) => x.textContent.startsWith('More')).open)
+    } else assert.ok([...d.querySelectorAll('main a')].some((a) => a.hash === '#/contents'))
+  }
+})
+
+test('a part of Four lines, opened from the Library: Back keeps the reader’s place, and a drawer does not link back here', async (t) => {
+  const dom = openBook(SITE + '#/four-lines/a-ship-of-planks')
+  t.after(() => dom.window.close())
+  const w = dom.window,
+    d = w.document
+  assert.equal(d.activeElement.textContent, 'A ship of planks')
+  d.querySelector('main button.term[data-term="emptiness"]').click()
+  await until(() => d.querySelector('.sheet .appears'))
+  assert.ok(![...d.querySelectorAll('.sheet .appears a')].some((a) => a.hash.startsWith('#/four-lines')))
+  w.history.back()
+  await until(() => d.querySelector('.sheet-root').hidden)
+  w.scrollY = 4321
+  w.dispatchEvent(new w.Event('scroll'))
+  goTo(w, '#/drawer/kucha')
+  assert.equal(w.scrollY, 0)
+  await back(w)
+  await until(() => w.scrollY === 4321)
+  assert.equal(w.scrollY, 4321)
+  assert.notEqual(d.activeElement.textContent, 'A ship of planks', 'Back does not jump to the heading again')
 })
 
 test('a line tapped on the Four lines page is marked in its section, across drawer words', async (t) => {

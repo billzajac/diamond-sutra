@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { plainText } from '../app/markup.js'
 import { VOICES } from '../app/voices.js'
-import { LABELS, libraryEntries, sourceHash } from '../scripts/library-entries.mjs'
+import { indexText, LABELS, libraryEntries, sourceHash } from '../scripts/library-entries.mjs'
 
 // A note with its voice, as the Library holds it.
 const voiced = (s) =>
@@ -46,6 +46,11 @@ test('Library search, excerpts and section links match the current text', () => 
   assert.deepEqual(ex.excerpts, entries.map((e) => e.body))
   assert.deepEqual(lib.docs, entries.map(({ href, context }) => ({ href, context })))
   assert.deepEqual(lib.labels, LABELS)
+  assert.deepEqual(ix.text, entries.map(indexText), 'Rebuild with npm run library')
+  assert.deepEqual(
+    ix.docs.map(({ key, type, title, names = [] }) => ({ key, type, title, names })),
+    entries.map(({ key, type, title, names = [] }) => ({ key, type, title, names })),
+  )
   ix.docs.forEach((doc, i) => {
     const whole = ex.excerpts[i].replace(/\s+/g, ' ').trim()
     if (whole.length <= 170) assert.equal(doc.snippet, whole, 'a short text keeps every word')
@@ -75,6 +80,13 @@ test('The Library finds the rest of the book too: Four lines, practices, history
   const lib = json('search/library')
   const found = (word) => lib.docs.filter((_, i) => ix.text[i].includes(word)).map((d) => d.href)
   assert.ok(found('theseus').includes('#/four-lines/a-ship-of-planks'))
+  // Every heading of the page has an entry, and the words of its scene and groups are in it.
+  const parts = json('four-lines').parts
+  for (const x of parts.flatMap((p) => [p, ...(p.sub || [])]))
+    if (x.h) assert.ok(ix.docs.some((d) => d.type === 'four-lines' && d.title === x.h), x.h)
+  for (const word of ['andromeda', 'singularity', 'squirrel']) assert.ok(found(word).includes('#/four-lines/where-do-i-end'), word)
+  assert.ok(found('only the second step').includes('#/four-lines/every-place-it-appears'))
+  assert.ok(ix.docs.find((d) => d.key === 'drawer-four-fruits').names.includes('arhat'))
   const hrefs = new Set(lib.docs.map((d) => d.href))
   assert.equal(hrefs.size, lib.docs.length, 'each entry has its own address')
   for (const p of json('practice')) assert.ok(hrefs.has('#/practice/' + p.id), p.id)

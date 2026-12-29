@@ -922,9 +922,9 @@ function drawerView(id) {
     if (g.pi)
       forms.push(el('span', '', tongue('pali', 'Pāli'), ' ', Object.assign(el('span', 'foreign', g.pi), { lang: 'pi-Latn' })))
     // The page under the sheet is where the reader already is: it is left out.
-    // The timeline at a century is still the timeline.
+    // The timeline at a century is still the timeline, and Four lines at a part is still Four lines.
     const [kind, at] = location.hash.slice(2).split('/')
-    const here = kind === 'timeline' || kind === 'map' ? kind : [kind, at].filter(Boolean).join('/')
+    const here = ['timeline', 'map', 'four-lines'].includes(kind) ? kind : [kind, at].filter(Boolean).join('/')
     const places = appearsIn(id).filter((place) => place.key !== here)
     const nodes = [
         ...(forms.length ? [el('p', 'forms', ...forms)] : []),
@@ -958,6 +958,9 @@ function drawerView(id) {
 // A drawer as a page of its own ("#/drawer/ID"), so another site can link to it. The Library does.
 function drawerPage(id) {
   const { kind, title, nodes } = drawerView(id)()
+  // "More" is open: the words the Library found can be in it.
+  const more = nodes.find((node) => node.matches?.('details') && node.querySelector('summary').textContent === 'More')
+  if (more) more.open = true
   return [
     el(
       'article',
@@ -1890,8 +1893,8 @@ function needs(type, id, target) {
   if (type === 'timeline') return { required: ['timeline'], extras: ['glossary'] }
   if (type === 'map') return { required: ['map', 'routes', 'glossary'] }
   if (type === 'four-lines') return { required: ['four-lines'], extras: ['glossary'] }
-  // The others are for "Appears in" and the image, as when a tap opens the drawer.
-  if (type === 'drawer') return { required: ['glossary'], extras: ['timeline', 'routes', 'art', 'four-lines'] }
+  // The others are for "Appears in", the image and the small map: all here before the place is restored.
+  if (type === 'drawer') return { required: ['glossary'], extras: ['timeline', 'routes', 'art', 'map', 'four-lines'] }
   // A section whose place comes back with "Read the Sanskrit" open: the Sanskrit first, so the place is right.
   // A section opened at one of its lines: the page's list names the line; the drawers' words settle first.
   const line = type === 'p' && /^line-[a-z-]+$/.test(target || '') ? ['four-lines', 'glossary'] : []
